@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.build/
+.cache_verify/
+.tmp-tool-results/
+tool/reports/
+*.zip
+*.zip.verify.json
+.venv/
+.venv-*/
+node_modules/

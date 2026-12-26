@@ -1,0 +1,140 @@
+<main id="top" class="rl-main">
+<script type="application/json" id="webCatalogData">{{WEB_CATALOG_JSON}}</script>
+
+<section class="rl-hero" aria-labelledby="rlPageTitle">
+  <div class="container rl-wrap">
+    <p class="rl-eyebrow"><span class="rl-dot" aria-hidden="true"></span><span data-zh="版本记录 · 构建指纹档案" data-en="Releases · Build Fingerprint Ledger">版本记录 · 构建指纹档案</span></p>
+    <h1 id="rlPageTitle" data-zh="更新日志与版本定位" data-en="Changelog &amp; Build Lookup">更新日志与版本定位</h1>
+    <p class="rl-lead" data-zh="网页迭代速度快，不再让所有版本挤在同一个安装包号里。客户端基线保持稳定，网页每次迭代递增 -web.X；每一次历史构建的真实指纹都归档可查。" data-en="Fast web iterations no longer share a single opaque label. The installer baseline stays pinned while each web iteration increments -web.X, and every historical build's real fingerprints stay searchable.">网页迭代速度快，不再让所有版本挤在同一个安装包号里。客户端基线保持稳定，网页每次迭代递增 -web.X；每一次历史构建的真实指纹都归档可查。</p>
+    <div class="rl-version-pair">
+      <div class="rl-vp-item">
+        <span class="rl-vp-k" data-zh="当前网页版本" data-en="Web version">当前网页版本</span>
+        <code class="rl-vp-v mono" id="heroWebVersion" data-nolang>{{WEB_VERSION}}</code>
+      </div>
+      <div class="rl-vp-item">
+        <span class="rl-vp-k" data-zh="客户端安装包基线" data-en="Installer baseline">客户端安装包基线</span>
+        <code class="rl-vp-v mono" id="heroAppVersion" data-nolang>{{APP_VERSION}}</code>
+      </div>
+    </div>
+    <div class="rl-hero-links">
+      <a class="btn btn-amber btn-sm" href="#lookupSection" data-zh="按哈希定位版本" data-en="Look up by hash">按哈希定位版本</a>
+      <a class="btn btn-outline btn-sm" href="download.html" data-zh="下载对应客户端安装包" data-en="Download installer">下载对应客户端安装包</a>
+      <a class="btn btn-outline btn-sm" href="settings.html?pane=version" data-zh="版本与静默更新设置" data-en="Version &amp; update settings">版本与静默更新设置</a>
+    </div>
+  </div>
+</section>
+
+<section class="rl-section" aria-labelledby="rlCurHeading">
+  <div class="container rl-wrap">
+    <h2 id="rlCurHeading" class="rl-h2" data-zh="你当前打开的构建" data-en="The build you are running right now">你当前打开的构建</h2>
+    <div class="rl-card" id="curBuildCard">
+      <div class="rl-status-banner" id="serverStatusBanner" data-state="pending" role="status" aria-live="polite">
+        <span class="rl-status-dot" aria-hidden="true"></span>
+        <span id="serverStatusText">正在核对当前构建与服务端指纹…</span>
+      </div>
+      <dl class="rl-fp-list">
+        <div class="rl-fp-row">
+          <dt data-zh="页面与运行版本" data-en="Page &amp; web version">页面与运行版本</dt>
+          <dd class="rl-code-row"><code id="curPageFile" class="mono" data-nolang>releases.html</code><span class="rl-sep-dot" aria-hidden="true">·</span><code id="curRunWebVersion" class="mono" data-nolang>{{WEB_VERSION}}</code></dd>
+        </div>
+        <div class="rl-fp-row">
+          <dt data-zh="本页指纹 data-build-id" data-en="Page build hash">本页指纹 data-build-id</dt>
+          <dd class="rl-code-row">
+            <code id="curPageBuildId" class="mono rl-hash-16" data-nolang>—</code>
+            <button type="button" class="rl-mini-btn" id="copyPageBuildBtn" data-zh="复制" data-en="Copy">复制</button>
+          </dd>
+        </div>
+        <div class="rl-fp-row">
+          <dt data-zh="全站构建指纹 buildId" data-en="Global buildId">全站构建指纹 buildId</dt>
+          <dd class="rl-code-row">
+            <code id="curGlobalBuildId" class="mono rl-hash-16" data-nolang>—</code>
+            <button type="button" class="rl-mini-btn" id="copyGlobalBuildBtn" data-zh="复制" data-en="Copy">复制</button>
+          </dd>
+        </div>
+        <div class="rl-fp-row">
+          <dt data-zh="服务端最新网页版本" data-en="Latest server web version">服务端最新网页版本</dt>
+          <dd><code id="serverWebVersionVal" class="mono" data-nolang>—</code></dd>
+        </div>
+      </dl>
+      <div class="rl-actions">
+        <button type="button" class="btn btn-amber btn-sm" id="copyBugReportBtn" data-zh="复制 Bug 反馈模板" data-en="Copy bug report template">复制 Bug 反馈模板</button>
+        <button type="button" class="btn btn-outline btn-sm" id="lookupSelfBtn" data-zh="在下方档案中定位它" data-en="Locate this build below">在下方档案中定位它</button>
+        <button type="button" class="btn btn-amber btn-sm" id="reloadLatestBtn" hidden data-zh="立即刷新启用新版" data-en="Reload to latest build">立即刷新启用新版</button>
+        <a class="btn btn-outline btn-sm" href="https://github.com/ollamax/ollamax/issues/new" target="_blank" rel="noopener noreferrer"><span data-zh="去 GitHub 提 Issue" data-en="File GitHub Issue">去 GitHub 提 Issue</span> ↗</a>
+      </div>
+      <p class="rl-feedback" id="rlCopyFeedback" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="rl-section" id="lookupSection" aria-labelledby="rlLookupHeading">
+  <div class="container rl-wrap">
+    <div class="rl-sec-head">
+      <h2 id="rlLookupHeading" class="rl-h2" data-zh="按哈希或版本号检索" data-en="Search by hash or version">按哈希或版本号检索</h2>
+      <p class="rl-sec-sub" data-zh="支持全局 buildId、任意单页 buildId、离线 Zip SHA-256 或 index.html SHA-256（至少 4 位十六进制前缀），也支持 web.1、beta1-web.1 或更新日志关键词。" data-en="Paste any global buildId, per-page buildId, offline Zip SHA-256 or index.html SHA-256 (prefixes of 4+ hex chars), plus labels like web.1, beta1-web.1 or keywords.">支持全局 buildId、任意单页 buildId、离线 Zip SHA-256 或 index.html SHA-256（至少 4 位十六进制前缀），也支持 web.1、beta1-web.1 或更新日志关键词。</p>
+    </div>
+
+    <form class="rl-search-box" id="rlSearchForm" role="search" action="releases.html" method="get">
+      <label for="rlSearchInput" class="rl-sr-only" data-zh="输入构建哈希或版本号" data-en="Enter build hash or version">输入构建哈希或版本号</label>
+      <div class="rl-search-input-wrap">
+        <span class="rl-search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <input type="search" id="rlSearchInput" name="q" class="rl-search-input mono" autocomplete="off" spellcheck="false" data-ph-zh="粘贴哈希（如 9c32d3c6）或版本号（如 web.1）…" data-ph-en="Paste a hash (e.g. 9c32d3c6) or version (e.g. web.1)…" placeholder="粘贴哈希（如 9c32d3c6）或版本号（如 web.1）…" />
+        <button type="button" class="rl-search-clear" id="rlSearchClearBtn" hidden aria-label="清除检索" data-aria-zh="清除检索" data-aria-en="Clear search">×</button>
+      </div>
+      <button type="submit" class="btn btn-amber btn-lg rl-search-submit" id="rlSearchSubmitBtn" data-zh="定位" data-en="Locate">定位</button>
+    </form>
+
+    <div class="rl-filter-row" role="group" aria-label="筛选构建记录" data-aria-zh="筛选构建记录" data-aria-en="Filter build records">
+      <button type="button" class="rl-filter-btn on" data-rl-filter="all" aria-pressed="true" data-zh="全部" data-en="All">全部</button>
+      <button type="button" class="rl-filter-btn" data-rl-filter="release" aria-pressed="false" data-zh="web.X 编号版" data-en="web.X releases">web.X 编号版</button>
+      <button type="button" class="rl-filter-btn" data-rl-filter="archive" aria-pressed="false" data-zh="编号前历史构建" data-en="Pre-numbering builds">编号前历史构建</button>
+      <button type="button" class="rl-filter-btn" data-rl-filter="fix" aria-pressed="false" data-zh="含问题修复" data-en="With fixes">含问题修复</button>
+      <button type="button" class="rl-filter-btn" data-rl-filter="perf" aria-pressed="false" data-zh="性能优化" data-en="Performance">性能优化</button>
+      <button type="button" class="rl-filter-btn" data-rl-filter="feat" aria-pressed="false" data-zh="新功能" data-en="Features">新功能</button>
+    </div>
+
+    <div class="rl-samples">
+      <span class="rl-samples-k" data-zh="真实样本一键试查：" data-en="Try real samples:">真实样本一键试查：</span>
+      <button type="button" class="rl-chip mono" data-rl-sample="web.1">web.1</button>
+      <button type="button" class="rl-chip mono" data-rl-sample="beta1-web.1">beta1-web.1</button>
+      <span id="rlSampleHashes" class="rl-sample-inline"></span>
+    </div>
+
+    <p class="rl-result-count" id="rlResultCount" role="status" aria-live="polite"></p>
+    <div id="rlTimeline" class="rl-timeline"></div>
+
+    <div class="rl-empty" id="rlEmpty" hidden>
+      <h3 class="rl-empty-title" data-zh="没有找到与该哈希或版本匹配的构建" data-en="No matching build found">没有找到与该哈希或版本匹配的构建</h3>
+      <ul class="rl-empty-tips">
+        <li data-zh="哈希支持前缀匹配（建议输入连续 8–16 位十六进制字符），请确认没有混入空格或换行。" data-en="Hashes match by prefix (8–16 hex chars recommended). Check for stray spaces or line breaks.">哈希支持前缀匹配（建议输入连续 8–16 位十六进制字符），请确认没有混入空格或换行。</li>
+        <li data-zh="如果这是你本地运行 build.py 自行编译但未打包进官方发布档案的私有构建，不在下方官方档案中属正常现象。" data-en="Custom local builds produced by your own build.py runs are not part of the official release ledger — that is expected.">如果这是你本地运行 build.py 自行编译但未打包进官方发布档案的私有构建，不在下方官方档案中属正常现象。</li>
+        <li data-zh="你可以点击上方「复制 Bug 反馈模板」，把你机器上的真实网页版本与指纹一并发送给开发者核对。" data-en="Click Copy bug report template above to send your exact web version and fingerprints to the maintainers.">你可以点击上方「复制 Bug 反馈模板」，把你机器上的真实网页版本与指纹一并发送给开发者核对。</li>
+      </ul>
+      <button type="button" class="btn btn-outline btn-sm" id="rlResetFilterBtn" data-zh="重置检索与筛选" data-en="Reset search and filters">重置检索与筛选</button>
+    </div>
+  </div>
+</section>
+
+<section class="rl-section rl-policy-sec" id="versionPolicy" aria-labelledby="rlPolicyHeading">
+  <div class="container rl-wrap">
+    <h2 id="rlPolicyHeading" class="rl-h2" data-zh="版本号、基线与哈希的关系" data-en="How web versions, baseline and hashes fit together">版本号、基线与哈希的关系</h2>
+    <div class="rl-card rl-policy-grid">
+      <div class="rl-policy-item">
+        <span class="rl-policy-num mono">01</span>
+        <h3 data-zh="基线随客户端发版切换" data-en="Baseline switches with client releases">基线随客户端发版切换</h3>
+        <p data-zh="version.json 的 tag 与 version 是客户端安装包 tag（当前 {{APP_VERSION}}）。同一基线内下载链接与网页基线一致；发新客户端时用 bump_web.py --installer-tag 切基线并重置 webSeq，旧基线安装包在 GitHub Release 仍可查。" data-en="version.json tag and version carry the client installer tag (currently {{APP_VERSION}}). Download links follow this tag; switching client baselines resets webSeq while older installers stay on their GitHub Release.">version.json 的 tag 与 version 是客户端安装包 tag（当前 {{APP_VERSION}}）。同一基线内下载链接与网页基线一致；发新客户端时用 bump_web.py --installer-tag 切基线并重置 webSeq，旧基线安装包在 GitHub Release 仍可查。</p>
+      </div>
+      <div class="rl-policy-item">
+        <span class="rl-policy-num mono">02</span>
+        <h3 data-zh="网页按 -web.X 递增" data-en="Web increments -web.X">网页按 -web.X 递增</h3>
+        <p data-zh="网页版本 webVersion = 当前基线 + -web.X（例如 {{APP_VERSION}}-web.1）。同基线内 bump_web.py 递增 web.X；跨基线切换时重置为 web.1，上一构建连同 buildId、7 页哈希、Zip SHA-256 完整封存（如 beta1-web.1），绝不丢弃。" data-en="webVersion = current baseline + -web.X (e.g. {{APP_VERSION}}-web.1). bump_web.py increments web.X within a baseline; switching baselines resets to web.1 and seals the prior build (buildId, 7 page hashes, zip SHA-256) intact.">网页版本 webVersion = 当前基线 + -web.X（例如 {{APP_VERSION}}-web.1）。同基线内 bump_web.py 递增 web.X；跨基线切换时重置为 web.1，上一构建连同 buildId、7 页哈希、Zip SHA-256 完整封存（如 beta1-web.1），绝不丢弃。</p>
+      </div>
+      <div class="rl-policy-item">
+        <span class="rl-policy-num mono">03</span>
+        <h3 data-zh="哈希精确定位到字节" data-en="Hashes pinpoint exact bytes">哈希精确定位到字节</h3>
+        <p data-zh="页脚短哈希与本页 data-build-id 由内容实时计算；后台静默比对与预取继续按单页指纹工作。版本号方便沟通，哈希杜绝歧义。" data-en="Footer short hash and data-build-id derive from content; background silent prefetch still works per-page. Versions help humans talk; hashes remove all ambiguity.">页脚短哈希与本页 data-build-id 由内容实时计算；后台静默比对与预取继续按单页指纹工作。版本号方便沟通，哈希杜绝歧义。</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>

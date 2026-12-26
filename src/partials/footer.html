@@ -1,0 +1,51 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="ftr-top">
+      <div class="ftr-brand-col">
+        <div class="ftr-brand">{{BRAND_MARK}}<span>ollamax</span></div>
+        <p class="ftr-note" data-zh="基于 Ollama 深度修改的可插拔发行版。万物皆插件，把本地推理的选择权交还给你。" data-en="A pluggable distribution deeply rebuilt on Ollama. Everything is a plugin — local inference choices belong to you.">基于 Ollama 深度修改的可插拔发行版。万物皆插件，把本地推理的选择权交还给你。</p>
+      </div>
+      <div class="ftr-col">
+        <h4 data-zh="产品" data-en="Product">产品</h4>
+        <ul>
+          <li><a href="download.html" data-zh="下载桌面客户端" data-en="Download app">下载桌面客户端</a></li>
+          <li><a href="playground.html" data-zh="浏览器在线试玩" data-en="Play in browser">浏览器在线试玩</a></li>
+          <li><a href="blueprint.html#blueprint" data-zh="功能蓝图与路线" data-en="Blueprint & roadmap">功能蓝图与路线</a></li>
+          <li><a href="blueprint.html#commits" data-zh="main 提交动态" data-en="Commits on main">main 提交动态</a></li>
+          <li><a href="releases.html" data-zh="更新日志与哈希定位" data-en="Changelog & build lookup">更新日志与哈希定位</a></li>
+        </ul>
+      </div>
+      <div class="ftr-col">
+        <h4 data-zh="开发者" data-en="Developers">开发者</h4>
+        <ul>
+          <li><a href="blueprint.html#engine" data-zh="可插拔推理引擎" data-en="Pluggable engines">可插拔推理引擎</a></li>
+          <li><a href="blueprint.html#agent" data-zh="Agent 与本地端点" data-en="Agent & local API">Agent 与本地端点</a></li>
+          <li><a href="https://github.com/ollamax/ollamax" target="_blank" rel="noopener noreferrer" data-zh="GitHub 仓库" data-en="GitHub repo">GitHub 仓库</a></li>
+          <li><a href="https://github.com/ollamax/ollamax/issues" target="_blank" rel="noopener noreferrer" data-zh="Issues 反馈" data-en="Issues & feedback">Issues 反馈</a></li>
+        </ul>
+      </div>
+      <div class="ftr-col">
+        <h4 data-zh="品牌与支持" data-en="Brand & support">品牌与支持</h4>
+        <ul>
+          <li><a href="brand.html#manifesto" data-zh="核心主旨手稿" data-en="Manifesto sketches">核心主旨手稿</a></li>
+          <li><a href="brand.html#origin" data-zh="名字由来" data-en="Name origin">名字由来</a></li>
+          <li><a href="download.html#hashBody" data-zh="SHA-256 完整性校验" data-en="SHA-256 verification">SHA-256 完整性校验</a></li>
+          <li><a href="{{SBOM_URL}}" target="_blank" rel="noopener noreferrer" data-zh="SBOM 物料清单" data-en="SBOM manifest">SBOM 物料清单</a></li>
+          <li><a href="settings.html" data-zh="设置" data-en="Settings">设置</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ftr-legal">
+      <div data-zh="Ollamax 是基于 Ollama 的社区开源发行版，与 Ollama 官方无隶属或背书关系。Ollama 及相关标识权利归其各自权利人所有。" data-en="Ollamax is a community open-source distribution built on Ollama, with no affiliation or endorsement from official Ollama. Ollama and related marks belong to their respective owners.">Ollamax 是基于 Ollama 的社区开源发行版，与 Ollama 官方无隶属或背书关系。Ollama 及相关标识权利归其各自权利人所有。</div>
+      <div class="ftr-legal-row">
+        <span>© 2026 Ollamax Contributors · MIT License</span>
+        <div class="ftr-legal-links">
+          <button type="button" class="build-pill" id="buildPill" aria-label="查看版本与更新设置" data-aria-zh="查看版本与更新设置" data-aria-en="Open version and update settings"><span class="build-dot" aria-hidden="true"></span><span id="buildPillText" data-nolang>{{WEB_VERSION}}</span></button>
+          <a class="ftr-hash mono" id="ftrBuildHash" href="releases.html" data-nolang data-title-zh="当前页面构建指纹（点击在更新日志中检索此哈希）" data-title-en="Current page build hash (click to locate in changelog)" title="当前页面构建指纹">#----------</a>
+          <a href="{{REL_PAGE}}" target="_blank" rel="noopener noreferrer">Release Notes</a>
+          <a href="https://github.com/ollamax/ollamax" target="_blank" rel="noopener noreferrer">Source Code</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

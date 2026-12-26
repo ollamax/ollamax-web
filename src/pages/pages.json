@@ -1,0 +1,87 @@
+[
+  {
+    "slug": "home",
+    "file": "index.html",
+    "body": "index.body.html",
+    "titleZh": "Ollamax — 万物皆插件。基于 Ollama 深度修改的本地推理发行版",
+    "titleEn": "Ollamax — Everything is a plugin. Local inference, rebuilt on Ollama.",
+    "descZh": "Ollamax 是基于 Ollama 深度修改的开源社区发行版：可插拔推理引擎、ModelScope 魔搭模型源、原生中文界面，还能免下载在浏览器里直接跑模型。",
+    "descEn": "Ollamax is an open-source community distribution built on Ollama: pluggable inference engines, ModelScope sources, native Chinese UI, and a zero-install browser playground.",
+    "extraBundles": [],
+    "hasCommitsSnapshot": true
+  },
+  {
+    "slug": "playground",
+    "file": "playground.html",
+    "body": "playground.body.html",
+    "titleZh": "在线试玩 — Ollamax 浏览器本地推理实验室",
+    "titleEn": "Playground — Ollamax Browser Local Inference Lab",
+    "descZh": "无需下载安装包，在浏览器里通过 WebGPU + WebLLM 直接运行 Qwen3-0.6B。默认魔搭权重源与国内加速推理库，对话不上云，模型缓存一键可删。",
+    "descEn": "Run Qwen3-0.6B locally in your browser via WebGPU + WebLLM. ModelScope weights and fast kernel mirrors by default, private chats, one-click cache cleanup.",
+    "extraBundles": [
+      "playground"
+    ],
+    "hasCommitsSnapshot": false
+  },
+  {
+    "slug": "download",
+    "file": "download.html",
+    "body": "download.body.html",
+    "titleZh": "下载 Ollamax — Windows 安装包与完整性校验",
+    "titleEn": "Download Ollamax — Windows Installer & Verification",
+    "descZh": "下载 Ollamax Windows x64 安装包，版本号与安装包 tag 完全对齐。查看 SHA-256、SBOM 与 Release 签名信息。",
+    "descEn": "Download Ollamax for Windows x64, with version numbers aligned to the installer tag. SHA-256, SBOM, and release links included.",
+    "extraBundles": [],
+    "hasCommitsSnapshot": false
+  },
+  {
+    "slug": "blueprint",
+    "file": "blueprint.html",
+    "body": "blueprint.body.html",
+    "titleZh": "技术蓝图 — Ollamax 引擎架构、路线图与 main 提交动态",
+    "titleEn": "Blueprint — Ollamax Engine Architecture, Roadmap & Main Commits",
+    "descZh": "了解 Ollamax 可插拔 llama.cpp 引擎架构、KV 缓存 SSD 迁移蓝图、Agent 与本地端点规划，并查看 GitHub main 分支最新提交动态。",
+    "descEn": "Pluggable llama.cpp architecture, KV-cache SSD offload roadmap, Agent and local API plans, and live main branch commit history.",
+    "extraBundles": [
+      "blueprint"
+    ],
+    "hasCommitsSnapshot": true
+  },
+  {
+    "slug": "brand",
+    "file": "brand.html",
+    "body": "brand.body.html",
+    "titleZh": "手稿与名字由来 — Ollamax 品牌与手绘卡片画廊",
+    "titleEn": "Manifesto & Name Origin — Ollamax Sketches",
+    "descZh": "六张手绘纸卡与 olla + ma + x 的名字由来：为什么 Ollama 拆成 Olla 和 X，为什么万物皆插件。",
+    "descEn": "Six hand-drawn cards and the story behind olla + ma + x: why everything is a plugin, sketched on paper.",
+    "extraBundles": [],
+    "hasCommitsSnapshot": false
+  },
+  {
+    "slug": "settings",
+    "file": "settings.html",
+    "body": "settings.body.html",
+    "titleZh": "设置 — Ollamax 外观、语言、版本与缓存",
+    "titleEn": "Settings — Ollamax Appearance, Language, Updates & Storage",
+    "descZh": "设置 Ollamax 官网外观深浅色、中英文语言、查看构建指纹静默更新状态，并管理或清理本机网页模型缓存。",
+    "descEn": "Configure theme, language, build fingerprint updates, and local web model cache cleanup. Stored only in your browser.",
+    "extraBundles": [
+      "settings"
+    ],
+    "hasCommitsSnapshot": false
+  },
+  {
+    "slug": "releases",
+    "file": "releases.html",
+    "body": "releases.body.html",
+    "titleZh": "更新日志与版本定位 — Ollamax 构建哈希检索",
+    "titleEn": "Changelog & Build Lookup — Ollamax Hash & Version Ledger",
+    "descZh": "按网页版本号（当前基线如 {{APP_VERSION}}-web.1，或历史基线如 beta1-web.1）、全局/单页 buildId、离线包 SHA-256 定位具体构建，查看更新日志与跨代后续修复。",
+    "descEn": "Locate exact Ollamax web builds by version (e.g. current web.X or prior beta1-web.1), global/per-page buildId, or zip SHA-256. Inspect full changelogs and cross-baseline fixes.",
+    "extraBundles": [
+      "releases"
+    ],
+    "hasCommitsSnapshot": false
+  }
+]

@@ -1,0 +1,7 @@
+# Build + static guards (tool/build.py, tool/guards/*)
+beautifulsoup4>=4.12
+lxml>=5.0
+fonttools>=4.50
+
+# Browser E2E / regression / stress / real WebLLM lanes (needs a system Chrome/Chromium)
+playwright>=1.50

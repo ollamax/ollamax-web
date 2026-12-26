@@ -1,0 +1,383 @@
+<main id="top">
+<section class="page-head">
+  <div class="container page-head-in">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="index.html" data-zh="首页" data-en="Home">首页</a><span aria-hidden="true">/</span><span><span data-zh="技术蓝图" data-en="Blueprint">技术蓝图</span></span></nav>
+    <div class="page-kicker" data-nolang>ARCHITECTURE · ROADMAP · MAIN</div>
+    <h1 data-zh="架构、图纸与正在发生的事。" data-en="Architecture, sketches & live progress.">架构、图纸与正在发生的事。</h1>
+    <p class="page-sub" data-zh="把「已经在 Beta 1 里能用的」和「还在手稿上的」放在同一套透明坐标里。这一页讲引擎、端点、路线图和 main 分支最新提交。" data-en="Shipping Beta 1 capabilities and paper-blueprint plans, side by side and honestly labeled. Engine slots, endpoints, roadmap, and live commits from main.">把「已经在 Beta 1 里能用的」和「还在手稿上的」放在同一套透明坐标里。这一页讲引擎、端点、路线图和 main 分支最新提交。</p>
+    
+    <div class="page-chips"><a class="page-chip" href="#engine" data-zh="可插拔引擎" data-en="Engine slots">可插拔引擎</a><a class="page-chip" href="#plugin-philosophy" data-zh="一切皆插件" data-en="Plugin philosophy">一切皆插件</a><a class="page-chip" href="#agent" data-zh="Agent 与端点" data-en="Agent & API">Agent 与端点</a><a class="page-chip" href="#blueprint" data-zh="开源路线图" data-en="Roadmap">开源路线图</a><a class="page-chip" href="#commits" data-zh="main 提交动态" data-en="Main commits">main 提交动态</a></div>
+  </div>
+</section>
+<div class="band-stack">
+    <!-- Band A: Pluggable Engine -->
+    <section class="band band-warm" id="engine" aria-labelledby="engineTitle">
+      <div class="container">
+        <div class="band-split">
+          <div class="band-copy reveal">
+            <p class="band-kicker"><span data-zh="可插拔推理引擎 " data-en="Pluggable engines">可插拔推理引擎 </span><span class="tag tag-built tag-dot" data-zh="Beta 1 已内置" data-en="In Beta 1">Beta 1 已内置</span></p>
+            <h2 id="engineTitle"><span data-zh="引擎，不该焊死" data-en="Engines shouldn't be">引擎，不该焊死</span><br><span data-zh="在程序里。" data-en="welded into the app.">在程序里。</span></h2>
+            <p class="band-lead" data-zh="官方 Ollama 把推理后端和主程序打包在一起，想试一个新算子或新量化格式，往往得等上游发版。Ollamax 把 llama.cpp 拆成独立的引擎插槽。" data-en="Upstream Ollama bundles its inference backend with the main app, so trying a new operator or quantization format often means waiting on a release. Ollamax separates llama.cpp into its own engine slot.">官方 Ollama 把推理后端和主程序打包在一起，想试一个新算子或新量化格式，往往得等上游发版。Ollamax 把 llama.cpp 拆成独立的引擎插槽。</p>
+            <ul class="band-points">
+              <li><svg aria-hidden="true"><use href="#i-check"></use></svg><span><span data-zh="指向你自己的 llama.cpp 编译目录，加载 " data-en="Point to your own llama.cpp build folder and load ">指向你自己的 llama.cpp 编译目录，加载 </span><span class="mono">libllama</span><span data-zh=" 后端即可推理。" data-en=" to start inferring."> 后端即可推理。</span></span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"></use></svg><span data-zh="官方版、CUDA 加速版、魔改版并存，按模型和显卡随时换。" data-en="Official, CUDA, and custom builds coexist — switch anytime for your model and GPU.">官方版、CUDA 加速版、魔改版并存，按模型和显卡随时换。</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"></use></svg><span data-zh="本地模型默认在你的 CPU、GPU 或 NPU 上跑；需要更强算力时，也可以在设置里接入云端模型。" data-en="Local models run on your CPU, GPU, or NPU by default; connect a cloud model in settings whenever you need extra compute.">本地模型默认在你的 CPU、GPU 或 NPU 上跑；需要更强算力时，也可以在设置里接入云端模型。</span></li>
+            </ul>
+            <a class="text-link" href="index.html#stage" data-open-view="engine"><span data-zh="去上方引擎舱亲手换一下 " data-en="Try switching one in the engine bay">去上方引擎舱亲手换一下 </span><span aria-hidden="true">↑</span></a>
+          </div>
+
+          <div class="band-visual reveal">
+            <div class="arch-stage">
+              <div class="arch-inner">
+                <div class="arch-core">
+                  <div class="t" data-zh="Ollamax 主程序" data-en="Ollamax core app">Ollamax 主程序</div>
+                  <div class="s">UI · i18n · Model Manager · Plugin Host</div>
+                </div>
+                <div class="arch-bus-label"><span data-zh="
+                  ENGINE PLUGIN INTERFACE · 引擎接口层
+                  " data-en="ENGINE PLUGIN INTERFACE">
+                  ENGINE PLUGIN INTERFACE · 引擎接口层
+                  </span><div class="arch-bus-line"></div>
+                </div>
+                <div class="arch-stems" id="archStems"><i class="on"></i><i></i><i></i><i></i></div>
+                <div class="arch-tiles" id="archTiles">
+                  <button type="button" class="arch-tile on" data-arch="0">
+                    <span class="at-tag">DEFAULT</span>
+                    <span class="at-name" data-zh="官方 llama.cpp" data-en="Official llama.cpp">官方 llama.cpp</span>
+                    <span class="at-sub" data-zh="默认稳定后端" data-en="Stable default">默认稳定后端</span>
+                  </button>
+                  <button type="button" class="arch-tile" data-arch="1">
+                    <span class="at-tag">CUDA / GPU</span>
+                    <span class="at-name" data-zh="显卡加速版" data-en="CUDA build">显卡加速版</span>
+                    <span class="at-sub" data-zh="N 卡高吞吐" data-en="NVIDIA throughput">N 卡高吞吐</span>
+                  </button>
+                  <button type="button" class="arch-tile" data-arch="2">
+                    <span class="at-tag">VULKAN / CPU</span>
+                    <span class="at-name" data-zh="跨平台后端" data-en="Cross-platform">跨平台后端</span>
+                    <span class="at-sub" data-zh="核显与CPU" data-en="iGPU &amp; CPU">核显与CPU</span>
+                  </button>
+                  <button type="button" class="arch-tile" data-arch="3">
+                    <span class="at-tag">CUSTOM / X</span>
+                    <span class="at-name" data-zh="魔改构建" data-en="Custom build">魔改构建</span>
+                    <span class="at-sub" data-zh="三元与魔改" data-en="Ternary &amp; custom">三元与魔改</span>
+                  </button>
+                </div>
+                <div class="arch-detail" id="archDetail" data-nolang>
+                  <strong>官方 llama.cpp：</strong>默认加载的官方构建。稳定性优先，适合日常对话和大多数 GGUF 模型；想折腾时随时切到旁边的插槽。
+                </div>
+                <div class="arch-foot">
+                  <span class="mono-note" style="font-size:10.5px" data-zh="点上面的模块，看看每个插槽负责什么" data-en="Click a module above to see what each slot handles">点上面的模块，看看每个插槽负责什么</span>
+                  <div class="cave-wrap">{{CAVE_NOTE_ENGINE}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Plugin philosophy: inspired by DeepSeek Harness / Cordis -->
+        <section class="dshp-sec" id="plugin-philosophy" aria-labelledby="dshpTitle">
+          <div class="dshp-head">
+            <p class="band-kicker"><span data-zh="设计渊源 " data-en="Design lineage ">设计渊源 </span><span class="tag tag-built" data-zh="理念致敬" data-en="With credit to">理念致敬</span></p>
+            <h3 class="dshp-title" id="dshpTitle"><span data-zh="一切皆插件，推理引擎也不例外。" data-en="Everything is a plugin. Inference engines too.">一切皆插件，推理引擎也不例外。</span></h3>
+            <p class="dshp-lead" data-zh="「一切皆插件」这个理念，是 Ollamax 向 DeepSeek Harness 学的 —— 它基于 Cordis 插件树架构，让工具、技能与界面像插件一样自由组合、随需装卸。我们把同样的哲学用在推理层：网页试玩的三种推理后端也不是焊死的页面功能，而是三个真实的引擎槽位。" data-en="Our &quot;everything is a plugin&quot; philosophy is learned from DeepSeek Harness — built on the Cordis plugin tree so tools, skills and UI snap together. We bring that same philosophy to inference: the three backends in our browser playground are not welded-in features, but three real engine slots.">「一切皆插件」这个理念，是 Ollamax 向 DeepSeek Harness 学的 —— 它基于 Cordis 插件树架构，让工具、技能与界面像插件一样自由组合、随需装卸。我们把同样的哲学用在推理层：网页试玩的三种推理后端也不是焊死的页面功能，而是三个真实的引擎槽位。</p>
+            <div class="dshp-credit-row">
+              <span class="dshp-credit-k" data-zh="致敬与延伸阅读：" data-en="Credit &amp; further reading:">致敬与延伸阅读：</span>
+              <a class="dshp-link" href="https://www.deepseek.com/harness/" target="_blank" rel="noopener noreferrer" data-zh="DeepSeek Harness" data-en="DeepSeek Harness">DeepSeek Harness</a>
+              <span class="dshp-credit-dot" aria-hidden="true">·</span>
+              <a class="dshp-link" href="https://github.com/cordiverse/cordis" target="_blank" rel="noopener noreferrer" data-zh="Cordis 插件架构" data-en="Cordis architecture">Cordis 插件架构</a>
+            </div>
+            <p class="dshp-hand" data-zh="插上去就能跑，拔下来不留痕。" data-en="Snap it in to run. Pull it out, leave nothing.">插上去就能跑，拔下来不留痕。</p>
+          </div>
+
+          <div class="dshp-card accent-amber" id="dshpCard">
+            <div class="dshp-list-col">
+              <div class="dshp-list-head">
+                <span data-zh="试玩页的推理引擎插件" data-en="Playground engine plugins">试玩页的推理引擎插件</span>
+                <span class="dshp-count" data-nolang>3 slots</span>
+              </div>
+              <div class="dshp-slots" id="dshpSlots" role="group" aria-label="Engine plugin slots">
+                <button type="button" class="dshp-slot is-active" data-dshp-slot="webllm" aria-pressed="true">
+                  <span class="dshp-tile dshp-tile-amber" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><rect x="4.5" y="4.5" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.4"/><rect x="7.5" y="7.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M7 2v2.5M13 2v2.5M7 15.5V18M13 15.5V18M2 7h2.5M2 13h2.5M15.5 7H18M15.5 13H18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+                  <span class="dshp-slot-main">
+                    <span class="dshp-slot-top"><span class="dshp-slot-name" data-zh="WebGPU 显卡引擎" data-en="WebGPU engine">WebGPU 显卡引擎</span><span class="dshp-slot-tag" data-zh="免安装" data-en="Zero install">免安装</span></span>
+                    <span class="dshp-slot-sub" data-zh="浏览器直跑 Qwen3 三规格，魔搭权重缓存" data-en="Qwen3 sizes in browser, ModelScope cache">浏览器直跑 Qwen3 三规格，魔搭权重缓存</span>
+                  </span>
+                  <span class="dshp-slot-switch" aria-hidden="true"><span class="dshp-knob"></span></span>
+                </button>
+                <button type="button" class="dshp-slot" data-dshp-slot="localhttp" aria-pressed="false">
+                  <span class="dshp-tile dshp-tile-blue" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M6 7.5l2.5 2.5L6 12.5M10.5 12.5H14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span class="dshp-slot-main">
+                    <span class="dshp-slot-top"><span class="dshp-slot-name" data-zh="本地 OpenAI 端点" data-en="Local OpenAI API">本地 OpenAI 端点</span><span class="dshp-slot-tag" data-zh="热插拔" data-en="Hot-plug">热插拔</span></span>
+                    <span class="dshp-slot-sub" data-zh="直连 Ollama / vLLM / LM Studio 流式接口" data-en="Stream from Ollama / vLLM / LM Studio">直连 Ollama / vLLM / LM Studio 流式接口</span>
+                  </span>
+                  <span class="dshp-slot-switch" aria-hidden="true"><span class="dshp-knob"></span></span>
+                </button>
+                <button type="button" class="dshp-slot" data-dshp-slot="builtin" aria-pressed="false">
+                  <span class="dshp-tile dshp-tile-green" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.4"/><path d="M10 3a7 7 0 016.06 3.5H10a3.5 3.5 0 00-3.04 1.75L3.94 5.5A7 7 0 0110 3z" fill="currentColor" opacity="0.3"/><path d="M10 6.5A3.5 3.5 0 1010 13.5A3.5 3.5 0 1010 6.5" stroke="currentColor" stroke-width="1.3"/><path d="M16.5 9H10l3.5 6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+                  <span class="dshp-slot-main">
+                    <span class="dshp-slot-top"><span class="dshp-slot-name" data-zh="Chrome 内置 AI" data-en="Chrome Built-in AI">Chrome 内置 AI</span><span class="dshp-slot-tag" data-zh="系统级" data-en="System">系统级</span></span>
+                    <span class="dshp-slot-sub" data-zh="调用浏览器自带模型，权重零下载" data-en="Browser-managed weights, zero download">调用浏览器自带模型，权重零下载</span>
+                  </span>
+                  <span class="dshp-slot-switch" aria-hidden="true"><span class="dshp-knob"></span></span>
+                </button>
+              </div>
+
+              <div class="dshp-cta-row">
+                <a class="dshp-cta" id="dshpTryLink" href="playground.html?engine=webllm&amp;fs=1">
+                  <span id="dshpTryText" data-zh="全屏接入此引擎" data-en="Launch engine fullscreen">全屏接入此引擎</span>
+                  <span class="dshp-cta-arrow" aria-hidden="true">→</span>
+                </a>
+                <span class="dshp-cta-hint" data-zh="跳转试玩页自动切槽位并进入全屏" data-en="Opens playground in that slot, fullscreen">跳转试玩页自动切槽位并进入全屏</span>
+              </div>
+            </div>
+
+            <div class="dshp-preview-col">
+              <div class="dshp-window" id="dshpWindow">
+                <div class="dshp-win-bar">
+                  <span class="dshp-win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="dshp-win-file" id="dshpWinTitle" data-nolang>slot://webllm</span>
+                  <span class="dshp-win-status" id="dshpPlugBadge">已插入</span>
+                </div>
+
+                <div class="dshp-svg-stage" data-nolang>
+                  <svg class="dshp-svg" viewBox="0 0 360 108" aria-hidden="true" focusable="false">
+                    <path d="M0 54 H88" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M226 54 H360" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="24" y1="96" x2="336" y2="96" class="dshp-trace-line"/>
+                    <circle cx="24" cy="96" r="3" class="dshp-pulse-dot"/>
+                    <g class="dshp-plug-part">
+                      <rect x="88" y="34" width="52" height="40" rx="11" class="dshp-plug-body"/>
+                      <path d="M99 44v20M105 44v20" class="dshp-plug-grip" fill="none" stroke-linecap="round"/>
+                      <rect x="140" y="43.5" width="22" height="5" rx="2.5" class="dshp-prong"/>
+                      <rect x="140" y="59.5" width="22" height="5" rx="2.5" class="dshp-prong"/>
+                    </g>
+                    <g class="dshp-socket-part">
+                      <rect x="162" y="28" width="64" height="52" rx="13" class="dshp-socket-box"/>
+                      <rect x="162" y="43" width="9" height="6" rx="2" class="dshp-hole"/>
+                      <rect x="162" y="59" width="9" height="6" rx="2" class="dshp-hole"/>
+                      <circle cx="209" cy="54" r="4" class="dshp-led"/>
+                    </g>
+                  </svg>
+                </div>
+
+                <div class="dshp-spec-box" data-nolang>
+                  <div class="dshp-spec-line"><span class="dshp-spec-k">runtime</span><span class="dshp-spec-v" id="dshpSpecV1">WebLLM · WebGPU adapter</span></div>
+                  <div class="dshp-spec-line"><span class="dshp-spec-k">source</span><span class="dshp-spec-v" id="dshpSpecV2">ModelScope CDN · Qwen3 0.6B–4B</span></div>
+                  <div class="dshp-spec-line"><span class="dshp-spec-k">isolation</span><span class="dshp-spec-v" id="dshpSpecV3">on-device · 0 cloud prompts</span></div>
+                </div>
+
+                <div class="dshp-win-foot">
+                  <button type="button" class="dshp-unplug-btn" id="dshpUnplugBtn" aria-pressed="false">
+                    <span id="dshpUnplugText" data-zh="拔出试试（模拟热插拔）" data-en="Unplug it (hot-swap demo)">拔出试试（模拟热插拔）</span>
+                  </button>
+                  <span class="dshp-slot-meta" id="dshpSlotMeta" data-nolang>status: connected · ready</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Band B: Agent & Local Endpoints -->
+    <section class="band band-white" id="agent" aria-labelledby="agentTitle">
+      <div class="container">
+        <div class="band-split rev">
+          <div class="band-copy reveal">
+            <p class="band-kicker"><span data-zh="Agent 工具箱与端点服务 " data-en="Agent tools &amp; local endpoints">Agent 工具箱与端点服务 </span><span class="tag tag-plan" data-zh="手稿蓝图 · 逐步构建" data-en="Blueprint · in progress">手稿蓝图 · 逐步构建</span></p>
+            <h2 id="agentTitle"><span data-zh="模型不止聊天，" data-en="Models shouldn't just chat —">模型不止聊天，</span><br><span data-zh="还得会动手。" data-en="they should get things done.">还得会动手。</span></h2>
+            <p class="band-lead" data-zh="手写在纸上的目标很朴素：让本地模型不只是输出一段话，而是能查文件、算准数、跑脚本。算错一位数的账，不该交给概率。" data-en="The goal penciled on paper is simple: local models shouldn't only output text — they should read files, do exact math, and run scripts. A one-digit accounting mistake shouldn't be left to probability.">手写在纸上的目标很朴素：让本地模型不只是输出一段话，而是能查文件、算准数、跑脚本。算错一位数的账，不该交给概率。</p>
+            <ul class="band-points">
+              <li><svg aria-hidden="true"><use href="#i-check"></use></svg><span><strong data-zh="Skills 与 MCP" data-en="Skills &amp; MCP">Skills 与 MCP</strong><span data-zh=" 接入真实工具，配合计算器、终端和语法校验。" data-en="Plug into real tools with a calculator, terminal, and syntax checking."> 接入真实工具，配合计算器、终端和语法校验。</span></span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"></use></svg><span><strong data-zh="安全沙盒" data-en="Sandbox">安全沙盒</strong><span data-zh=" 隔离执行代码，脚本先在沙盒里验过再碰你的文件。" data-en="Execute code in isolation — scripts prove themselves in a sandbox before touching your files."> 隔离执行代码，脚本先在沙盒里验过再碰你的文件。</span></span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"></use></svg><span><strong data-zh="本地免费端点" data-en="Free local endpoints">本地免费端点</strong><span data-zh="：网络检索、TTS 语音合成、OCR 文字识别，逐步做成可控的自研服务，摆脱对不稳定第三方 API 的依赖。" data-en=": web search, TTS, and OCR, gradually built as controllable first-party services instead of unreliable third-party APIs.">：网络检索、TTS 语音合成、OCR 文字识别，逐步做成可控的自研服务，摆脱对不稳定第三方 API 的依赖。</span></span></li>
+            </ul>
+            <a class="text-link" href="#blueprint"><span data-zh="看看哪些在车上，哪些还在图纸上 " data-en="See what's shipping vs. on the drawing board">看看哪些在车上，哪些还在图纸上 </span><span aria-hidden="true">→</span></a>
+          </div>
+
+          <div class="band-visual reveal">
+            <div class="trace-card run-mode" id="traceCard">
+              <div class="trace-head">
+                <div class="trace-head-left">
+                  <span class="dot-ok"></span>
+                  <span>ollamax · agent sandbox</span>
+                </div>
+                <span class="tag tag-plan" style="font-size:10px" data-zh="蓝图流程演示" data-en="Blueprint flow demo">蓝图流程演示</span>
+              </div>
+              <div class="trace-prompt">
+                <span class="who">YOU</span>
+                <span data-zh="帮我把报表文件夹里的 6 个 CSV 合并去重，算一下总额，再生成一段语音摘要念给我听。" data-en="Merge and deduplicate the 6 CSVs in my reports folder, sum the totals, and read me a short spoken summary.">帮我把报表文件夹里的 6 个 CSV 合并去重，算一下总额，再生成一段语音摘要念给我听。</span>
+              </div>
+              <div class="trace-steps" id="traceSteps">
+                <div class="tstep done">
+                  <div class="tnode"><svg width="13" height="13" aria-hidden="true"><use href="#i-check"></use></svg></div>
+                  <div class="tbody">
+                    <div class="ttop"><span class="tname" data-zh="Skills / MCP · 读取文件" data-en="Skills / MCP · file access">Skills / MCP · 读取文件</span><span class="ttime">0.12s</span></div>
+                    <div class="tdesc" data-zh="通过 filesystem skill 找到 6 个 CSV 文件并读取表头。" data-en="Found 6 CSV files via filesystem skill and read their headers.">通过 filesystem skill 找到 6 个 CSV 文件并读取表头。</div>
+                    <span class="tresult" data-zh="已读取 6 个文件 · 共 12,840 行" data-en="6 files read · 12,840 rows total">已读取 6 个文件 · 共 12,840 行</span>
+                  </div>
+                </div>
+                <div class="tstep done">
+                  <div class="tnode"><svg width="13" height="13" aria-hidden="true"><use href="#i-check"></use></svg></div>
+                  <div class="tbody">
+                    <div class="ttop"><span class="tname" data-zh="安全沙盒 · 语法校验后执行" data-en="Sandbox · run after syntax check">安全沙盒 · 语法校验后执行</span><span class="ttime">0.48s</span></div>
+                    <div class="tdesc" data-zh="生成 Python 清洗脚本，先做 AST 语法校验，放进隔离沙盒运行。" data-en="Generated a Python cleanup script, validated AST syntax first, and ran it inside an isolated sandbox.">生成 Python 清洗脚本，先做 AST 语法校验，放进隔离沙盒运行。</div>
+                    <span class="tresult">sandbox --safe · AST check passed</span>
+                  </div>
+                </div>
+                <div class="tstep done">
+                  <div class="tnode"><svg width="13" height="13" aria-hidden="true"><use href="#i-check"></use></svg></div>
+                  <div class="tbody">
+                    <div class="ttop"><span class="tname" data-zh="内置计算器 · 精确求和" data-en="Built-in calculator · exact sum">内置计算器 · 精确求和</span><span class="ttime">0.01s</span></div>
+                    <div class="tdesc" data-zh="金额不走大模型心算，交给精确算术器逐项累加。" data-en="Amounts never rely on LLM mental math — an exact arithmetic engine sums line by line.">金额不走大模型心算，交给精确算术器逐项累加。</div>
+                    <span class="tresult hi">SUM = ¥ 1,284,600.50</span>
+                  </div>
+                </div>
+                <div class="tstep done">
+                  <div class="tnode">4</div>
+                  <div class="tbody">
+                    <div class="ttop"><span class="tname" data-zh="本地 TTS 端点 · 语音输出" data-en="Local TTS endpoint · speech output">本地 TTS 端点 · 语音输出</span><span class="ttime" data-zh="端点规划" data-en="Roadmap">端点规划</span></div>
+                    <div class="tdesc" data-zh="调用本地语音合成端点生成摘要语音，不走第三方付费 TTS API。" data-en="Generates the spoken summary via a local speech endpoint — no third-party paid TTS API.">调用本地语音合成端点生成摘要语音，不走第三方付费 TTS API。</div>
+                    <span class="tresult" data-zh="local://tts · 端点服务逐步自研中" data-en="local://tts · self-built endpoint rollout">local://tts · 端点服务逐步自研中</span>
+                  </div>
+                </div>
+              </div>
+              <div class="trace-foot">
+                <span class="mono-note" data-zh="原理示意：规划中的 Agent 执行链路" data-en="Illustrative preview: planned agent execution pipeline">原理示意：规划中的 Agent 执行链路</span>
+                <button type="button" class="replay-btn" id="traceReplay">
+                  <svg width="13" height="13" aria-hidden="true"><use href="#i-refresh"></use></svg><span data-zh="
+                  重新演示这条链路
+                " data-en="Replay this pipeline">
+                  重新演示这条链路
+                </span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+<section class="blueprint" id="blueprint" aria-labelledby="bpTitle">
+    <div class="container">
+      <div class="bp-head reveal">
+        <p class="band-kicker" data-zh="开源蓝图 · OPEN BLUEPRINT" data-en="OPEN BLUEPRINT">开源蓝图 · OPEN BLUEPRINT</p>
+        <h2 id="bpTitle" data-zh="把路线图摊开写。" data-en="The roadmap, laid out in the open.">把路线图摊开写。</h2>
+        <p data-zh="Ollamax 现在还是早期 Beta。哪些在 Beta 1 里就能用，哪些还在图纸上，分开写清楚。" data-en="Ollamax is still early beta. What works in Beta 1 today and what's still on the blueprint are written separately — no blurring the line.">Ollamax 现在还是早期 Beta。哪些在 Beta 1 里就能用，哪些还在图纸上，分开写清楚。</p>
+      </div>
+
+      <div class="bp-board reveal">
+        <div class="bp-cols">
+          <div class="bp-col">
+            <div class="bp-col-head">
+              <h3 data-zh="Beta 1 已经装进安装包的" data-en="Already inside the Beta 1 installer">Beta 1 已经装进安装包的</h3>
+              <span class="tag tag-built tag-dot">v0.0.0.1-beta1</span>
+            </div>
+            <ul class="bp-list">
+              <li>
+                <span class="bp-check"><svg aria-hidden="true"><use href="#i-check"></use></svg></span>
+                <div>
+                  <div class="bp-item-t" data-zh="可插拔推理引擎" data-en="Pluggable engines">可插拔推理引擎</div>
+                  <div class="bp-item-d" data-zh="推理后端与主程序解耦，支持指向本地引擎目录加载 llama.cpp 构建。" data-en="Inference backend decoupled from the app — point to a local engine directory to load llama.cpp builds.">推理后端与主程序解耦，支持指向本地引擎目录加载 llama.cpp 构建。</div>
+                </div>
+              </li>
+              <li>
+                <span class="bp-check"><svg aria-hidden="true"><use href="#i-check"></use></svg></span>
+                <div>
+                  <div class="bp-item-t" data-zh="ModelScope 模型商店" data-en="ModelScope model store">ModelScope 模型商店</div>
+                  <div class="bp-item-d" data-zh="内置魔搭模型源，面向国内网络环境优化模型获取体验。" data-en="ModelScope built in and tuned for faster, smoother model downloads from China.">内置魔搭模型源，面向国内网络环境优化模型获取体验。</div>
+                </div>
+              </li>
+              <li>
+                <span class="bp-check"><svg aria-hidden="true"><use href="#i-check"></use></svg></span>
+                <div>
+                  <div class="bp-item-t" data-zh="中英双语界面" data-en="Chinese &amp; English UI">中英双语界面</div>
+                  <div class="bp-item-d" data-zh="原生中英双语界面，告别纯英文设置项，i18n 框架同步就绪。" data-en="Native Chinese and English interface out of the box, with an i18n framework ready for more languages.">原生中英双语界面，告别纯英文设置项，i18n 框架同步就绪。</div>
+                </div>
+              </li>
+              <li>
+                <span class="bp-check"><svg aria-hidden="true"><use href="#i-check"></use></svg></span>
+                <div>
+                  <div class="bp-item-t" data-zh="自由安装路径与模型目录" data-en="Custom install &amp; model folders">自由安装路径与模型目录</div>
+                  <div class="bp-item-d" data-zh="Windows 安装时可自选盘符（C:\ / D:\ / G:\）与模型存放位置。" data-en="Pick your own install drive (C:\ / D:\ / G:\) and model storage location during Windows setup.">Windows 安装时可自选盘符（C:\ / D:\ / G:\）与模型存放位置。</div>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bp-col" id="bp-roadmap">
+            <div class="bp-col-head">
+              <h3 data-zh="手稿写着，正在一步步做的" data-en="Written in the sketch, being built step by step">手稿写着，正在一步步做的</h3>
+              <span class="tag tag-plan" data-zh="手稿蓝图" data-en="On the blueprint">手稿蓝图</span>
+            </div>
+            <ul class="bp-list">
+              <li>
+                <span class="bp-ring"></span>
+                <div>
+                  <div class="bp-item-t" data-zh="显存与存储重构" data-en="VRAM &amp; storage rework">显存与存储重构</div>
+                  <div class="bp-item-d" data-zh="KV 缓存卸载至 SSD，让显存只承担推理计算；三元模型与特殊量化支持；CPU / GPU / NPU 调度细化。" data-en="Offload KV cache to SSD so VRAM is reserved for inference; ternary models and custom quantization; finer CPU / GPU / NPU scheduling.">KV 缓存卸载至 SSD，让显存只承担推理计算；三元模型与特殊量化支持；CPU / GPU / NPU 调度细化。</div>
+                </div>
+              </li>
+              <li>
+                <span class="bp-ring"></span>
+                <div>
+                  <div class="bp-item-t" data-zh="Agent 工具箱与安全沙盒" data-en="Agent toolbox &amp; safe sandbox">Agent 工具箱与安全沙盒</div>
+                  <div class="bp-item-d" data-zh="Skills、MCP、计算器、终端执行与语法校验，配合隔离沙盒安全跑脚本。" data-en="Skills, MCP, calculator, terminal execution, and syntax checks — running scripts safely inside an isolated sandbox.">Skills、MCP、计算器、终端执行与语法校验，配合隔离沙盒安全跑脚本。</div>
+                </div>
+              </li>
+              <li>
+                <span class="bp-ring"></span>
+                <div>
+                  <div class="bp-item-t" data-zh="本地 API 与端点免费服务" data-en="Local API &amp; free endpoints">本地 API 与端点免费服务</div>
+                  <div class="bp-item-d" data-zh="开放本地兼容端口（11434 + sk- 密钥）供编程 Agent 调用；逐步把网络检索、TTS、OCR 做成可控的自研端点服务。" data-en="Open local compatible endpoint (port 11434 + sk- key) for coding agents; progressively build web search, TTS, and OCR as controllable self-hosted services.">开放本地兼容端口（11434 + sk- 密钥）供编程 Agent 调用；逐步把网络检索、TTS、OCR 做成可控的自研端点服务。</div>
+                </div>
+              </li>
+              <li>
+                <span class="bp-ring"></span>
+                <div>
+                  <div class="bp-item-t" data-zh="多源商店、更多语言与 ComfyUI" data-en="More sources, languages &amp; ComfyUI">多源商店、更多语言与 ComfyUI</div>
+                  <div class="bp-item-d" data-zh="HF / HF 镜像 / Ollama 源接入，多线程与断点续传；日、韩、西、法界面语言；未来探索 ComfyUI 图片生成。" data-en="HF, HF mirror, and Ollama sources, multi-thread downloads with resume; Japanese, Korean, Spanish, French UI; exploring ComfyUI image generation further ahead.">HF / HF 镜像 / Ollama 源接入，多线程与断点续传；日、韩、西、法界面语言；未来探索 ComfyUI 图片生成。</div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="bp-honest">
+          <span data-zh="蓝图内容以 GitHub 实际提交与 Release 为准。我们不把规划写成现货。" data-en="Roadmap status is governed by real commits and releases on GitHub. We never write plans up as shipping features.">蓝图内容以 GitHub 实际提交与 Release 为准。我们不把规划写成现货。</span>
+          <span>— Ollamax Build Notes</span>
+        </div>
+      </div>
+    </div>
+  </section>
+<section class="beta2-sec commits-sec" id="commits" aria-labelledby="commitsTitle">
+    <div class="container">
+      <div class="b2-head reveal">
+        <p class="band-kicker" data-zh="MAIN 分支 · 实时提交" data-en="MAIN BRANCH · LIVE COMMITS">MAIN 分支 · 实时提交</p>
+        <h2 id="commitsTitle"><span data-zh="main 走到哪，" data-en="Where main goes,">main 走到哪，</span><br class="b2-br"><span data-zh="这里就看到哪。" data-en="here it shows up.">这里就看到哪。</span></h2>
+        <p class="b2-lead"><span data-zh="不再把某几个版本的功能写死在页面里。这里直接同步 GitHub 上 " data-en="No hardcoded release notes here. This feed syncs directly with commits on ">不再把某几个版本的功能写死在页面里。这里直接同步 GitHub 上 </span><code>ollamax/ollamax</code><span data-zh=" 仓库 main 分支的最新提交，代码走到哪一页，概览就跟到哪一页。合进 main 不等于已出安装包：当前可下载安装包仍为 " data-en=" in the GitHub repository. Code merges in, the overview follows. Merging into main does not ship an installer: the current downloadable installer is still "> 仓库 main 分支的最新提交，代码走到哪一页，概览就跟到哪一页。合进 main 不等于已出安装包：当前可下载安装包仍为 </span><code>{{LIVE_PUBLISHED_TAG}}</code><span data-zh="。" data-en=".">。</span></p>
+        <div class="b2-chips">
+          <span class="b2-chip b2-chip-code"><span class="b2-dot" aria-hidden="true"></span><span data-zh="代码来源：GitHub main 分支" data-en="Source: GitHub main branch">代码来源：GitHub main 分支</span></span>
+          <span class="b2-chip b2-chip-pkg"><span data-zh="当前可下载安装包：" data-en="Downloadable installer: ">当前可下载安装包：</span><code>{{LIVE_PUBLISHED_TAG}}</code></span>
+          <span class="b2-chip b2-chip-pkg"><span data-zh="网页对齐基线：" data-en="Web baseline: ">网页对齐基线：</span><code>{{APP_VERSION}}</code></span>
+        </div>
+      </div>
+
+      <div class="cm-board reveal">
+        <div class="cm-toolbar">
+          <div class="cm-branch-wrap">
+            <span class="cm-branch"><svg width="14" height="14" viewbox="0 0 24 24" aria-hidden="true"><use href="#i-branch"></use></svg><span>main</span></span>
+            <span class="cm-status" id="cmStatus" role="status" aria-live="polite" data-nolang></span>
+          </div>
+          <div class="cm-tools">
+            <button type="button" class="cm-btn" id="cmRefreshBtn" data-zh="刷新" data-en="Refresh">刷新</button>
+            <a class="cm-btn cm-btn-ghost" href="https://github.com/ollamax/ollamax/commits/main" target="_blank" rel="noopener noreferrer" data-zh="在 GitHub 查看 ↗" data-en="View on GitHub ↗">在 GitHub 查看 ↗</a>
+          </div>
+        </div>
+        <ul class="cm-list" id="commitList"></ul>
+        <div class="cm-foot">
+          <p data-zh="提交说明保留作者原文。公开接口在共享网络下可能触发 GitHub 额度限制，页面会自动使用本地缓存与快照兜底，不影响阅读。" data-en="Commit messages stay in their original wording. Public GitHub API quotas may throttle shared IPs — the page falls back to local cache or snapshot without interrupting reading.">提交说明保留作者原文。公开接口在共享网络下可能触发 GitHub 额度限制，页面会自动使用本地缓存与快照兜底，不影响阅读。</p>
+          <a href="{{REL_PAGE}}" target="_blank" rel="noopener noreferrer" data-zh="当前安装包 Release 页 ↗" data-en="Current installer Release ↗">当前安装包 Release 页 ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

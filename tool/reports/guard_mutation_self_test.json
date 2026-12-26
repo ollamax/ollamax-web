@@ -1,0 +1,193 @@
+{
+  "suite": "guard_mutation_self_test",
+  "passed": 37,
+  "total": 37,
+  "ok": true,
+  "results": [
+    {
+      "mutation": "baseline_html_guard_clean",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "M1a duplicate id attribute within same tag",
+      "caught": true,
+      "sample_failure": "duplicate id attribute inside single <symbol> tag (invalid HTML5)"
+    },
+    {
+      "mutation": "M1b two distinct elements share same id",
+      "caught": true,
+      "sample_failure": "duplicate element IDs: ['i-download']"
+    },
+    {
+      "mutation": "M2 remote external script src",
+      "caught": true,
+      "sample_failure": "external/remote <script src=\"https://evil-cdn.example.com/x.js\"> forbidden — must be local same-origin asset"
+    },
+    {
+      "mutation": "M3 legacy data-web-version attribute",
+      "caught": true,
+      "sample_failure": "HTML data-web-version attrs ['1.2.3', 'v0.0.0.1-beta2-web.1'] invalid or != version.json webVersion (v0.0.0.1-beta2-web.1)"
+    },
+    {
+      "mutation": "M4 version.json pages[index.html] fingerprint mismatch",
+      "caught": true,
+      "sample_failure": "HTML data-build-id (2af80b8fba7c0b44) != version.json pages[index.html] (0000000000000000)"
+    },
+    {
+      "mutation": "M5 undefined CSS custom property reference",
+      "caught": true,
+      "sample_failure": "undefined CSS custom properties referenced without fallback (silent initial style!): {'--ollamax-nonexistent-token-xyz': 1}"
+    },
+    {
+      "mutation": "M6 invalid inline JS syntax",
+      "caught": true,
+      "sample_failure": "script [inline] syntax error (V8 vm.Script): Unexpected end of input"
+    },
+    {
+      "mutation": "M7 target=_blank missing noopener",
+      "caught": true,
+      "sample_failure": "target=\"_blank\" without rel=\"noopener\": ['https://example.com']"
+    },
+    {
+      "mutation": "M8 circular ESM import rejected by bundler",
+      "caught": true,
+      "sample_failure": "bundler threw on cycle"
+    },
+    {
+      "mutation": "M9 cross-page link to nonexistent page",
+      "caught": true,
+      "sample_failure": "broken cross-page link ghost-page.html -> target page ghost-page.html not in site"
+    },
+    {
+      "mutation": "M10 cross-page link with dead anchor on target page",
+      "caught": true,
+      "sample_failure": "broken cross-page anchor brand.html#no-such-card-anchor -> #no-such-card-anchor missing on brand.html"
+    },
+    {
+      "mutation": "M11 nested <a> inside <a>",
+      "caught": true,
+      "sample_failure": "nested <a> inside <a> found (invalid HTML5 interactive content)"
+    },
+    {
+      "mutation": "M12 non-playground page loads real playground JS bundle (decoupling rule)",
+      "caught": true,
+      "sample_failure": "index.html loads heavy playground bundle ['playground.585920396b.js'] — bundles must stay decoupled per page!"
+    },
+    {
+      "mutation": "M13 losing hand-drawn manifesto cards on brand.html",
+      "caught": true,
+      "sample_failure": "brand.html must contain 6 hand-drawn cards (.m-card), found 2"
+    },
+    {
+      "mutation": "M14 missing local JS asset 404 reference",
+      "caught": true,
+      "sample_failure": "script src target missing on disk: assets/this-bundle-does-not-exist-404.js"
+    },
+    {
+      "mutation": "M15 version.json webVersion inconsistent with webSeq",
+      "caught": true,
+      "sample_failure": "webVersion (v0.0.0.1-beta2-web.99) != tag-webSeq (v0.0.0.1-beta2-web.1) or collapsed onto installer tag"
+    },
+    {
+      "mutation": "M16 version.json webSeq string type confusion",
+      "caught": true,
+      "sample_failure": "version.json webSeq must be positive integer >= 1, got '1'"
+    },
+    {
+      "mutation": "M17 non-releases page loads releases bundle (decoupling)",
+      "caught": true,
+      "sample_failure": "index.html loads releases lookup bundle ['releases.3e9ceca982.js'] — page bundles must stay decoupled!"
+    },
+    {
+      "mutation": "M18a download page shows fake/unbacked 64-hex installer SHA-256",
+      "caught": true,
+      "sample_failure": "download #shaHashText does not equal verified installerSha256"
+    },
+    {
+      "mutation": "M18b download section data-installer-sha diverges from version.json",
+      "caught": true,
+      "sample_failure": "download section data-installer-sha (cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc) != version.json installerSha256 (72f2f9bfc57f86c1cc17e6b864debea6dc510611f70d83aec581f961b746b5d2)"
+    },
+    {
+      "mutation": "M18c version.json carries installerSha256 while releasePublished=false",
+      "caught": true,
+      "sample_failure": "download section data-installer-sha (72f2f9bfc57f86c1cc17e6b864debea6dc510611f70d83aec581f961b746b5d2) != version.json installerSha256 (dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd)"
+    },
+    {
+      "mutation": "PY_ENGINE current real installer_meta.json validates against catalog baseline",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE valid pre-release installer_meta passes",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE rejects stale SHA-256 on unpublished releasePublished=false",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE rejects previousPublishedTag equal to unpublished installerTag",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE rejects missing previousPublishedInstallerSizeBytes",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE rejects published meta with null sha/size",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE rejects installerTag mismatch with catalog baseline",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE valid published installer_meta with verified sha/size passes",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE rejects published installer_meta with non-64-hex sha",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE prepare_catalog_for_bump input immutability",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE baseline switch resets webSeq=1 and sets installerBaseline",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE baseline switch seals previous live build preserving webSeq=1 (cross-baseline duplicate webSeq allowed)",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE baseline switch seals prior live buildId/pages and isLiveBuild=false",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE rejects malformed installer_tag and leaves catalog intact",
+      "caught": true,
+      "sample_failure": null
+    },
+    {
+      "mutation": "PY_ENGINE same-baseline bump still increments webSeq without reset",
+      "caught": true,
+      "sample_failure": null
+    }
+  ]
+}

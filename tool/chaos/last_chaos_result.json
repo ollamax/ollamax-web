@@ -1,0 +1,49 @@
+{
+  "suite": "deterministic_chaos_and_fuzz",
+  "prng": "mulberry32-seeded",
+  "domains": [
+    {
+      "name": "sse_differential_chunking_fuzz",
+      "trials": 300,
+      "ms": 31.59,
+      "eventsChecked": 1094
+    },
+    {
+      "name": "think_splitter_differential_fuzz",
+      "trials": 1000,
+      "ms": 17.89
+    },
+    {
+      "name": "localhttp_transport_chaos",
+      "trials": 180,
+      "ms": 121.9,
+      "cleanOk": 30,
+      "httpFails": 92,
+      "abortedOrNetworkFails": 58
+    },
+    {
+      "name": "store_state_machine_chaos",
+      "trials": 4000,
+      "ms": 15.88
+    },
+    {
+      "name": "webllm_abort_and_latch_chaos",
+      "trials": 60,
+      "ms": 9.41,
+      "settled": 60,
+      "rejectedOrAborted": 60,
+      "cleanRetries": 0
+    },
+    {
+      "name": "hostile_error_normalization_fuzz",
+      "trials": 500,
+      "ms": 19.4,
+      "distinctKinds": 4
+    }
+  ],
+  "domainCount": 6,
+  "totalTrials": 6040,
+  "wall_ms": 216.4,
+  "under_1s_budget": true,
+  "passed": true
+}

@@ -1,0 +1,216 @@
+<main id="top">
+<section class="page-head dlx-page-head">
+  <div class="container page-head-in">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="index.html" data-zh="首页" data-en="Home">首页</a><span aria-hidden="true">/</span><span data-zh="下载" data-en="Download">下载</span></nav>
+    <div class="page-kicker" data-nolang>DOWNLOAD · GITHUB RELEASE</div>
+    <h1 data-zh="下载 Ollamax。" data-en="Download Ollamax.">下载 Ollamax。</h1>
+    <p class="page-sub" data-zh="原生中文界面、可插拔推理引擎、内置魔搭模型商店。网站版本与安装包 tag 严格对齐，每个字节都可核对。" data-en="Native Chinese UI, pluggable inference engines, and a built-in ModelScope store. Website version matches the installer tag exactly — every byte verifiable.">原生中文界面、可插拔推理引擎、内置魔搭模型商店。网站版本与安装包 tag 严格对齐，每个字节都可核对。</p>
+    <div class="page-meta-pills">
+      <span class="meta-pill"><span class="dot-ok"></span><span data-nolang>{{APP_VERSION}}</span></span>
+      <span class="meta-pill" id="dlxPlatformSize" data-nolang>{{INSTALLER_PLATFORM_SIZE}}</span>
+      <button type="button" class="meta-pill dlx-meta-link" data-open-hash><span data-zh="SHA-256 / SBOM 校验 ↓" data-en="SHA-256 / SBOM ↓">SHA-256 / SBOM 校验 ↓</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="dlx-section" id="download" aria-labelledby="dlxOsHeading" data-installer-tag="{{APP_VERSION}}" data-tag="{{APP_VERSION}}" data-installer-sha="{{INSTALLER_SHA256}}" data-prev-sha="{{PREV_INSTALLER_SHA256}}" data-prev-tag="{{PREV_INSTALLER_TAG}}" data-release-published="{{INSTALLER_RELEASE_PUBLISHED}}" data-api-url="https://api.github.com/repos/ollamax/ollamax/releases/tags/{{APP_VERSION}}">
+  <div class="container dlx-container">
+    <div class="dlx-detect-line" id="dlxDetectLine">
+      <span class="dlx-detect-dot" aria-hidden="true"></span>
+      <span id="dlxAutoOsText" data-zh="已为你准备好 Windows x64 安装包，也可切换查看其他平台。" data-en="Ready with the Windows x64 installer — switch tabs to inspect other platforms.">已为你准备好 Windows x64 安装包，也可切换查看其他平台。</span>
+    </div>
+
+    <div class="dlx-prerelease-banner" id="dlxPrereleaseBanner" data-state="{{INSTALLER_RELEASE_PUBLISHED}}" role="status">
+      <div class="dlx-pr-body">
+        <p class="dlx-pr-title" data-zh="预发布对齐说明（真实状态，不伪造安装包哈希）" data-en="Pre-release alignment note (honest status — no fabricated hashes)">预发布对齐说明（真实状态，不伪造安装包哈希）</p>
+        <p class="dlx-pr-text" data-zh="官网已对齐 {{APP_VERSION}} 基线，但 GitHub 尚未发布 {{APP_VERSION}} Release。下方主下载按钮已指向 {{APP_VERSION}}（Release 发布后自动生效，当前点开会 404）；现在即可安装的最新官方包是 {{PREV_INSTALLER_TAG}}。" data-en="The site is aligned to the {{APP_VERSION}} baseline, but the {{APP_VERSION}} GitHub Release is not published yet. The primary download button points to {{APP_VERSION}} (works once published; returns 404 until then). The latest published official installer is {{PREV_INSTALLER_TAG}}.">官网已对齐 {{APP_VERSION}} 基线，但 GitHub 尚未发布 {{APP_VERSION}} Release。下方主下载按钮已指向 {{APP_VERSION}}（Release 发布后自动生效，当前点开会 404）；现在即可安装的最新官方包是 {{PREV_INSTALLER_TAG}}。</p>
+        <div class="dlx-pr-actions">
+          <a class="dlx-ghost-btn dlx-prev-dl-btn" href="{{PREV_DL_URL}}" download="OllamaxSetup.exe" data-zh="立即下载已发布的 {{PREV_INSTALLER_TAG}}" data-en="Download published {{PREV_INSTALLER_TAG}} now">立即下载已发布的 {{PREV_INSTALLER_TAG}}</a>
+          <a class="dlx-pr-rel-link" href="{{PREV_REL_PAGE}}" target="_blank" rel="noopener noreferrer" data-nolang>{{PREV_INSTALLER_TAG}} Release ↗</a>
+        </div>
+      </div>
+    </div>
+    <div class="dlx-live-check-bar">
+      <button type="button" class="dlx-sec-btn dlx-check-btn" id="dlxCheckReleaseBtn" data-zh="检测 Release 是否已发布" data-en="Check if Release is published">检测 Release 是否已发布</button>
+    </div>
+    <div class="dlx-live-status" id="dlxLiveReleaseStatus" data-live-state="idle" hidden aria-live="polite"></div>
+
+    <div class="dlx-workbench">
+      <div class="dlx-wb-head">
+        <h2 id="dlxOsHeading" class="dlx-wb-title" data-zh="选择你的操作系统" data-en="Choose your operating system">选择你的操作系统</h2>
+        <div class="os-tabs dlx-os-tabs" role="tablist" aria-label="选择操作系统" data-aria-zh="选择操作系统" data-aria-en="Choose operating system">
+          <button type="button" class="os-tab-btn" role="tab" id="osTab-windows" data-os-tab="windows" aria-controls="osPanel-windows" aria-selected="true" tabindex="0">
+            <svg class="dlx-os-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.3l7.5-1v7.2H3V5.3zm8.5-1.2L21 3v8.5h-9.5V4.1zM3 12.5h7.5v7.2L3 18.7v-6.2zm8.5 0H21V21l-9.5-1.3v-7.2z"/></svg>
+            <span data-nolang>Windows</span>
+          </button>
+          <button type="button" class="os-tab-btn" role="tab" id="osTab-macos" data-os-tab="macos" aria-controls="osPanel-macos" aria-selected="false" tabindex="-1">
+            <svg class="dlx-os-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.3-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.8-.8-1.4 0-2.8.8-3.6 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.7.7 2.8.7 1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.3 1.2-2.4-.1 0-2.2-.9-2.2-3.2zM14.3 6.3c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.5 1 .1 1.9-.4 2.5-1.1z"/></svg>
+            <span data-nolang>macOS</span>
+          </button>
+          <button type="button" class="os-tab-btn" role="tab" id="osTab-linux" data-os-tab="linux" aria-controls="osPanel-linux" aria-selected="false" tabindex="-1">
+            <svg class="dlx-os-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8c0-2.5 1.2-4 3-4s3 1.5 3 4c0 1.6.8 2.8 1.6 4.1.7 1.1 1.4 2.3 1.4 3.6 0 2-2.7 2.8-6 2.8s-6-.8-6-2.8c0-1.3.7-2.5 1.4-3.6C8.2 10.8 9 9.6 9 8z"/><path d="M9.5 7.5h.01M14.5 7.5h.01M10 11c.8.5 3.2.5 4 0"/></svg>
+            <span data-nolang>Linux</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="os-panel" role="tabpanel" id="osPanel-windows" aria-labelledby="osTab-windows">
+        <div class="dlx-main-grid">
+          <div class="dlx-primary-pane">
+            <div class="dlx-file-tag" data-nolang>OllamaxSetup.exe</div>
+            <h3 class="dlx-pane-title" data-zh="Windows x64 桌面安装版" data-en="Windows x64 desktop installer">Windows x64 桌面安装版</h3>
+            <p class="dlx-pane-desc" data-zh="Inno Setup 安装包，内含命令行 CLI、桌面 GUI 与原生 llama.cpp 推理引擎。支持按模型绑定推理引擎、断点续传模型下载与中英双语界面。" data-en="Inno Setup package with CLI, desktop GUI, and native llama.cpp. Per-model engine binding, resumable model downloads, and bilingual UI.">Inno Setup 安装包，内含命令行 CLI、桌面 GUI 与原生 llama.cpp 推理引擎。支持按模型绑定推理引擎、断点续传模型下载与中英双语界面。</p>
+            <div class="dlx-cta-row">
+              <a class="dlx-primary-btn" href="{{DL_URL}}" download="OllamaxSetup.exe">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>
+                <span data-zh="下载 Windows 版" data-en="Download for Windows">下载 Windows 版</span>
+                <span class="dlx-btn-size" data-nolang>{{INSTALLER_SIZE_LABEL}}</span>
+              </a>
+              <a class="dlx-sec-btn" href="{{REL_PAGE}}" target="_blank" rel="noopener noreferrer" data-zh="发布说明 ↗" data-en="Release notes ↗">发布说明 ↗</a>
+            </div>
+            <div class="dlx-mirror-note">
+              <p class="dlx-note-p" data-zh="国内直连 GitHub 较慢时，可复制下方直链交给支持断点续传的下载工具；下载后建议用右侧工具本机核对 SHA-256。" data-en="Slow GitHub connection? Copy the direct link below into a download manager with resume support, then verify SHA-256 locally on the right.">国内直连 GitHub 较慢时，可复制下方直链交给支持断点续传的下载工具；下载后建议用右侧工具本机核对 SHA-256。</p>
+              <div class="dlx-link-line">
+                <code id="winDirectUrlText" class="dlx-url-code" data-nolang>{{DL_URL}}</code>
+                <button type="button" class="dlx-copy-btn" data-copy-target="winDirectUrlText" data-zh="复制直链" data-en="Copy link">复制直链</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="dlx-spec-panel" aria-label="构建信息" data-aria-zh="构建信息" data-aria-en="Build metadata">
+            <div class="dlx-spec-row"><span data-zh="版本标签" data-en="Release tag">版本标签</span><strong class="mono" data-nolang>{{APP_VERSION}}</strong></div>
+            <div class="dlx-spec-row"><span data-zh="精确大小" data-en="Exact size">精确大小</span><strong class="mono" id="dlxSizeExact" data-nolang>{{INSTALLER_EXACT_SIZE}}</strong></div>
+            <div class="dlx-spec-row"><span data-zh="目标平台" data-en="Platform">目标平台</span><strong class="mono" data-nolang>Windows x64</strong></div>
+            <div class="dlx-spec-row"><span data-zh="SHA-256 前缀" data-en="SHA-256 prefix">SHA-256 前缀</span><strong class="mono" id="dlxShaPrefixText" data-nolang>{{INSTALLER_SHA_PREFIX}}</strong></div>
+            <div class="dlx-spec-foot">
+              <span class="dlx-ok-badge" id="dlxHashVerifiedBadge" data-state="{{INSTALLER_RELEASE_PUBLISHED}}" data-zh="链接与哈希已对照 Release 核实" data-en="Links &amp; hash verified against Release">链接与哈希已对照 Release 核实</span><span class="dlx-pending-badge" id="dlxHashPendingBadge" data-state="{{INSTALLER_RELEASE_PUBLISHED}}" data-zh="官方哈希待 Release 发布后录入（绝不用旧版哈希代替）" data-en="Official hash recorded after Release is published (never substituted with an older hash)">官方哈希待 Release 发布后录入（绝不用旧版哈希代替）</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="os-panel" role="tabpanel" id="osPanel-macos" aria-labelledby="osTab-macos" hidden>
+        <div class="dlx-alt-panel">
+          <div class="dlx-alt-badge" data-zh="本预发布暂未提供" data-en="Not in this prerelease">本预发布暂未提供</div>
+          <h3 class="dlx-pane-title" data-zh="macOS 版正在路上，这里不放假的下载按钮。" data-en="macOS is on the way — no fake download button here.">macOS 版正在路上，这里不放假的下载按钮。</h3>
+          <p class="dlx-pane-desc" data-zh="{{MAC_NOTE_ZH}}" data-en="{{MAC_NOTE_EN}}">{{MAC_NOTE_ZH}}</p>
+          <div class="dlx-cta-row">
+            <a class="dlx-ghost-btn" href="blueprint.html#commits" data-zh="跟踪 main 提交动态 →" data-en="Track main commits →">跟踪 main 提交动态 →</a>
+            <a class="dlx-fill-btn" href="playground.html" data-zh="先用网页端免安装试玩" data-en="Try in browser instead">先用网页端免安装试玩</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="os-panel" role="tabpanel" id="osPanel-linux" aria-labelledby="osTab-linux" hidden>
+        <div class="dlx-alt-panel">
+          <div class="dlx-alt-badge" data-zh="源码构建可用" data-en="Build from source">源码构建可用</div>
+          <h3 class="dlx-pane-title" data-zh="Linux 安装包尚未单独挂载到本次 Release。" data-en="No standalone Linux package attached to this Release yet.">Linux 安装包尚未单独挂载到本次 Release。</h3>
+          <p class="dlx-pane-desc" data-zh="Release 说明提到 Linux amd64 tarball 可按需提供，但当前附件列表中尚未挂载，我们不为它伪造下载入口。你可以直接从 GitHub 拉取源码构建，或先用网页端体验。" data-en="Release notes mention a Linux amd64 tarball on request, but it is not attached yet — so we don't fake a button. Clone and build from source, or try the browser playground.">Release 说明提到 Linux amd64 tarball 可按需提供，但当前附件列表中尚未挂载，我们不为它伪造下载入口。你可以直接从 GitHub 拉取源码构建，或先用网页端体验。</p>
+          <div class="dlx-cmd-block">
+            <code id="linuxCloneCmd" class="dlx-cmd-code" data-nolang>git clone https://github.com/ollamax/ollamax.git</code>
+            <button type="button" class="dlx-copy-btn" data-copy-target="linuxCloneCmd" data-zh="复制克隆命令" data-en="Copy clone command">复制克隆命令</button>
+          </div>
+          <div class="dlx-cta-row" style="margin-top:16px">
+            <a class="dlx-ghost-btn" href="https://github.com/ollamax/ollamax" target="_blank" rel="noopener noreferrer" data-zh="前往 GitHub 仓库 ↗" data-en="Open GitHub repo ↗">前往 GitHub 仓库 ↗</a>
+            <a class="dlx-fill-btn" href="playground.html" data-zh="网页端免安装试玩" data-en="Try in browser">网页端免安装试玩</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dlx-integrity-grid">
+      <div class="rel-card dlx-rel-card">
+        <div class="hash-block dlx-hash-top">
+          <button type="button" class="hash-summary" id="hashToggle" aria-expanded="false" aria-controls="hashBody">
+            <span class="hs-left"><span data-zh="SHA-256 与供应链校验清单" data-en="SHA-256 &amp; supply-chain manifest">SHA-256 与供应链校验清单</span><span class="hs-badge">SHA-256</span></span>
+            <span class="hash-chev" aria-hidden="true">▾</span>
+          </button>
+          <div class="hash-body" id="hashBody">
+            <div class="dlx-h-label" data-zh="OllamaxSetup.exe 的 SHA-256（64 位十六进制）" data-en="SHA-256 of OllamaxSetup.exe (64 hex chars)">OllamaxSetup.exe 的 SHA-256（64 位十六进制）</div>
+            <div class="hash-row">
+              <code class="hash-val" id="shaHashText" data-nolang>{{INSTALLER_SHA256_OR_PENDING}}</code>
+              <button type="button" class="hash-btn" data-copy-target="shaHashText" data-zh="复制 SHA-256" data-en="Copy SHA-256"{{INSTALLER_SHA_COPY_DISABLED}}>复制 SHA-256</button>
+            </div>
+            <div class="dlx-h-label" data-zh="Windows PowerShell 一键计算本机哈希" data-en="Compute hash locally in Windows PowerShell">Windows PowerShell 一键计算本机哈希</div>
+            <div class="hash-row">
+              <code class="hash-val" id="psCmdText" data-nolang>Get-FileHash .\OllamaxSetup.exe -Algorithm SHA256</code>
+              <button type="button" class="hash-btn" data-copy-target="psCmdText" data-zh="复制 PowerShell 命令" data-en="Copy PowerShell command">复制 PowerShell 命令</button>
+            </div>
+            <div class="dlx-h-label" data-zh="SBOM（CycloneDX 软件物料清单）SHA-256" data-en="SBOM (CycloneDX) SHA-256">SBOM（CycloneDX 软件物料清单）SHA-256</div>
+            <div class="hash-row">
+              <code class="hash-val" id="sbomHashText" data-nolang>{{SBOM_SHA256_OR_PENDING}}</code>
+              <button type="button" class="hash-btn" data-copy-target="sbomHashText" data-zh="复制 SBOM 哈希" data-en="Copy SBOM hash"{{SBOM_COPY_DISABLED}}>复制 SBOM 哈希</button>
+            </div>
+            <div class="verify-links dlx-verify-links">
+              <a href="{{SUMS_URL}}" target="_blank" rel="noopener noreferrer" data-nolang>SHA256SUMS.txt ↗</a>
+              <a href="{{SBOM_URL}}" target="_blank" rel="noopener noreferrer" data-nolang>sbom.cyclonedx.json ↗</a>
+              <a href="{{SIG_URL}}" target="_blank" rel="noopener noreferrer" data-nolang>Sigstore bundle ↗</a>
+              <a href="{{REL_PAGE}}" target="_blank" rel="noopener noreferrer" data-nolang>GitHub Release ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="dlx-sbom-strip">
+          <p class="dlx-sbom-p" data-zh="{{SBOM_STRIP_ZH}}" data-en="{{SBOM_STRIP_EN}}">{{SBOM_STRIP_ZH}}</p>
+          <div class="dlx-sbom-links">
+            <a href="{{SBOM_URL}}" target="_blank" rel="noopener noreferrer" class="dlx-dark-link" id="dlxSbomSizeLink" data-nolang>SBOM ({{SBOM_SIZE_LABEL}}) ↗</a>
+            <a href="{{SIG_URL}}" target="_blank" rel="noopener noreferrer" class="dlx-dark-link" data-nolang>Sigstore .json ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="dlx-local-card">
+        <div class="dlx-local-head">
+          <svg class="dlx-shield-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.1-7.5 9.5-4.3-1.4-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M8.8 12.2l2.1 2.1 4.3-4.4"/></svg>
+          <h3 class="dlx-h3" data-zh="本机拖拽验真，零上传" data-en="Drop to verify locally — zero upload">本机拖拽验真，零上传</h3>
+        </div>
+        <p class="dlx-local-desc" data-zh="把刚下载的 OllamaxSetup.exe 拖进来，浏览器只在你这台设备上算 SHA-256 并比对官方指纹，文件绝不上传到任何服务器。" data-en="Drop the installer here to compute SHA-256 and compare it with the official digest right on this device. The file never leaves your machine.">把刚下载的 OllamaxSetup.exe 拖进来，浏览器只在你这台设备上算 SHA-256 并比对官方指纹，文件绝不上传到任何服务器。</p>
+        <label for="dlVerifyInput" class="dlx-dropzone" id="dlVerifyDrop">
+          <input type="file" id="dlVerifyInput" class="dlx-sr-only" />
+          <span class="dlx-drop-title" data-zh="点击选择或拖入安装包" data-en="Choose file or drop installer here">点击选择或拖入安装包</span>
+          <span class="dlx-drop-sub" data-nolang>OllamaxSetup.exe · local SHA-256</span>
+        </label>
+        <div class="dlx-vr" id="dlVerifyResult" hidden aria-live="polite">
+          <div class="dlx-vr-top">
+            <span class="dlx-vr-badge" id="dlVerifyStatus" data-zh="等待校验" data-en="Waiting">等待校验</span>
+            <span class="dlx-vr-size mono" id="dlVerifySize" data-nolang></span>
+          </div>
+          <div class="dlx-vr-hash" id="dlVerifyHashText" data-nolang></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="home-sec dlx-more-sec" aria-labelledby="dlxMoreHeading">
+  <div class="container">
+    <div class="dlx-more-head">
+      <h2 id="dlxMoreHeading" class="dlx-h2" data-zh="不装安装包，也能开始。" data-en="More ways to start — without the installer.">不装安装包，也能开始。</h2>
+      <p class="dlx-more-sub" data-zh="电脑不在身边，或者想先看看 main 分支进展？这三条路都是真的。" data-en="Away from your PC, or curious about main? These three paths are all real.">电脑不在身边，或者想先看看 main 分支进展？这三条路都是真的。</p>
+    </div>
+    <div class="dlx-more-grid">
+      <article class="dlx-more-card">
+        <div class="dlx-more-kicker" data-nolang>01 · WEBGPU</div>
+        <h3 class="dlx-h3" data-zh="网页在线试玩" data-en="Playground in your browser">网页在线试玩</h3>
+        <p class="dlx-more-p" data-zh="无需下载安装包，通过 WebGPU + WebLLM 在浏览器里运行 Qwen3。默认魔搭权重源与国内加速推理库，对话不上云。" data-en="Run Qwen3 in your browser via WebGPU + WebLLM — zero install. ModelScope weights by default, chats never leave your device.">无需下载安装包，通过 WebGPU + WebLLM 在浏览器里运行 Qwen3。默认魔搭权重源与国内加速推理库，对话不上云。</p>
+        <a class="dlx-card-link" href="playground.html" data-zh="进入在线试玩 →" data-en="Open Playground →">进入在线试玩 →</a>
+      </article>
+      <article class="dlx-more-card">
+        <div class="dlx-more-kicker" data-nolang>02 · MAIN BRANCH</div>
+        <h3 class="dlx-h3" data-zh="main 最新进展概览" data-en="Latest main commits">main 最新进展概览</h3>
+        <p class="dlx-more-p" data-zh="main 分支持续演进中的能力会实时呈现在提交概览里；未打成官方 Release 安装包前，我们不会虚标可下载版本。" data-en="Capabilities evolving on main appear in the live commit overview. We never label an unreleased build as a downloadable installer.">main 分支持续演进中的能力会实时呈现在提交概览里；未打成官方 Release 安装包前，我们不会虚标可下载版本。</p>
+        <a class="dlx-card-link" href="blueprint.html#commits" data-zh="查看 main 提交概览 →" data-en="View main commits →">查看 main 提交概览 →</a>
+      </article>
+      <article class="dlx-more-card">
+        <div class="dlx-more-kicker" data-nolang>03 · SOURCE</div>
+        <h3 class="dlx-h3" data-zh="源码与上游社区" data-en="Source &amp; upstream community">源码与上游社区</h3>
+        <p class="dlx-more-p" data-zh="Ollamax 基于 Ollama 深度修改，推理引擎根植于 llama.cpp。全部源码公开，欢迎审阅、构建与提交 Issue。" data-en="Ollamax is a deep fork of Ollama, powered by llama.cpp. All source is open — audit, build, and file issues freely.">Ollamax 基于 Ollama 深度修改，推理引擎根植于 llama.cpp。全部源码公开，欢迎审阅、构建与提交 Issue。</p>
+        <div class="dlx-src-links">
+          <a class="dlx-card-link" href="https://github.com/ollamax/ollamax" target="_blank" rel="noopener noreferrer" data-nolang>Ollamax GitHub ↗</a>
+          <a class="dlx-card-link is-muted" href="https://github.com/ollama/ollama" target="_blank" rel="noopener noreferrer" data-nolang>Ollama ↗</a>
+          <a class="dlx-card-link is-muted" href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener noreferrer" data-nolang>llama.cpp ↗</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+</main>

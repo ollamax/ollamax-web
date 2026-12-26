@@ -1,0 +1,70 @@
+# Ollamax 官网测试与审计报告 — v0.0.0.1-beta2-web.1（基线切换至 beta2 已发布版）
+
+- 测试对象构建：`buildId=12303e7340628b28`，`tag=v0.0.0.1-beta2`，`webVersion=v0.0.0.1-beta2-web.1`，`webSeq=1`
+- 安装包发布状态：`installerReleasePublished=true`，`installerSha256=72f2f9bfc57f86c1cc17e6b864debea6dc510611f70d83aec581f961b746b5d2`，`livePublishedTag=v0.0.0.1-beta2`
+- 生成时间：2026-12-26（UTC+8），全部数字来自本轮 `tool/reports/*.json` 与前台实测输出，零编造。
+
+## 总结论
+
+- **累计执行断言通过数：19,433 / 19,433，失败 0 项**（口径：纯逻辑 17,508 + 守卫变异自测 37 + 13 条 E2E 车道 314 + 回归套件 75 + 多尺寸压测 1,492 + 真实 WebLLM 7；各分片内部按各自脚本计数规则统计）。
+- `<1s` 纯逻辑三件套墙钟与内部耗时**全部 < 1,000 ms**。
+
+## 1. 纯逻辑 `<1s` 三件套与守卫变异自测
+
+| 套件 | 通过/总数 | 墙钟 (ms) | 内部执行 (ms) | `<1s` 门禁 |
+|---|---:|---:|---:|---|
+| `unit_tests` | 158/158 | 953.2 | — | PASS |
+| `static_guards` | 6/6 | 777.3 | 548.76 | PASS |
+| `chaos_fuzz` | 17344/17344 | 840.9 | 691.07 | PASS |
+| 守卫变异自测 `self_test_guards.py` | 37/37 | — | 同进程引擎测试 | 非墙钟门禁 |
+
+## 2. 多浏览器并行 E2E 车道（13/13 车道全过）
+
+| 车道 | 通过/总数 | 墙钟 (s) | 报告写入时间 |
+|---|---:|---:|---|
+| `e2e_pg_lifecycle` | 32/32 | 11.1 | 12:43:10 |
+| `e2e_pg_privacy_storage` | 24/24 | 12.9 | 12:43:11 |
+| `e2e_pg_localhttp_i18n` | 20/20 | 11.5 | 12:43:21 |
+| `e2e_pg_sizes_offline` | 9/9 | 58.9 | 12:44:11 |
+| `e2e_mock_isolation_guard` | 14/14 | 12.6 | 12:43:34 |
+| `e2e_pg_mirrors_cn` | 26/26 | 14.8 | 12:43:50 |
+| `e2e_pg_sota_models_sampling` | 30/30 | 12.0 | 12:44:03 |
+| `e2e_pg_sota_markdown_actions` | 13/13 | 12.5 | 12:44:16 |
+| `e2e_pg_sota_sessions_builtin` | 21/21 | 14.7 | 12:44:26 |
+| `e2e_pg_fullscreen_plugins` | 28/28 | 34.7 | 12:44:51 |
+| `e2e_pg_md_math_kv_sota` | 16/16 | 20.0 | 12:44:46 |
+| `e2e_releases_changelog` | 59/59 | 72.7 | 12:46:00 |
+| `e2e_download_prerelease` | 22/22 | 23.3 | 12:45:15 |
+
+- 13 条 E2E 车道合计断言：**314/314**，失败 0。
+
+## 3. 回归、多尺寸压测与真实 WebLLM 推理
+
+| 套件 | 通过/总数 | 说明 |
+|---|---:|---|
+| `test_v5_features.py` | 47/47 | 最终已发布 `dist/` 前台串行重跑（跨页返回状态保持等 6 大组） |
+| `test_v5_guard.py` | 28/28 | 最终已发布 `dist/` 前台串行重跑（含按页选择性更新不串扰） |
+| `stress_test.py`（`run_all` 10 分片并集） | 1492/1492 | 7 大区块分布 mobile-menu 179 + desktop-flyout 210 + workbench 483 + manifesto 360 + misc 90 + modes 34 + global 136 = 1,492；与不分片基准多重集比对完全一致 |
+| `e2e_real_webllm.py`（真实非 Mock） | 7/7 | 真实 ModelScope Qwen3-0.6B + WebLLM + Chromium SwiftShader 软件 WebGPU 推理，wall=108.0s（CPU 软渲染耗时，不代表物理 GPU 速度） |
+
+## 4. 本轮新发现并修复的真实 Bug（测试驱动的硬成果）
+
+1. **下载页复检按钮随横幅消失的真实交互 Bug**：原 `#dlxCheckReleaseBtn` 放在预发布横幅内部，当在线检测返回 `published_nohash` 或 `published` 横幅隐藏后按钮一起消失，用户无法复检。已移至常驻 `.dlx-live-check-bar` 容器内，复检链路新增 E2E 覆盖。
+2. **`run_all` 分片器静默漏测深度交互覆盖的隐藏 Bug**：`wb_full`（7 个深度交互尺寸）全部位于 `wb_geo`（13 个尺寸）偶数位，原分片同时对两个列表独立切片导致第 2 片 `full` 成员交集为空，静默漏掉 3 个深度尺寸共 106 项检查（分片仅得 377 而非 483）。已改为确定性均衡交错置换 + 完整 `wb_full` 成员集合，使两片分到 4/3 个深度尺寸，**并集精确恢复 483 项且 Counter(name) 多重集与不分片完全一致**。同时通过单分片 section 纯度检查确认其余区块零串味。
+3. **测试脚本自身契约过期与顺序依赖问题修复**：`e2e_download_prerelease.py` 重写为“预发布/已发布双态皆测”（在隔离临时目录分别用 `release_meta.py` 构建双态真实页面，实测 22/22 通过，不硬编码 `releasePublished` 值）；`e2e_releases_changelog.py` 修复 `C0` 对前序输入框残留值的隐式依赖与 `I6` 断言顺序（59/59 通过）。
+
+## 5. 运行环境异常与处理记录（诚实透明）
+
+本轮首次启动 `run_all.py --workers 2 --full` 后台任务时，云主机容器层在约 12:46 被平台重启（内核 uptime 未归零、`/home/user` 挂载盘持久化完好、容器 `/tmp` overlayfs 清空、容器内后台进程全部终止）。后台任务在 12:41 已完成 `<1s` 三件套与守卫变异自测，12:42–12:46 已完成 13/13 浏览器车道全绿，随后在回归阶段中断。恢复后我们**未混用旧数据冒充整跑**，而是：
+- 对最终已发布 `dist/` 前台串行重跑 `test_v5_features` / `test_v5_guard`（47/47、28/28）；
+- 用 `run_all.py` 原生 10 分片参数分批前台跑完压测并验证各分片报告纯正及多重集无损（1,492/1,492）；
+- 前台单独实跑真实非 Mock WebLLM 车道（7/7）。
+
+## 6. beta2 安装包哈希三方核验记录
+
+| 文件 | 字节数 | SHA-256 | 核验来源 |
+|---|---:|---|---|
+| `OllamaxSetup.exe` | 26,814,206 | `72f2f9bfc57f86c1cc17e6b864debea6dc510611f70d83aec581f961b746b5d2` | 本机 `sha256sum` == GitHub `SHA256SUMS.txt` == GitHub Release 页面 `asset.digest` 三方一致 |
+| `sbom.cyclonedx.json` | 600,700 | `b70e0d8d1e008c03157e0f69bb8003db46e2ef1aaff27b69c51592dc8c417b20` | 三方一致 |
+
+备注：`OllamaxSetup.exe.sigstore.json`（8,769 B）与 `ollamax-harden.cyclonedx.json` 已随 Release 挂载，但未列入 `SHA256SUMS.txt`（本报告不做超出来源的签名验证声明，未在本机执行 cosign verify）。历史封存包 `ollamax-web1-dualtrack-changelog.zip` 与 `ollamax-multipage-sota-md-kv.zip` 的 SHA-256 已复核未发生一字节变化。

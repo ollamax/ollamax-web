@@ -1,0 +1,588 @@
+<main id="top">
+<section class="hero" aria-labelledby="heroTitle">
+<div class="hero-inner">
+      <div class="hero-logo">{{BRAND_MARK}}</div>
+      <h1 id="heroTitle" data-zh="万物皆插件。" data-en="Everything is a plugin.">万物皆插件。</h1>
+      <p class="hero-sub"><span data-zh="
+        Ollama 深度修改的社区发行版。" data-en="A community edition deeply rebuilt on Ollama.">
+        Ollama 深度修改的社区发行版。</span><br><span data-zh="
+        推理引擎自由换，模型直连魔搭，中文界面开箱即用。
+      " data-en="Swap inference engines freely, pull models straight from ModelScope, and use it in Chinese out of the box.">
+        推理引擎自由换，模型直连魔搭，中文界面开箱即用。
+      </span></p>
+      <div class="hero-ctas">
+        <a class="btn btn-amber btn-lg" href="{{DL_URL}}" download="OllamaxSetup.exe">
+          <svg width="17" height="17" aria-hidden="true"><use href="#i-download"></use></svg><span data-zh="
+          下载 Windows 版
+        " data-en="Download for Windows">
+          下载 Windows 版
+        </span></a>
+        <a class="btn btn-outline btn-lg pg-cta-btn" href="playground.html" data-testid="hero-play-cta">
+          <svg width="17" height="17" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" stroke-linejoin="round" stroke-linecap="round"></path></svg><span data-zh="免下载 · 网页直接玩" data-en="Play in browser">免下载 · 网页直接玩</span>
+        </a>
+        <a class="btn btn-outline btn-lg" href="https://github.com/ollamax/ollamax" target="_blank" rel="noopener noreferrer"><span data-zh="
+          在 GitHub 查看
+          " data-en="View on GitHub">
+          在 GitHub 查看
+          </span><svg width="15" height="15" aria-hidden="true"><use href="#i-up-right"></use></svg>
+        </a>
+      </div>
+      <div class="hero-meta">
+        <span>{{APP_VERSION}}</span><span class="sep">·</span>
+        <span>OllamaxSetup.exe</span><span class="sep">·</span>
+        {{HERO_SIZE_SEP_HTML}}
+        <span>Windows x64</span>
+      </div>
+      <a class="beta-now-link" href="blueprint.html#commits"><span class="beta-now-dot" aria-hidden="true"></span><span data-zh="查看 main 最新提交动态" data-en="See the latest commits on main">查看 main 最新提交动态</span><span aria-hidden="true">→</span></a>
+    </div>
+<div class="hero-stage-wrap" id="stage">
+      <div class="hero-stage">
+        <!-- Blueprint optical canvas behind glass so lensing & specular refraction are real -->
+        <svg class="stage-bg-svg" viewbox="0 0 1200 640" preserveaspectratio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <pattern id="stageGrid" width="32" height="32" patternunits="userSpaceOnUse">
+              <path d="M32 0H0V32" fill="none" stroke="rgba(72,34,2,0.13)" stroke-width="1"></path>
+            </pattern>
+            <pattern id="stageCross" width="128" height="128" patternunits="userSpaceOnUse">
+              <path d="M64 58v12M58 64h12" stroke="rgba(72,34,2,0.22)" stroke-width="1.2"></path>
+            </pattern>
+          </defs>
+          <rect width="1200" height="640" fill="url(#stageGrid)"></rect>
+          <rect width="1200" height="640" fill="url(#stageCross)"></rect>
+          <g fill="none" stroke="rgba(255,252,244,0.42)" stroke-width="1.6">
+            <circle cx="150" cy="140" r="86"></circle>
+            <circle cx="150" cy="140" r="118" stroke-dasharray="4 7"></circle>
+            <path d="M40 140h220M150 30v220"></path>
+            <path d="M920 30h230v180H920z"></path>
+            <path d="M950 60h170M950 90h120M950 120h150"></path>
+            <path d="M0 380c180-60 300 60 470 0s300-60 470 0 220 40 260 10" stroke-width="2"></path>
+            <path d="M0 410c180-60 300 60 470 0s300-60 470 0 220 40 260 10" stroke-dasharray="6 8"></path>
+          </g>
+          <g font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700" fill="rgba(62,28,2,0.28)">
+            <text x="44" y="66" font-size="28">MODELSCOPE</text>
+            <text x="44" y="98" font-size="18">llama.cpp · CUDA · VULKAN</text>
+            <text x="1010" y="128" font-size="24">:11434</text>
+            <text x="900" y="265" font-size="20">sk-local-13chars</text>
+            <text x="60" y="520" font-size="32" fill="rgba(255,252,244,0.5)">ollama + x = ollamax</text>
+            <text x="880" y="520" font-size="28" fill="rgba(255,252,244,0.5)" data-zh="万物皆插件" data-en="万物皆插件">万物皆插件</text>
+          </g>
+        </svg>
+
+        <!-- Floating Liquid Glass control layer -->
+        <div class="stage-topbar">
+          <div class="lg-seg" role="tablist" aria-label="Ollamax 工作台预览切换" id="stageTabs" data-aria-zh="Ollamax 工作台预览切换" data-aria-en="Ollamax workbench preview tabs">
+            <div class="lg-thumb lg lg-thumb-el" id="stageThumb" aria-hidden="true"></div>
+            <div class="lg-seg-buttons">
+              <button type="button" role="tab" id="st-chat" class="st-tab" aria-selected="true" aria-controls="wb-chat" data-tab="chat">
+                <span class="tab-full" data-zh="对话工作台" data-en="Chat studio">对话工作台</span><span class="tab-short" data-zh="对话" data-en="Chat">对话</span>
+              </button>
+              <button type="button" role="tab" id="st-engine" class="st-tab" aria-selected="false" aria-controls="wb-engine" data-tab="engine" tabindex="-1">
+                <span class="tab-full" data-zh="引擎舱" data-en="Engines">引擎舱</span><span class="tab-short" data-zh="引擎" data-en="Engine">引擎</span>
+              </button>
+              <button type="button" role="tab" id="st-store" class="st-tab" aria-selected="false" aria-controls="wb-store" data-tab="store" tabindex="-1">
+                <span class="tab-full" data-zh="魔搭商店" data-en="Store">魔搭商店</span><span class="tab-short" data-zh="商店" data-en="Store">商店</span>
+              </button>
+              <button type="button" role="tab" id="st-api" class="st-tab" aria-selected="false" aria-controls="wb-api" data-tab="api" tabindex="-1">
+                <span class="tab-full" data-zh="本地 API" data-en="Local API">本地 API</span><span class="tab-short">API</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg lg-pill" id="stageStatusPill" title="本地推理引擎运行状态" data-title-zh="本地推理引擎运行状态" data-title-en="Local inference engine status">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="stageStatusText" data-zh="本地推理 · llama.cpp" data-en="Local · llama.cpp">本地推理 · llama.cpp</span>
+            <span class="pill-port">127.0.0.1:11434</span>
+          </div>
+        </div>
+
+        <!-- Desktop Workbench Window -->
+        <div class="wb-window" id="wbWindow">
+          <div class="wb-titlebar">
+            <div class="wb-tb-left">
+              <span class="wb-tb-logo">{{BRAND_MARK}}</span>
+              <span data-zh="Ollamax 本地工作台" data-en="Ollamax Local Studio">Ollamax 本地工作台</span>
+              <span class="wb-tb-ver">{{APP_VERSION}}</span>
+            </div>
+            <div class="wb-tb-right">
+              <div class="lang-toggle" role="group" aria-label="预览界面语言" data-aria-zh="预览界面语言" data-aria-en="Preview interface language">
+                <button type="button" class="on" id="langZh" aria-pressed="true" data-zh="中文" data-en="中文">中文</button>
+                <button type="button" id="langEn" aria-pressed="false">EN</button>
+              </div>
+              <div class="win-ctrls" aria-hidden="true">
+                <svg viewbox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"></path></svg>
+                <svg viewbox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" fill="none" stroke="currentColor" stroke-width="1.1"></rect></svg>
+                <svg viewbox="0 0 12 12"><path d="m2.5 2.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.2"></path></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="wb-views">
+            <!-- 1. CHAT VIEW -->
+            <section class="wb-view active" id="wb-chat" role="tabpanel" aria-labelledby="st-chat">
+              <div class="chat-layout">
+                <aside class="wb-side">
+                  <button type="button" class="wb-newchat" id="newChatBtn">
+                    <span style="font-size:14px;line-height:1">+</span>
+                    <span data-zh="新建对话" data-en="New chat">新建对话</span>
+                  </button>
+                  <div>
+                    <div class="wb-sec-label" data-zh="最近对话" data-en="Recent chats">最近对话</div>
+                    <div class="wb-sessions">
+                      <button type="button" class="wb-session on" data-zh="发布说明中英互译" data-en="Release notes translation">发布说明中英互译</button>
+                      <button type="button" class="wb-session" data-zh="解析 GGUF 文件头" data-en="Parse GGUF header">解析 GGUF 文件头</button>
+                      <button type="button" class="wb-session" data-zh="本地正则排错" data-en="Regex debugging">本地正则排错</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="wb-sec-label" data-zh="本地模型" data-en="Local models">本地模型</div>
+                    <div class="model-pills" style="padding:0 4px;flex-direction:column;align-items:stretch">
+                      <button type="button" class="mpill on" style="text-align:left;border-radius:7px;padding:6px 9px" data-model="qwen2.5:7b">qwen2.5:7b</button>
+                      <button type="button" class="mpill" style="text-align:left;border-radius:7px;padding:6px 9px" data-model="qwen3:8b">qwen3:8b</button>
+                    </div>
+                  </div>
+                  <div class="wb-side-spacer"></div>
+                  <div class="wb-engine-card">
+                    <div class="lbl"><span data-zh="当前引擎" data-en="Engine">当前引擎</span><span class="tag-built" style="font-size:9px;padding:2px 5px;border:none" data-zh="解耦" data-en="Pluggable">解耦</span></div>
+                    <div class="val"><span class="dot-ok"></span><span id="sideEngineName">llama.cpp</span></div>
+                  </div>
+                </aside>
+
+                <div class="chat-main">
+                  <div class="chat-top">
+                    <div class="model-pills" role="group" aria-label="切换预览模型" data-aria-zh="切换预览模型" data-aria-en="Switch preview model">
+                      <button type="button" class="mpill on" data-model="qwen2.5:7b">qwen2.5:7b</button>
+                      <button type="button" class="mpill" data-model="qwen3:8b">qwen3:8b</button>
+                      <span class="tag tag-built" style="font-size:10px;padding:4px 7px" data-zh="本地 GPU" data-en="Local GPU">本地 GPU</span>
+                    </div>
+                    <div class="chat-perf"><span id="perfEngine">CUDA 12.4</span><span>·</span><span>38.4 tok/s</span></div>
+                  </div>
+
+                  <div class="chat-stream" id="chatStream">
+                    <div class="msg msg-user" data-zh="把这段发布说明翻成中文：Pluggable engines now load from custom directories." data-en="Translate for me: Pluggable engines now load from custom directories.">把这段发布说明翻成中文：Pluggable engines now load from custom directories.</div>
+                    <div class="msg msg-ai">
+                      <div class="ai-ava">{{BRAND_MARK}}</div>
+                      <div class="ai-body">
+                        <p data-zh="翻译：可插拔推理引擎现在支持从自定义目录加载。" data-en="Done — translated locally without sending your files anywhere:">翻译：可插拔推理引擎现在支持从自定义目录加载。</p>
+                        <div class="code-inline" id="chatCodeBlock">engine.path = <span class="ck">"D:\Ollamax\engines\custom"</span>
+backend     = <span class="ck">"llama.cpp"</span></div>
+                        <div class="ai-meta"><span data-zh="本地生成完成 · 1.4 s" data-en="Generated locally · 1.4 s">本地生成完成 · 1.4 s</span><span>·</span><span data-zh="数据未离开本机" data-en="Never left your device">数据未离开本机</span></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <form class="chat-composer" id="chatForm">
+                    <div class="composer-box">
+                      <input type="text" id="chatInput" data-ph-zh="发消息给本地模型…（对话留在本机）" data-ph-en="Message local model… (stays on your device)" placeholder="发消息给本地模型…（对话留在本机）" aria-label="给本地模型发消息" autocomplete="off" data-aria-zh="给本地模型发消息" data-aria-en="Message your local model">
+                      <button type="submit" class="send-btn" aria-label="发送" data-aria-zh="发送" data-aria-en="Send">
+                        <svg viewbox="0 0 24 24" aria-hidden="true"><use href="#i-up"></use></svg>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. ENGINE BAY VIEW -->
+            <section class="wb-view" id="wb-engine" role="tabpanel" aria-labelledby="st-engine" hidden>
+              <div class="view-pad">
+                <div class="v-head">
+                  <div>
+                    <h3 class="v-title" data-zh="推理引擎插槽" data-en="Inference Engine Slots">推理引擎插槽</h3>
+                    <p class="v-sub" data-zh="主程序与 llama.cpp 解耦 — 换引擎只需替换目录，不用重装软件。" data-en="Decoupled from the app. Point to a new build folder and go.">主程序与 llama.cpp 解耦 — 换引擎只需替换目录，不用重装软件。</p>
+                  </div>
+                  <span class="tag tag-built tag-dot" data-zh="Beta 1 已内置" data-en="Built into Beta 1">Beta 1 已内置</span>
+                </div>
+
+                <div class="eng-grid" id="engSlots">
+                  <div class="eng-slot is-active" data-eng="official" data-label-zh="llama.cpp · 官方版" data-label-en="llama.cpp · Official">
+                    <div class="eng-top">
+                      <div>
+                        <p class="eng-name" data-zh="官方 llama.cpp" data-en="Official llama.cpp">官方 llama.cpp</p>
+                        <p class="eng-desc" data-zh="默认稳定后端，开箱即用" data-en="Stable default runtime">默认稳定后端，开箱即用</p>
+                      </div>
+                      <span class="tag tag-built eng-tag" data-zh="使用中" data-en="Active">使用中</span>
+                    </div>
+                    <input class="eng-path" value="内置运行时 / built-in" readonly aria-label="官方引擎路径" data-aria-zh="官方引擎路径" data-aria-en="Official engine path">
+                    <button type="button" class="eng-btn" data-pick-eng="official" disabled data-zh="当前使用" data-en="In use">当前使用</button>
+                  </div>
+
+                  <div class="eng-slot" data-eng="cuda" data-label-zh="llama.cpp · CUDA 12.4" data-label-en="llama.cpp · CUDA 12.4">
+                    <div class="eng-top">
+                      <div>
+                        <p class="eng-name" data-zh="CUDA 加速版" data-en="CUDA Build">CUDA 加速版</p>
+                        <p class="eng-desc" data-zh="为 NVIDIA 显卡编译的高吞吐后端" data-en="Optimized for NVIDIA GPUs">为 NVIDIA 显卡编译的高吞吐后端</p>
+                      </div>
+                      <span class="tag tag-plan eng-tag" data-zh="可替换" data-en="Ready">可替换</span>
+                    </div>
+                    <input class="eng-path" value="D:\Ollamax\engines\cuda-12.4\" aria-label="CUDA 引擎目录" data-aria-zh="CUDA 引擎目录" data-aria-en="CUDA engine folder">
+                    <button type="button" class="eng-btn" data-pick-eng="cuda" data-zh="切换到此引擎" data-en="Use this engine">切换到此引擎</button>
+                  </div>
+
+                  <div class="eng-slot" data-eng="custom" data-label-zh="魔改 · 三元支持" data-label-en="Custom · Ternary">
+                    <div class="eng-top">
+                      <div>
+                        <p class="eng-name" data-zh="魔改 llama.cpp" data-en="Custom llama.cpp">魔改 llama.cpp</p>
+                        <p class="eng-desc" data-zh="自行编译，可玩三元量化与魔改算子" data-en="Your own build — ternary &amp; custom ops">自行编译，可玩三元量化与魔改算子</p>
+                      </div>
+                      <span class="tag tag-plan eng-tag" data-zh="自定义" data-en="Custom">自定义</span>
+                    </div>
+                    <input class="eng-path" id="customEngPath" value="D:\Engines\llama-ternary\" aria-label="自定义引擎目录" data-aria-zh="自定义引擎目录" data-aria-en="Custom engine folder">
+                    <button type="button" class="eng-btn" data-pick-eng="custom" data-zh="加载这个目录" data-en="Load this folder">加载这个目录</button>
+                  </div>
+                </div>
+
+                <div class="eng-bottom">
+                  <div class="ctx-card">
+                    <div class="ctx-row">
+                      <span class="k" data-zh="上下文窗口 (n_ctx)" data-en="Context window (n_ctx)">上下文窗口 (n_ctx)</span>
+                      <span class="v" id="ctxVal">32,768 tokens</span>
+                    </div>
+                    <input type="range" class="ctx-slider" id="ctxSlider" min="4096" max="131072" step="4096" value="32768" aria-label="上下文长度" data-aria-zh="上下文长度" data-aria-en="Context length">
+                    <div class="ctx-row">
+                      <span class="k" data-zh="预估 KV 缓存占用" data-en="Estimated KV cache">预估 KV 缓存占用</span>
+                      <span class="v" id="kvVal">≈ 2.0 GB</span>
+                    </div>
+                  </div>
+
+                  <div class="ctx-card">
+                    <div class="ctx-row">
+                      <span class="k">
+                        <span data-zh="KV 缓存卸载到 SSD" data-en="Offload KV cache to SSD">KV 缓存卸载到 SSD</span>
+                        <span class="tag tag-plan" style="font-size:9px;padding:3px 5px" data-zh="规划" data-en="Roadmap">规划</span>
+                      </span>
+                      <button type="button" class="switch" id="kvSsdSwitch" role="switch" aria-checked="false" aria-label="KV 缓存卸载到 SSD（规划）" data-aria-zh="KV 缓存卸载到 SSD（规划）" data-aria-en="KV cache SSD offload (roadmap)"></button>
+                    </div>
+                    <div class="api-note" id="kvSsdNote" style="margin-top:0" data-zh="显存只留给推理计算，KV 缓存驻留固态硬盘。可在蓝图中查看这项手稿目标。" data-en="VRAM stays focused on compute while KV cache moves to SSD (roadmap item).">显存只留给推理计算，KV 缓存驻留固态硬盘。可在蓝图中查看这项手稿目标。</div>
+                  </div>
+                </div>
+
+                <div class="log-strip" id="engLog" aria-live="polite">
+                  <div>[sys] pluggable runtime ready · engine ABI v1 · <span class="l-amber">llama.cpp (official)</span></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. MODELSCOPE STORE VIEW -->
+            <section class="wb-view" id="wb-store" role="tabpanel" aria-labelledby="st-store" hidden>
+              <div class="view-pad">
+                <div class="src-bar" role="group" aria-label="模型源切换" data-aria-zh="模型源切换" data-aria-en="Model source selector">
+                  <button type="button" class="src-chip on" data-src="ms"><span data-zh="ModelScope 魔搭 " data-en="ModelScope">ModelScope 魔搭 </span><span class="src-mini" data-zh="已内置" data-en="Built-in">已内置</span></button>
+                  <button type="button" class="src-chip" data-src="hf">Hugging Face <span class="src-mini" data-zh="规划" data-en="Plan">规划</span></button>
+                  <button type="button" class="src-chip" data-src="hfm"><span data-zh="HF 镜像 " data-en="HF Mirror">HF 镜像 </span><span class="src-mini" data-zh="规划" data-en="Plan">规划</span></button>
+                  <button type="button" class="src-chip" data-src="ollama"><span data-zh="Ollama 官方源 " data-en="Ollama Official">Ollama 官方源 </span><span class="src-mini" data-zh="规划" data-en="Plan">规划</span></button>
+                </div>
+
+                <div class="store-banner" id="storeBanner" data-nolang>
+                  多源渠道是手稿里的演进方向；当前 Beta 1 已内置的是 ModelScope 魔搭源。下方下载为交互示意。
+                </div>
+
+                <div class="store-tools">
+                  <input type="search" class="store-search" id="storeSearch" placeholder="在 ModelScope 搜索模型…" aria-label="搜索模型" data-ph-zh="在 ModelScope 搜索模型…" data-ph-en="Search models on ModelScope…" data-aria-zh="搜索模型" data-aria-en="Search models">
+                  <span class="mono-note" style="font-size:10px"><span data-zh="多线程并发 · 断点续传（" data-en="Multi-thread · resume (">多线程并发 · 断点续传（</span><span data-zh="蓝图特性演示" data-en="roadmap preview">蓝图特性演示</span><span data-zh="）" data-en=")">）</span></span>
+                </div>
+
+                <div class="model-list" id="modelList">
+                  <!-- populated cleanly by static markup + JS behavior below -->
+                  <div class="model-row" data-keywords="qwen qwen2.5 7b 通义千问 gguf">
+                    <div class="mr-main">
+                      <div class="mr-info">
+                        <div class="mr-name">Qwen/Qwen2.5-7B-Instruct-GGUF</div>
+                        <div class="mr-meta"><span data-zh="通义千问 · Q4_K_M" data-en="Qwen2.5 · Q4_K_M">通义千问 · Q4_K_M</span><span class="pill-g">GGUF</span><span>4.68 GB</span></div>
+                      </div>
+                      <button type="button" class="mr-btn primary-dl" data-dl-name="qwen2.5:7b" data-zh="下载" data-en="Download">下载</button>
+                    </div>
+                    <div class="dl-progress">
+                      <div class="dl-bar-track"><div class="dl-seg-bar"></div><div class="dl-seg-bar"></div><div class="dl-seg-bar"></div><div class="dl-seg-bar"></div></div>
+                      <div class="dl-stats"><span class="dl-pct">0%</span><span class="dl-speed">ModelScope CDN</span><span class="dl-state" style="color:var(--amber-ink);font-family:var(--font-sans);font-weight:600"></span></div>
+                    </div>
+                  </div>
+
+                  <div class="model-row" data-keywords="qwen qwen3 8b 通义千问 gguf">
+                    <div class="mr-main">
+                      <div class="mr-info">
+                        <div class="mr-name">Qwen/Qwen3-8B-GGUF</div>
+                        <div class="mr-meta"><span data-zh="通义千问 · 推理模型" data-en="Qwen · reasoning">通义千问 · 推理模型</span><span class="pill-g">GGUF</span><span>5.03 GB</span></div>
+                      </div>
+                      <button type="button" class="mr-btn primary-dl" data-dl-name="qwen3:8b" data-zh="下载" data-en="Download">下载</button>
+                    </div>
+                    <div class="dl-progress">
+                      <div class="dl-bar-track"><div class="dl-seg-bar"></div><div class="dl-seg-bar"></div><div class="dl-seg-bar"></div><div class="dl-seg-bar"></div></div>
+                      <div class="dl-stats"><span class="dl-pct">0%</span><span class="dl-speed">ModelScope CDN</span><span class="dl-state" style="color:var(--amber-ink);font-family:var(--font-sans);font-weight:600"></span></div>
+                    </div>
+                  </div>
+
+                  <div class="model-row" data-keywords="deepseek r1 distill 7b 深度求索 gguf">
+                    <div class="mr-main">
+                      <div class="mr-info">
+                        <div class="mr-name">deepseek-ai/DeepSeek-R1-Distill-Qwen-7B-GGUF</div>
+                        <div class="mr-meta"><span data-zh="深度求索 · 蒸馏推理" data-en="DeepSeek · distilled reasoning">深度求索 · 蒸馏推理</span><span class="pill-g">GGUF</span><span>4.68 GB</span></div>
+                      </div>
+                      <button type="button" class="mr-btn primary-dl" data-dl-name="deepseek-r1:7b" data-zh="下载" data-en="Download">下载</button>
+                    </div>
+                    <div class="dl-progress">
+                      <div class="dl-bar-track"><div class="dl-seg-bar"></div><div class="dl-seg-bar"></div><div class="dl-seg-bar"></div><div class="dl-seg-bar"></div></div>
+                      <div class="dl-stats"><span class="dl-pct">0%</span><span class="dl-speed">ModelScope CDN</span><span class="dl-state" style="color:var(--amber-ink);font-family:var(--font-sans);font-weight:600"></span></div>
+                    </div>
+                  </div>
+
+                  <div class="model-row" data-keywords="meta llama 3.1 8b llama gguf">
+                    <div class="mr-main">
+                      <div class="mr-info">
+                        <div class="mr-name">LLM-Research/Meta-Llama-3.1-8B-Instruct-GGUF</div>
+                        <div class="mr-meta"><span data-zh="Meta · 英文底座" data-en="Meta · English base">Meta · 英文底座</span><span class="pill-g">GGUF</span><span>4.92 GB</span></div>
+                      </div>
+                      <button type="button" class="mr-btn primary-dl" data-dl-name="llama3.1:8b" data-zh="下载" data-en="Download">下载</button>
+                    </div>
+                    <div class="dl-progress">
+                      <div class="dl-bar-track"><div class="dl-seg-bar"></div><div class="dl-seg-bar"></div><div class="dl-seg-bar"></div><div class="dl-seg-bar"></div></div>
+                      <div class="dl-stats"><span class="dl-pct">0%</span><span class="dl-speed">ModelScope CDN</span><span class="dl-state" style="color:var(--amber-ink);font-family:var(--font-sans);font-weight:600"></span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. LOCAL API VIEW -->
+            <section class="wb-view" id="wb-api" role="tabpanel" aria-labelledby="st-api" hidden>
+              <div class="view-pad">
+                <div class="v-head" style="margin-bottom:12px">
+                  <div>
+                    <h3 class="v-title" data-zh="本地 API 与编程工具接入" data-en="Local API &amp; Coding Agents">本地 API 与编程工具接入</h3>
+                    <p class="v-sub" data-zh="手稿目标：在本机开放标准端口，让主流编程 Agent 直接连你的本地模型。" data-en="Expose a local port so your coding agents run on your own machine.">手稿目标：在本机开放标准端口，让主流编程 Agent 直接连你的本地模型。</p>
+                  </div>
+                  <span class="tag tag-plan" data-zh="手稿规划 · 交互示意" data-en="Roadmap · Interactive demo">手稿规划 · 交互示意</span>
+                </div>
+
+                <div class="api-grid">
+                  <div class="api-card">
+                    <div class="api-card-head">
+                      <span data-zh="本地监听地址" data-en="Local endpoint">本地监听地址</span>
+                      <label style="display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:500;color:var(--wb-muted);cursor:pointer">
+                        <span data-zh="局域网" data-en="LAN">局域网</span>
+                        <button type="button" class="switch" id="lanSwitch" role="switch" aria-checked="false" aria-label="开放局域网访问" data-aria-zh="开放局域网访问" data-aria-en="Allow LAN access"></button>
+                      </label>
+                    </div>
+                    <div class="addr-row" id="apiAddrRow"><span class="proto">http://</span><span id="apiHostText">127.0.0.1</span><span>:11434/v1</span></div>
+                    <p class="api-note" data-zh="默认仅本机回环可访问。打开局域网开关后，同一网络下的设备也能连进来。" data-en="Loopback only by default. Enable LAN to let nearby devices connect.">默认仅本机回环可访问。打开局域网开关后，同一网络下的设备也能连进来。</p>
+                  </div>
+
+                  <div class="api-card">
+                    <div class="api-card-head">
+                      <span data-zh="System 密钥" data-en="System API key">System 密钥</span>
+                      <span class="mono-note">sk- + 13</span>
+                    </div>
+                    <div class="key-row">
+                      <span class="key-val"><span class="kp">sk-</span><span id="apiKeyTail">a7K9m2Xq4Lz8P</span></span>
+                      <div class="mini-actions">
+                        <button type="button" class="mini-btn" id="regenKeyBtn" data-zh="换一个" data-en="New key">换一个</button>
+                        <button type="button" class="mini-btn" id="copyKeyBtn" data-zh="复制" data-en="Copy">复制</button>
+                      </div>
+                    </div>
+                    <p class="api-note" data-zh="按手稿约定：密钥以 sk- 开头，后接 13 位随机字符。" data-en="Per manuscript spec: prefix sk- followed by 13 random characters.">按手稿约定：密钥以 sk- 开头，后接 13 位随机字符。</p>
+                  </div>
+                </div>
+
+                <div class="client-tabs" role="tablist" aria-label="客户端配置示例" data-aria-zh="客户端配置示例" data-aria-en="Client config examples">
+                  <button type="button" class="ctab on" data-cfg="openai" role="tab" aria-selected="true" data-zh="OpenAI 兼容" data-en="OpenAI compatible">OpenAI 兼容</button>
+                  <button type="button" class="ctab" data-cfg="claude" role="tab" aria-selected="false">Claude Code</button>
+                  <button type="button" class="ctab" data-cfg="codex" role="tab" aria-selected="false">Codex</button>
+                  <button type="button" class="ctab" data-cfg="curl" role="tab" aria-selected="false">curl</button>
+                </div>
+                <div class="code-window">
+                  <div class="cw-bar">
+                    <span id="codeFileName">config.json</span>
+                    <button type="button" class="cw-copy" id="copyCfgBtn" data-zh="复制配置" data-en="Copy config">复制配置</button>
+                  </div>
+                  <pre id="apiCodeBlock"></pre>
+                </div>
+
+                <div class="agent-chips">
+                  <span class="ag-chip">Skills <i data-zh="蓝图" data-en="Blueprint">蓝图</i></span>
+                  <span class="ag-chip">MCP <i data-zh="蓝图" data-en="Blueprint">蓝图</i></span>
+                  <span class="ag-chip"><span data-zh="计算器 " data-en="Calc">计算器 </span><i data-zh="蓝图" data-en="Blueprint">蓝图</i></span>
+                  <span class="ag-chip"><span data-zh="终端沙盒 " data-en="Sandbox">终端沙盒 </span><i data-zh="蓝图" data-en="Blueprint">蓝图</i></span>
+                  <span class="ag-chip"><span data-zh="语法校验 " data-en="Lint">语法校验 </span><i data-zh="蓝图" data-en="Blueprint">蓝图</i></span>
+                  <span class="ag-chip">OpenClaw / DeepSeek Harness <i data-zh="兼容目标" data-en="Targets">兼容目标</i></span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <p class="stage-caption" data-zh="交互式产品预览 · 顶部玻璃标签可拖动点击 · Beta 1 已内置：可插拔推理引擎、ModelScope 模型商店、中英双语界面" data-en="Interactive preview · drag or click the glass tabs above · Built into Beta 1: pluggable engines, ModelScope store, Chinese &amp; English UI">交互式产品预览 · 顶部玻璃标签可拖动点击 · Beta 1 已内置：可插拔推理引擎、ModelScope 模型商店、中英双语界面</p>
+    </div>
+</section>
+<section class="provenance" aria-label="项目基本面" data-aria-zh="项目基本面" data-aria-en="Project facts">
+    <div class="container-wide">
+      <div class="prov-grid">
+        <div class="prov-item reveal">
+          <div class="prov-kicker">UPSTREAM</div>
+          <h3 data-zh="站在 Ollama 肩膀上" data-en="Standing on Ollama's shoulders">站在 Ollama 肩膀上</h3>
+          <p><span data-zh="基于 " data-en="Built on ">基于 </span><a href="https://ollama.com/" target="_blank" rel="noopener noreferrer">Ollama</a><span data-zh=" 深度修改，保留成熟的本地模型生态，把不顺手的地方重做。" data-en=" with deep modifications — keeping its mature local model ecosystem and reworking what felt clunky."> 深度修改，保留成熟的本地模型生态，把不顺手的地方重做。</span></p>
+        </div>
+        <div class="prov-item reveal">
+          <div class="prov-kicker">RUNTIME</div>
+          <h3 data-zh="llama.cpp 引擎解耦" data-en="Decoupled llama.cpp engine">llama.cpp 引擎解耦</h3>
+          <p data-zh="主程序和推理后端分开维护。想换编译版或魔改版，替换引擎目录即可。" data-en="The app and inference backend are maintained separately. Swap engine builds by pointing to another folder.">主程序和推理后端分开维护。想换编译版或魔改版，替换引擎目录即可。</p>
+        </div>
+        <div class="prov-item reveal">
+          <div class="prov-kicker">MODEL SOURCE</div>
+          <h3 data-zh="直连 ModelScope" data-en="Direct ModelScope connection">直连 ModelScope</h3>
+          <p data-zh="模型商店内置魔搭源，国内拉模型不用再跟海外直连速度较劲。" data-en="ModelScope is built into the store, so downloads in China don't have to fight overseas bandwidth.">模型商店内置魔搭源，国内拉模型不用再跟海外直连速度较劲。</p>
+        </div>
+        <div class="prov-item reveal">
+          <div class="prov-kicker">LICENSE</div>
+          <h3 data-zh="MIT 开源，可核对" data-en="MIT licensed &amp; verifiable">MIT 开源，可核对</h3>
+          <p><span data-zh="源码在 " data-en="Source on ">源码在 </span><a href="https://github.com/ollamax/ollamax" target="_blank" rel="noopener noreferrer">GitHub</a><span data-zh=" 公开，附带哈希、签名证明与 SBOM 清单。" data-en=" in the open, with hashes, build provenance, and SBOM."> 公开，附带哈希、签名证明与 SBOM 清单。</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+<section class="home-sec" aria-labelledby="pillarsTitle">
+  <div class="container">
+    <div class="sec-top">
+      <div>
+        <div class="page-kicker" data-nolang>WHY OLLAMAX</div>
+        <h2 id="pillarsTitle" data-zh="把选择权和显存，都还给你" data-en="Your engines. Your VRAM. Your rules.">把选择权和显存，都还给你</h2>
+        <p class="sec-sub" data-zh="三句话讲清 Ollamax 和官方 Ollama 的不同。想深入哪一条，点进去只看那一页。" data-en="Three differences from upstream Ollama. Jump straight to the page that covers what you care about.">三句话讲清 Ollamax 和官方 Ollama 的不同。想深入哪一条，点进去只看那一页。</p>
+      </div>
+      <a class="sec-more" href="blueprint.html"><span data-zh="查看完整技术蓝图" data-en="Full technical blueprint">查看完整技术蓝图</span><span aria-hidden="true">→</span></a>
+    </div>
+    <div class="pillar-grid">
+      <a class="pillar-card" href="blueprint.html#engine">
+        <div class="pillar-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-branch"></use></svg></div>
+        <div class="pillar-kicker" data-nolang>01 · PLUGGABLE ENGINE</div>
+        <h3 data-zh="推理引擎想换就换" data-en="Swap inference engines freely">推理引擎想换就换</h3>
+        <p data-zh="主程序和 llama.cpp 解耦。官方原版、CUDA / Vulkan 编译版、魔改版甚至三元量化后端，替换引擎目录就能换。" data-en="App and llama.cpp are decoupled. Drop in upstream, CUDA/Vulkan builds, or a custom fork by pointing to another folder.">主程序和 llama.cpp 解耦。官方原版、CUDA / Vulkan 编译版、魔改版甚至三元量化后端，替换引擎目录就能换。</p>
+        <span class="pillar-more" data-zh="看引擎解耦架构 →" data-en="Explore engine architecture →">看引擎解耦架构 →</span>
+      </a>
+      <a class="pillar-card" href="blueprint.html#agent">
+        <div class="pillar-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-sliders"></use></svg></div>
+        <div class="pillar-kicker" data-nolang>02 · AGENT &amp; API</div>
+        <h3 data-zh="本地 API 与 Agent 友好" data-en="Local API built for agents">本地 API 与 Agent 友好</h3>
+        <p data-zh="兼容 OpenAI 接口习惯，支持局域网共享与密钥管理；主流 Agent 工具链填一个本地地址就能接上。" data-en="OpenAI-compatible endpoints, LAN sharing and API key controls — connect mainstream agent tooling in one address.">兼容 OpenAI 接口习惯，支持局域网共享与密钥管理；主流 Agent 工具链填一个本地地址就能接上。</p>
+        <span class="pillar-more" data-zh="看端点与 Agent 说明 →" data-en="See API & agent details →">看端点与 Agent 说明 →</span>
+      </a>
+      <a class="pillar-card" href="playground.html">
+        <div class="pillar-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-play"></use></svg></div>
+        <div class="pillar-kicker" data-nolang>03 · ZERO INSTALL</div>
+        <h3 data-zh="不装软件，网页里直接跑" data-en="Run a model right here — no install">不装软件，网页里直接跑</h3>
+        <p data-zh="WebGPU + WebLLM 在线试玩 Qwen3-0.6B。权重默认走魔搭源，推理在本机显卡完成，模型缓存可随时一键删除。" data-en="WebGPU + WebLLM running Qwen3-0.6B. Weights from ModelScope by default, inference on your GPU, deletable anytime.">WebGPU + WebLLM 在线试玩 Qwen3-0.6B。权重默认走魔搭源，推理在本机显卡完成，模型缓存可随时一键删除。</p>
+        <span class="pillar-more" data-zh="立即打开在线试玩 →" data-en="Open the playground →">立即打开在线试玩 →</span>
+      </a>
+    </div>
+  </div>
+</section>
+<section class="home-sec" aria-label="在线试玩">
+  <div class="container">
+    <div class="pg-spotlight">
+      <div class="pg-spot-copy">
+        <div class="page-kicker" data-nolang>BROWSER PLAYGROUND</div>
+        <h2 data-zh="先别急着下载。现在就能聊一句试试。" data-en="Not ready to download? Talk to a model right now.">先别急着下载。现在就能聊一句试试。</h2>
+        <p data-zh="全新独立的在线实验室页面：默认从 ModelScope 魔搭拉取 Qwen3-0.6B 权重，国内家庭宽带也能顺畅下载。全部推理在你的浏览器里完成，不经过我们的服务器——因为我们根本没有聊天服务器。" data-en="A dedicated playground page: pulls Qwen3-0.6B weights from ModelScope by default so home Wi-Fi in China works smoothly. All inference happens in your browser — we don't even have a chat server.">全新独立的在线实验室页面：默认从 ModelScope 魔搭拉取 Qwen3-0.6B 权重，国内家庭宽带也能顺畅下载。全部推理在你的浏览器里完成，不经过我们的服务器——因为我们根本没有聊天服务器。</p>
+        <div class="pg-spot-btns">
+          <a class="btn btn-amber btn-lg" href="playground.html" data-zh="进入网页试玩实验室" data-en="Open browser playground">进入网页试玩实验室</a>
+          <a class="btn btn-outline btn-lg" href="download.html" data-zh="或下载 Windows 客户端" data-en="Or get the desktop app">或下载 Windows 客户端</a>
+        </div>
+      </div>
+      <div class="pg-spec-card" data-nolang aria-label="Playground specs">
+        <div class="pg-spec-row"><span>MODEL</span><b>Qwen3-0.6B · 4-bit</b></div>
+        <div class="pg-spec-row"><span>WEIGHTS</span><b>ModelScope 魔搭</b></div>
+        <div class="pg-spec-row"><span>RUNTIME</span><b>WebLLM · WebGPU</b></div>
+        <div class="pg-spec-row"><span>PRIVACY</span><b>0 cloud upload</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="home-sec" aria-labelledby="brandTeaserTitle">
+  <div class="container">
+    <div class="brand-teaser">
+      <div class="bt-copy">
+        <div class="page-kicker" data-nolang>FROM THE NOTEBOOK</div>
+        <div class="bt-hand" id="brandTeaserTitle" data-zh="写在纸上的话，要算数。" data-en="Written on paper. Meant to be kept.">写在纸上的话，要算数。</div>
+        <div class="bt-latin" data-nolang aria-hidden="true">Everything is a plugin.</div>
+        <p data-zh="Ollamax 的名字拆开来是 olla + ma + x。我们把这句话、模型的分法、以及哪些功能还是手稿，都画成了六张纸卡。点进去看看哪几张已经是现货，哪几张还在图纸上。" data-en="Ollamax breaks down into olla + ma + x. We sketched the name, the engine slots, and what is still on paper into six cards — shipping builds vs roadmap notes.">Ollamax 的名字拆开来是 olla + ma + x。我们把这句话、模型的分法、以及哪些功能还是手稿，都画成了六张纸卡。点进去看看哪几张已经是现货，哪几张还在图纸上。</p>
+        <div class="pg-spot-btns">
+          <a class="btn btn-outline btn-lg" href="brand.html" data-zh="翻开六张手绘手稿" data-en="Read the six sketches">翻开六张手绘手稿</a>
+          <a class="sec-more" href="brand.html#origin"><span data-zh="名字由来" data-en="Name origin">名字由来</span><span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="bt-art" aria-hidden="true">
+        <div class="bt-note">
+          <span class="washi"></span>
+          <div class="bt-ava">{{BRAND_MARK}}</div>
+          <div class="bt-latin" style="font-size:24px">olla + ma + x</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="home-sec" aria-labelledby="homeCmTitle">
+  <div class="container">
+    <div class="sec-top">
+      <div>
+        <div class="page-kicker" data-nolang>LIVE FROM MAIN</div>
+        <h2 id="homeCmTitle" data-zh="代码每天都在往前走" data-en="main moves fast. Here is where it stands.">代码每天都在往前走</h2>
+        <p class="sec-sub" data-zh="官网不再硬编码某个旧版本的故事。这里直接摘取 main 分支最近的提交快照，完整动态在蓝图页实时拉取。" data-en="No hardcoded release story here — these are the latest main branch commits, with the full live feed on the blueprint page.">官网不再硬编码某个旧版本的故事。这里直接摘取 main 分支最近的提交快照，完整动态在蓝图页实时拉取。</p>
+      </div>
+      <a class="sec-more" href="blueprint.html#commits"><span data-zh="查看 main 完整提交动态" data-en="Full main commit feed">查看 main 完整提交动态</span><span aria-hidden="true">→</span></a>
+    </div>
+    <div class="home-cm-box" id="homeCommitList" data-nolang></div>
+  </div>
+</section>
+<section class="faq-sec" id="faq" aria-labelledby="faqTitle">
+    <div class="container">
+      <div class="faq-grid">
+        <div class="faq-side reveal">
+          <h2 id="faqTitle" data-zh="你可能想问的。" data-en="Questions you might have.">你可能想问的。</h2>
+          <p data-zh="没找到答案？去 GitHub 翻 Issue 或者直接提一个新的，作者和早期用户都在那里看。" data-en="Not answered here? Browse GitHub Issues or open a new one — the author and early users are watching.">没找到答案？去 GitHub 翻 Issue 或者直接提一个新的，作者和早期用户都在那里看。</p>
+          <a class="text-link" href="https://github.com/ollamax/ollamax/issues" target="_blank" rel="noopener noreferrer"><span data-zh="去 GitHub Issues 提问 " data-en="Ask on GitHub Issues">去 GitHub Issues 提问 </span><span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div class="faq-list reveal">
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-zh="Ollamax 和官方 Ollama 是什么关系？" data-en="How is Ollamax related to official Ollama?">Ollamax 和官方 Ollama 是什么关系？</span><span class="faq-plus" aria-hidden="true"></span>
+            </button>
+            <div class="faq-a"><div class="faq-a-inner" data-zh="Ollamax 是基于 Ollama 深度修改的独立社区发行版，采用 MIT License 开源，与 Ollama 官方团队没有隶属关系。我们保留它成熟的本地模型生态，在此基础上把 llama.cpp 引擎解耦、加入 ModelScope 模型商店和中文界面，方便国内用户按需改装。" data-en="Ollamax is an independent community distribution deeply modified from Ollama, released under the MIT License with no affiliation to the official Ollama team. We keep its mature local-model ecosystem and add a decoupled llama.cpp engine, a ModelScope store, and a Chinese UI for users who want to tinker.">Ollamax 是基于 Ollama 深度修改的独立社区发行版，采用 MIT License 开源，与 Ollama 官方团队没有隶属关系。我们保留它成熟的本地模型生态，在此基础上把 llama.cpp 引擎解耦、加入 ModelScope 模型商店和中文界面，方便国内用户按需改装。</div></div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-zh="我的模型文件和对话内容会上传到云端吗？" data-en="Are my model files and chats uploaded to the cloud?">我的模型文件和对话内容会上传到云端吗？</span><span class="faq-plus" aria-hidden="true"></span>
+            </button>
+            <div class="faq-a"><div class="faq-a-inner" data-zh="默认不会。本地模型的推理在你的电脑上完成，模型权重、对话记录和 KV 缓存都留在本机。只有当你在设置中主动添加云端模型 API 时，发给该模型的请求才会发往你配置的服务商。本地优先，云端自选。" data-en="By default, no. Local inference runs on your machine — model weights, chat history, and KV cache stay local. Requests only leave your machine when you explicitly add a cloud model API in settings; they go only to the provider you configure. Local-first, cloud by choice.">默认不会。本地模型的推理在你的电脑上完成，模型权重、对话记录和 KV 缓存都留在本机。只有当你在设置中主动添加云端模型 API 时，发给该模型的请求才会发往你配置的服务商。本地优先，云端自选。</div></div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-zh="怎么换上我自己编译的 llama.cpp 或三元模型引擎？" data-en="How do I use my own llama.cpp build or ternary engine?">怎么换上我自己编译的 llama.cpp 或三元模型引擎？</span><span class="faq-plus" aria-hidden="true"></span>
+            </button>
+            <div class="faq-a"><div class="faq-a-inner" data-zh="Beta 1 已内置可插拔推理引擎架构，主程序和推理引擎目录是解耦的。你在引擎设置里把路径指向编译好的 llama.cpp 目录，加载对应的动态库即可运行。像三元量化这类新格式，只要你的引擎构建支持，就可以自己装上试。" data-en="Beta 1 includes the pluggable engine architecture: the app and engine directories are decoupled. Point to your compiled llama.cpp folder in engine settings and load the matching dynamic libraries. New formats like ternary quantization work as long as your engine build supports them.">Beta 1 已内置可插拔推理引擎架构，主程序和推理引擎目录是解耦的。你在引擎设置里把路径指向编译好的 llama.cpp 目录，加载对应的动态库即可运行。像三元量化这类新格式，只要你的引擎构建支持，就可以自己装上试。</div></div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-zh="为什么现在只有 Windows 安装包？Linux 和 macOS 呢？" data-en="Why is there only a Windows installer right now? What about Linux and macOS?">为什么现在只有 Windows 安装包？Linux 和 macOS 呢？</span><span class="faq-plus" aria-hidden="true"></span>
+            </button>
+            <div class="faq-a"><div class="faq-a-inner"><span data-zh="当前发布的是面向 Windows x64 的 " data-en="We currently ship ">当前发布的是面向 Windows x64 的 </span><code>OllamaxSetup.exe</code><span data-zh="，作者团队的主力使用场景在国内 Windows 用户。Linux 构建也在准备和规划中；因为引擎本身已经解耦，后续跨平台打包会更灵活。最新进展以 GitHub Releases 页面为准。" data-en=" for Windows x64, focused on Windows users in China. Linux builds are in preparation and planning; because the engine is decoupled, cross-platform packaging gets more flexible down the road. Watch GitHub Releases for the latest.">，作者团队的主力使用场景在国内 Windows 用户。Linux 构建也在准备和规划中；因为引擎本身已经解耦，后续跨平台打包会更灵活。最新进展以 GitHub Releases 页面为准。</span></div></div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-zh="网页上标的“蓝图”功能，现在能用到吗？" data-en='Can I use features labeled "Blueprint" on this site today?'>网页上标的“蓝图”功能，现在能用到吗？</span><span class="faq-plus" aria-hidden="true"></span>
+            </button>
+            <div class="faq-a"><div class="faq-a-inner" data-zh="不能当现货用。标“Beta 1 已内置”的三项（可插拔推理引擎、ModelScope 模型商店、中英双语）是今天下载安装包里就有的；标“手稿蓝图”的 KV 缓存 SSD 卸载、Agent 工具沙盒、本地 API 开放、多源并发与多语言扩展，是我们公开承诺去做的方向，会以实际 Release 发布为准。" data-en='Not as shipping features. The three marked "In Beta 1" (pluggable engines, ModelScope store, and Chinese/English UI) are in the installer today. Items marked "Blueprint" — KV cache SSD offload, agent sandbox, local API, multi-source concurrency, and more languages — are directions we commit to building publicly, landing in real Releases.'>不能当现货用。标“Beta 1 已内置”的三项（可插拔推理引擎、ModelScope 模型商店、中英双语）是今天下载安装包里就有的；标“手稿蓝图”的 KV 缓存 SSD 卸载、Agent 工具沙盒、本地 API 开放、多源并发与多语言扩展，是我们公开承诺去做的方向，会以实际 Release 发布为准。</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+<section class="final-cta">
+  <div class="container final-cta-in">
+    <h2 data-zh="现在就用你自己的机器跑模型。" data-en="Run models on your own machine, today.">现在就用你自己的机器跑模型。</h2>
+    <p data-zh="下载桌面版完整体验，或者先在浏览器里直接聊几句。安装包版本与官网版本号保持一致。" data-en="Get the full desktop app, or chat right in your browser. Installer and site share one version number.">下载桌面版完整体验，或者先在浏览器里直接聊几句。安装包版本与官网版本号保持一致。</p>
+    <div class="page-meta-pills" style="justify-content:center;margin:-10px 0 22px"><span class="meta-pill">{{APP_VERSION}} · Windows x64</span></div>
+    <div class="final-cta-btns">
+      <a class="btn btn-amber btn-lg" href="{{DL_URL}}" download="OllamaxSetup.exe" data-zh="下载 Windows 安装包" data-en="Download for Windows">下载 Windows 安装包</a>
+      <a class="btn btn-outline btn-lg" href="playground.html" data-zh="免下载网页试玩" data-en="Play in browser">免下载网页试玩</a>
+    </div>
+  </div>
+</section>
+</main>

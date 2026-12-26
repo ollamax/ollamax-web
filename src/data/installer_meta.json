@@ -1,0 +1,15 @@
+{
+  "schema": "ollamax-installer-meta/v1",
+  "installerTag": "v0.0.0.1-beta2",
+  "releasePublished": true,
+  "installerSha256": "72f2f9bfc57f86c1cc17e6b864debea6dc510611f70d83aec581f961b746b5d2",
+  "installerSizeBytes": 26814206,
+  "sbomSha256": "b70e0d8d1e008c03157e0f69bb8003db46e2ef1aaff27b69c51592dc8c417b20",
+  "sbomSizeBytes": 600700,
+  "previousPublishedTag": "v0.0.0.1-beta1",
+  "previousPublishedInstallerSha256": "a6ee08691969597a74b42f3d70d0303c20571fb99b528bc69b34f7470675e464",
+  "previousPublishedInstallerSizeBytes": 26780714,
+  "previousPublishedSbomSha256": "9252b09611e4615f80c1f6565cb028cba650d80b0e50eeaf0360f2e9afbf03e9",
+  "previousPublishedSbomSizeBytes": 603322,
+  "verifiedSource": "Verified 2026-12-26: local sha256(OllamaxSetup.exe 26814206B) == SHA256SUMS.txt == GitHub asset.digest; tag v0.0.0.1-beta2 commit 6b3471a"
+}

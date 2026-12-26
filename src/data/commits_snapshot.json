@@ -1,0 +1,87 @@
+{
+  "fetchedAt": "2026-12-26T04:20:00Z",
+  "branch": "main",
+  "repo": "ollamax/ollamax",
+  "commits": [
+    {
+      "sha": "6b3471a36858e9952d516cb468bb0f39395d9bd1",
+      "shortSha": "6b3471a",
+      "message": "Fix settings layout: keep control buttons on a single line (#29)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-26T12:15:45+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/6b3471a36858e9952d516cb468bb0f39395d9bd1"
+    },
+    {
+      "sha": "ca02abe93a8a4bb9d75c4b89c5ae7b6bdb011f71",
+      "shortSha": "ca02abe",
+      "message": "Settings: surface Local API (listen/port/sk- key/CORS/snippets) and CLI inference tuning knobs (#28)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-26T11:51:08+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/ca02abe93a8a4bb9d75c4b89c5ae7b6bdb011f71"
+    },
+    {
+      "sha": "cf7c4c77d8ec48c74e0e7f2ef4f60c85edcd3ef8",
+      "shortSha": "cf7c4c7",
+      "message": "V0.0.0.1 beta2: snapshot cache for /api/tags (eliminates repeated manifest/config/GGUF scans) (#27)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-25T07:52:51+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/cf7c4c77d8ec48c74e0e7f2ef4f60c85edcd3ef8"
+    },
+    {
+      "sha": "5c174c0bb89fae012cf548c3dcf61430a3e78413",
+      "shortSha": "5c174c0",
+      "message": "V0.0.0.1 beta2: streaming perf overhaul, minimal motion/SVG system, settings search (#26)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-24T07:38:52+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/5c174c0bb89fae012cf548c3dcf61430a3e78413"
+    },
+    {
+      "sha": "f161bc8c3af1baf657fd1c8f5417b7215ae5b237",
+      "shortSha": "f161bc8",
+      "message": "V0.0.0.1 beta2: architecture overhaul of ModelScope downloader and store UX (#25)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-24T07:27:43+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/f161bc8c3af1baf657fd1c8f5417b7215ae5b237"
+    },
+    {
+      "sha": "c4d6427a0ac349d0c6d5ce3ae61788a7c3af8f4a",
+      "shortSha": "c4d6427",
+      "message": "Plugin installer: SHA-256 verification, safe unzip, atomic install/rollback, lock file (#24)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-23T23:37:29+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/c4d6427a0ac349d0c6d5ce3ae61788a7c3af8f4a"
+    },
+    {
+      "sha": "816a631b11297c2a0d6757ff43b68bbe086b25c1",
+      "shortSha": "816a631",
+      "message": "Plugin marketplace v1: manifest spec, index validator/generator, CLI, and blueprint examples (#23)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-23T23:17:20+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/816a631b11297c2a0d6757ff43b68bbe086b25c1"
+    },
+    {
+      "sha": "f1ceb73884bd05e8694dce0d3321d15b1f1329a2",
+      "shortSha": "f1ceb73",
+      "message": "Fix frontend: ApiError status propagation for non-ok responses (#22)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-23T19:46:55+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/f1ceb73884bd05e8694dce0d3321d15b1f1329a2"
+    },
+    {
+      "sha": "3c7205f39beb5ee8b0f0605220ced6fba0500130",
+      "shortSha": "3c7205f",
+      "message": "Fix envconfig: invalid boolean env vars fall back to default instead of true (#20)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-23T19:39:46+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/3c7205f39beb5ee8b0f0605220ced6fba0500130"
+    },
+    {
+      "sha": "86911ddcc04f97bfe1a01ffeb61afa5e45db9360",
+      "shortSha": "86911dd",
+      "message": "Fix frontend: root ErrorBoundary prevents full-page white screen (#21)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-23T19:30:12+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/86911ddcc04f97bfe1a01ffeb61afa5e45db9360"
+    }
+  ]
+}

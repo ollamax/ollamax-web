@@ -1,0 +1,418 @@
+<main id="top">
+<div class="page-head pg-page-head">
+      <div class="page-head-in">
+        <div class="pg-breadcrumb"><a href="index.html" data-zh="首页" data-en="Home">首页</a><span aria-hidden="true"> / </span><span data-zh="在线试玩" data-en="Playground">在线试玩</span></div>
+        <p class="page-kicker" data-nolang>WEBGPU · WEBLLM · LOCAL ENDPOINT</p>
+        <h1 data-zh="在浏览器里，直接和大模型聊。" data-en="Chat with a model right in your browser.">在浏览器里，直接和大模型聊。</h1>
+        <p class="page-sub" data-zh="Qwen3 三个规格随心切换，权重默认走魔搭国内 CDN，全部在你的显卡上推理；也可以直连本地端点，或使用 Chrome 内置模型。零云端上传，模型与聊天记录随时彻底删除。" data-en="Switch across three Qwen3 sizes in one click. Weights download from ModelScope by default and run entirely on your GPU — or connect to a local endpoint or Chrome's built-in AI. Zero cloud uploads, and you can delete models and chats completely anytime.">Qwen3 三个规格随心切换，权重默认走魔搭国内 CDN，全部在你的显卡上推理；也可以直连本地端点，或使用 Chrome 内置模型。零云端上传，模型与聊天记录随时彻底删除。</p>
+        <div class="pg-head-pills">
+          <span class="pg-pill" data-nolang>ModelScope CDN</span>
+          <span class="pg-pill" data-nolang>SRI WASM</span>
+          <span class="pg-pill" data-zh="隐私默认纯内存" data-en="Memory-only by default">隐私默认纯内存</span>
+          <span class="pg-pill" data-zh="网页版本对齐客户端基线 {{APP_VERSION}}" data-en="Web build aligned with client baseline {{APP_VERSION}}">网页版本对齐客户端基线 {{APP_VERSION}}</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="pg-sec" id="playground" aria-labelledby="pgTitle">
+      <div class="container">
+        <div class="pg-studio-top">
+          <div class="pg-studio-heading">
+            <h2 class="pg-studio-title" id="pgTitle" data-zh="本地推理工作台" data-en="Local Inference Studio">本地推理工作台</h2>
+            <span class="pg-studio-sub" data-zh="参数全部真实生效 · 推理只发生在本机" data-en="Every parameter takes effect · Inference runs on this device only">参数全部真实生效 · 推理只发生在本机</span>
+          </div>
+          <div class="pg-privacy-strip" data-zh="权重不出浏览器 · 对话不经过我们的服务器" data-en="Weights stay in your browser · Prompts never pass through our servers">权重不出浏览器 · 对话不经过我们的服务器</div>
+        </div>
+
+        <div class="pg-mobile-bar" id="pgMobileQuickBar">
+          <div class="pg-mobile-quick">
+            <select class="pg-input pg-mobile-fam" id="pgMobileFamily" data-nolang aria-label="Model family">
+              <option value="qwen3-0.6b">Qwen3 0.6B</option>
+              <option value="qwen3-1.7b">Qwen3 1.7B</option>
+              <option value="qwen3-4b">Qwen3 4B</option>
+            </select>
+            <button type="button" class="pg-btn-main pg-btn-amber pg-mobile-load" id="pgMobileLoadBtn" data-zh="加载模型" data-en="Load model">加载模型</button>
+          </div>
+        </div>
+
+        <div class="pg-shell">
+          <aside class="pg-rail" id="pgRail" aria-label="Model settings">
+            <!-- Backend selector -->
+            <div class="pg-card">
+              <p class="pg-card-label" data-zh="推理后端" data-en="Inference backend">推理后端</p>
+              <div class="pg-seg" role="group" aria-label="Inference engine mode">
+                <button type="button" class="pg-seg-btn is-active" id="pgModeWebgpu" aria-pressed="true" data-zh="浏览器 WebGPU" data-en="Browser WebGPU">浏览器 WebGPU</button>
+                <button type="button" class="pg-seg-btn" id="pgModeLocal" aria-pressed="false" data-zh="本地端点直连" data-en="Local endpoint">本地端点直连</button>
+              </div>
+              <button type="button" class="pg-builtin-btn" id="pgModeBuiltin" aria-pressed="false" data-zh="Chrome 内置 AI · 零下载模型" data-en="Chrome Built-in AI · Zero model download">Chrome 内置 AI · 零下载模型</button>
+              <p class="pg-mini-note" id="pgModeNote" data-zh="使用你电脑的 GPU 运行 WebLLM，模型权重保存在本机浏览器缓存中，对话不会发到任何云端服务器。" data-en="Runs WebLLM on your GPU. Model weights stay in this browser's local cache and chats never go to any cloud server.">使用你电脑的 GPU 运行 WebLLM，模型权重保存在本机浏览器缓存中，对话不会发到任何云端服务器。</p>
+            </div>
+
+            <!-- WebGPU specific controls -->
+            <div id="pgWebgpuPanel">
+              <div class="pg-card">
+                <p class="pg-card-label" data-zh="本机 GPU 状态" data-en="Local GPU status">本机 GPU 状态</p>
+                <div class="pg-gpu-box" id="pgGpuBox">
+                  <span class="pg-gpu-dot" id="pgGpuDot" aria-hidden="true"></span>
+                  <div class="pg-gpu-body">
+                    <p class="pg-gpu-title" id="pgGpuTitle" style="margin:0" data-zh="正在检测显卡支持…" data-en="Checking WebGPU support…">正在检测显卡支持…</p>
+                    <p class="pg-gpu-detail" id="pgGpuDetail" data-zh="本地检测，不会发起网络请求。" data-en="Checked locally with zero network requests.">本地检测，不会发起网络请求。</p>
+                  </div>
+                </div>
+                <button type="button" class="pg-inline-link-btn" id="pgSwitchLocalInline" hidden data-zh="改用本地端点直连（无需 WebGPU）→" data-en="Use local endpoint instead (no WebGPU) →">改用本地端点直连（无需 WebGPU）→</button>
+
+                <p class="pg-field-label" id="pgFamilyLabel" data-zh="选择模型规模" data-en="Model family">选择模型规模</p>
+                <div class="pg-family-list" role="group" aria-labelledby="pgFamilyLabel">
+                  <button type="button" class="pg-family-card is-active" data-pg-family="qwen3-0.6b" aria-pressed="true">
+                    <span class="pg-fam-row"><b class="pg-fam-name" data-nolang>Qwen3 0.6B</b><span class="pg-fam-size" data-nolang>~352 MB</span></span>
+                    <span class="pg-fam-desc" data-zh="秒回轻量 · 快速问答与试玩" data-en="Snappy · Instant Q&amp;A and demos">秒回轻量 · 快速问答与试玩</span>
+                  </button>
+                  <button type="button" class="pg-family-card" data-pg-family="qwen3-1.7b" aria-pressed="false">
+                    <span class="pg-fam-row"><b class="pg-fam-name" data-nolang>Qwen3 1.7B</b><span class="pg-fam-size" data-nolang>~988 MB</span></span>
+                    <span class="pg-fam-desc" data-zh="均衡主力 · 写作与推理更稳" data-en="Balanced · Stronger reasoning &amp; writing">均衡主力 · 写作与推理更稳</span>
+                  </button>
+                  <button type="button" class="pg-family-card" data-pg-family="qwen3-4b" aria-pressed="false">
+                    <span class="pg-fam-row"><b class="pg-fam-name" data-nolang>Qwen3 4B</b><span class="pg-fam-size" data-nolang>~2.29 GB</span></span>
+                    <span class="pg-fam-desc" data-zh="性能进阶 · 复杂任务与代码" data-en="Pro tier · Complex tasks &amp; coding">性能进阶 · 复杂任务与代码</span>
+                  </button>
+                </div>
+
+                <p class="pg-field-label" data-zh="量化精度" data-en="Quantization">量化精度</p>
+                <div class="pg-seg" role="group" aria-label="Quantization variant">
+                  <button type="button" class="pg-seg-btn is-active" data-pg-variant="auto" aria-pressed="true" data-zh="自动" data-en="Auto">自动</button>
+                  <button type="button" class="pg-seg-btn" data-pg-variant="q4f16" aria-pressed="false" data-zh="q4f16" data-en="q4f16">q4f16</button>
+                  <button type="button" class="pg-seg-btn" data-pg-variant="q4f32" aria-pressed="false" data-zh="q4f32 兼容" data-en="q4f32 compat">q4f32 兼容</button>
+                </div>
+
+                <div class="pg-specs">
+                  <div class="pg-spec"><b id="pgSpecWeights">352 MB</b><span data-zh="权重下载" data-en="Download">权重下载</span></div>
+                  <div class="pg-spec"><b id="pgSpecVram">1.40 GB</b><span data-zh="预计显存" data-en="Est. VRAM">预计显存</span></div>
+                  <div class="pg-spec"><b id="pgSpecCtx">4K</b><span data-zh="上下文" data-en="Context">上下文</span></div>
+                </div>
+
+                <div class="pg-vram-bar" id="pgVramBar" aria-hidden="true"><div class="pg-vram-w" id="pgVramWeightsBar"></div><div class="pg-vram-k" id="pgVramKvBar"></div></div>
+                <div class="pg-vram-legend">
+                  <span data-zh="■ 权重" data-en="■ Weights" class="pg-vl-w">■ 权重</span>
+                  <span data-zh="■ KV 缓存" data-en="■ KV cache" class="pg-vl-k">■ KV 缓存</span>
+                </div>
+                <div class="pg-fit-row">
+                  <span class="pg-fit-pill" id="pgFitLabel" data-zh="轻松运行" data-en="Easy fit">轻松运行</span>
+                  <span class="pg-fit-advice" id="pgFitAdvice" data-zh="当前参数在这台设备上很从容。" data-en="Fits comfortably on this device.">当前参数在这台设备上很从容。</span>
+                </div>
+
+                <label class="pg-field-label" for="pgContextWindow" data-zh="上下文窗口长度" data-en="Context window length">上下文窗口长度</label>
+                <select class="pg-input" id="pgContextWindow" data-nolang>
+                  <option value="1024">1024 tokens</option>
+                  <option value="2048">2048 tokens</option>
+                  <option value="4096" selected>4096 tokens (KV ~448 MiB)</option>
+                </select>
+                <p class="pg-src-note" id="pgVariantReason">会根据你的显卡 shader-f16 支持自动选择精度，不支持时自动回退 q4f32 兼容精度。</p>
+              </div>
+
+              <details class="pg-card pg-collapse" open>
+                <summary data-zh="国内源与镜像设置" data-en="Domestic mirrors &amp; sources">国内源与镜像设置</summary>
+                <p class="pg-field-label" id="pgMirrorWeightLabel" data-zh="模型权重下载源" data-en="Model weights source">模型权重下载源</p>
+                <div class="pg-seg" role="group" id="pgMirrorGroupWeight" aria-labelledby="pgMirrorWeightLabel">
+                  <button type="button" class="pg-seg-btn is-active" data-pg-hfmirror="modelscope" aria-pressed="true" data-zh="魔搭" data-en="ModelScope" data-title-zh="魔搭 ModelScope（默认，国内直连最快）" data-title-en="ModelScope (default, fastest in mainland China)" title="魔搭 ModelScope（默认，国内直连最快）">魔搭</button>
+                  <button type="button" class="pg-seg-btn" data-pg-hfmirror="mirror" aria-pressed="false" data-zh="hf-mirror" data-en="hf-mirror" data-title-zh="hf-mirror 国内公益镜像" data-title-en="hf-mirror mirror" title="hf-mirror 国内公益镜像">hf-mirror</button>
+                  <button type="button" class="pg-seg-btn" data-pg-hfmirror="official" aria-pressed="false" data-zh="HF 官方" data-en="HF Official" data-title-zh="Hugging Face 官方源（海外网络）" data-title-en="Hugging Face official (best for overseas networks)" title="Hugging Face 官方源（海外网络）">HF 官方</button>
+                </div>
+                <p class="pg-src-note" data-zh="默认使用魔搭 ModelScope CDN，国内 Wi-Fi 直连高速下载。" data-en="Uses ModelScope CDN by default for fast downloads on mainland Wi-Fi.">默认使用魔搭 ModelScope CDN，国内 Wi-Fi 直连高速下载。</p>
+
+                <p class="pg-field-label" id="pgWasmLabel" data-zh="推理内核（WASM）下载源" data-en="Inference kernel (WASM) source">推理内核（WASM）下载源</p>
+                <div class="pg-seg" role="group" id="pgWasmGroup" aria-labelledby="pgWasmLabel">
+                  <button type="button" class="pg-seg-btn is-active" data-pg-wasmirror="gcore" aria-pressed="true" data-zh="Gcore 加速" data-en="Gcore" data-title-zh="Gcore 加速 CDN（国内访问快，默认）" data-title-en="Gcore CDN (fast in China, default)" title="Gcore 加速 CDN（国内访问快，默认）">Gcore 加速</button>
+                  <button type="button" class="pg-seg-btn" data-pg-wasmirror="cdnjs" aria-pressed="false" data-zh="jsDelivr" data-en="jsDelivr" data-title-zh="jsDelivr 加速 CDN（备选加速线路）" data-title-en="jsDelivr CDN (backup accelerated route)" title="jsDelivr 加速 CDN（备选加速线路）">jsDelivr</button>
+                  <button type="button" class="pg-seg-btn" data-pg-wasmirror="fastly" aria-pressed="false" data-zh="Fastly" data-en="Fastly" data-title-zh="Fastly CDN（第三条独立加速线路）" data-title-en="Fastly CDN (third independent route)" title="Fastly CDN（第三条独立加速线路）">Fastly</button>
+                </div>
+                <p class="pg-src-note" data-zh="WASM 内核启动时会多源竞速并从备选源容错回退，带 SRI 哈希校验防篡改。" data-en="WASM kernel races mirrors with fallback and verifies SRI hashes against tampering.">WASM 内核启动时会多源竞速并从备选源容错回退，带 SRI 哈希校验防篡改。</p>
+              </details>
+            </div>
+
+            <!-- Local OpenAI-compatible endpoint panel -->
+            <div id="pgLocalPanel" hidden>
+              <div class="pg-card">
+                <p class="pg-card-label" data-zh="本地 OpenAI 兼容端点" data-en="Local OpenAI-compatible endpoint">本地 OpenAI 兼容端点</p>
+                <label class="pg-field-label" for="pgEndpointInput" data-zh="端点地址（Ollama / vLLM / LM Studio）" data-en="Endpoint URL (Ollama / vLLM / LM Studio)">端点地址（Ollama / vLLM / LM Studio）</label>
+                <input type="url" class="pg-input" id="pgEndpointInput" placeholder="http://127.0.0.1:11434/v1" value="http://127.0.0.1:11434/v1" autocomplete="off" spellcheck="false" />
+                <div class="pg-warn-note" id="pgRemoteWarn" role="note" hidden>
+                  <span data-zh="注意：这是一个非本机局域网/公网地址，你的聊天内容会发送到这台服务器。" data-en="Warning: this is a non-localhost address. Your prompts will be sent to that server.">注意：这是一个非本机局域网/公网地址，你的聊天内容会发送到这台服务器。</span>
+                </div>
+                <label class="pg-field-label" for="pgLocalModelInput" data-zh="模型名称" data-en="Model name">模型名称</label>
+                <input type="text" class="pg-input" id="pgLocalModelInput" list="pgLocalModelList" value="qwen3:0.6b" autocomplete="off" spellcheck="false" />
+                <datalist id="pgLocalModelList"></datalist>
+                <div class="pg-model-chips" id="pgLocalModelChips" hidden></div>
+                <div class="pg-btn-stack">
+                  <button type="button" class="pg-btn-main pg-btn-amber" id="pgConnectLocalBtn"><span id="pgConnectLocalText" data-zh="连接本地端点" data-en="Connect local endpoint">连接本地端点</span></button>
+                  <button type="button" class="pg-btn-main pg-btn-neutral pg-btn-sm" id="pgFetchLocalModelsBtn"><span id="pgFetchLocalModelsText" data-zh="拉取可用模型列表" data-en="Fetch available models">拉取可用模型列表</span></button>
+                </div>
+                <p class="pg-mini-note" data-zh="浏览器直连 127.0.0.1，数据不经过任何中转。若连接失败，请在 Ollama 设置中允许浏览器跨域（OLLAMA_ORIGINS）。模型列表从服务端 /models 实时拉取。" data-en="The browser connects directly to 127.0.0.1 with zero middlemen. If connection fails, allow browser origins in Ollama (OLLAMA_ORIGINS). Model list is fetched live from /models.">浏览器直连 127.0.0.1，数据不经过任何中转。若连接失败，请在 Ollama 设置中允许浏览器跨域（OLLAMA_ORIGINS）。模型列表从服务端 /models 实时拉取。</p>
+              </div>
+            </div>
+
+            <!-- Chrome Built-in Prompt API panel -->
+            <div id="pgBuiltinPanel" hidden>
+              <div class="pg-card">
+                <p class="pg-card-label" data-zh="Chrome 内置 Gemini Nano" data-en="Chrome built-in Gemini Nano">Chrome 内置 Gemini Nano</p>
+                <p class="pg-mini-note" style="margin-top:0" data-zh="使用 Chrome 浏览器内置的设备端大模型（Prompt API）。模型由浏览器自带或按需由浏览器官方下载，本页不下载任何权重文件，也不产生任何云端对话流量。" data-en="Uses the on-device model built into Chrome via the Prompt API. Weights ship with Chrome or download from the browser vendor on demand; this page downloads zero model weights and sends zero cloud chat traffic.">使用 Chrome 浏览器内置的设备端大模型（Prompt API）。模型由浏览器自带或按需由浏览器官方下载，本页不下载任何权重文件，也不产生任何云端对话流量。</p>
+                <div class="pg-warn-note" id="pgBuiltinStatus" data-zh="点击「检测可用性」查看本机 Chrome 内置模型状态。" data-en="Click Check Availability to inspect Chrome's built-in model on this device.">点击「检测可用性」查看本机 Chrome 内置模型状态。</div>
+                <div class="pg-btn-stack">
+                  <button type="button" class="pg-btn-main pg-btn-neutral pg-btn-sm" id="pgBuiltinCheckBtn"><span id="pgBuiltinCheckText" data-zh="检测可用性" data-en="Check availability">检测可用性</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Shared Load / Progress / Model cache card (webllm + builtin) -->
+            <div class="pg-card" id="pgSharedLoadCard">
+              <div class="pg-btn-stack" style="margin-top:0">
+                <button type="button" class="pg-btn-main pg-btn-amber" id="pgLoadBtn"><span id="pgLoadBtnText" data-zh="下载并加载模型" data-en="Download &amp; load model">下载并加载模型</span></button>
+                <button type="button" class="pg-btn-main pg-btn-neutral" id="pgUnloadBtn" hidden data-zh="卸载模型（释放显存）" data-en="Unload model (free VRAM)">卸载模型（释放显存）</button>
+              </div>
+
+              <div class="pg-progress-box" id="pgProgressBox" hidden>
+                <div class="pg-progress-top">
+                  <span id="pgProgressPct">0%</span>
+                  <button type="button" class="pg-link-btn" id="pgCancelLoadBtn" data-zh="取消" data-en="Cancel">取消</button>
+                </div>
+                <div class="pg-progress-track" id="pgProgressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div class="pg-progress-fill" id="pgProgressFill"></div>
+                </div>
+                <p class="pg-progress-text" id="pgProgressText" data-nolang>Preparing…</p>
+                <div class="pg-skeleton-wrap" id="pgSkeleton">
+                  <div class="pg-skeleton w-70"></div>
+                  <div class="pg-skeleton"></div>
+                  <div class="pg-skeleton w-45"></div>
+                </div>
+              </div>
+
+              <div class="pg-btn-row-split">
+                <button type="button" class="pg-btn-main pg-btn-neutral pg-btn-xs" id="pgCheckCacheBtn" data-zh="检查缓存" data-en="Check cache">检查缓存</button>
+                <button type="button" class="pg-btn-main pg-btn-danger-outline pg-btn-xs" id="pgDeleteModelBtn"><span id="pgDeleteModelText" data-zh="删除模型权重" data-en="Delete weights">删除模型权重</span></button>
+              </div>
+              <p class="pg-mini-note" id="pgStorageInfo" data-zh="模型文件只保存在当前浏览器本地存储中，卸载或删除均不会影响其他应用。" data-en="Model files live only in this browser's local storage. Unloading or deleting them never affects other apps.">模型文件只保存在当前浏览器本地存储中，卸载或删除均不会影响其他应用。</p>
+            </div>
+
+            <!-- Sampling & structured output -->
+            <details class="pg-card pg-collapse" id="pgSamplingDetails" open>
+              <summary data-zh="采样参数与结构化输出" data-en="Sampling &amp; structured output">采样参数与结构化输出</summary>
+
+              <p class="pg-field-label" data-zh="参数预设" data-en="Preset">参数预设</p>
+              <div class="pg-preset-wrap">
+                <button type="button" class="pg-preset-chip is-active" data-pg-preset="qwen3-think" aria-pressed="true" data-zh="官方思考" data-en="Thinking">官方思考</button>
+                <button type="button" class="pg-preset-chip" data-pg-preset="qwen3-nonthink" aria-pressed="false" data-zh="官方非思考" data-en="Non-thinking">官方非思考</button>
+                <button type="button" class="pg-preset-chip" data-pg-preset="precise" aria-pressed="false" data-zh="严谨代码" data-en="Precise">严谨代码</button>
+                <button type="button" class="pg-preset-chip" data-pg-preset="creative" aria-pressed="false" data-zh="创意发散" data-en="Creative">创意发散</button>
+                <button type="button" class="pg-preset-chip" data-pg-preset="balanced" aria-pressed="false" data-zh="均衡通用" data-en="Balanced">均衡通用</button>
+              </div>
+
+              <label class="pg-check pg-check-top" for="pgEnableThinking">
+                <input type="checkbox" id="pgEnableThinking" checked />
+                <span data-zh="启用思考模式（enable_thinking）" data-en="Enable thinking (enable_thinking)">启用思考模式（enable_thinking）</span>
+              </label>
+
+              <div class="pg-slider-block">
+                <div class="pg-slider-head"><label for="pgTemp" data-zh="温度" data-en="Temperature">温度</label><output id="pgTempVal" data-nolang for="pgTemp">0.6</output></div>
+                <input type="range" class="pg-range" id="pgTemp" min="0" max="2" step="0.05" value="0.6" />
+              </div>
+              <div class="pg-slider-block">
+                <div class="pg-slider-head"><label for="pgTopP" data-zh="Top P" data-en="Top P">Top P</label><output id="pgTopPVal" data-nolang for="pgTopP">0.95</output></div>
+                <input type="range" class="pg-range" id="pgTopP" min="0.05" max="1" step="0.01" value="0.95" />
+              </div>
+              <div class="pg-slider-block">
+                <div class="pg-slider-head"><label for="pgRepPen" data-zh="重复惩罚" data-en="Repetition penalty">重复惩罚</label><output id="pgRepPenVal" data-nolang for="pgRepPen">1</output></div>
+                <input type="range" class="pg-range" id="pgRepPen" min="0.5" max="2" step="0.05" value="1" />
+              </div>
+              <div class="pg-slider-block">
+                <div class="pg-slider-head"><label for="pgPresPen" data-zh="存在惩罚" data-en="Presence penalty">存在惩罚</label><output id="pgPresPenVal" data-nolang for="pgPresPen">0</output></div>
+                <input type="range" class="pg-range" id="pgPresPen" min="-2" max="2" step="0.1" value="0" />
+              </div>
+              <div class="pg-seed-row">
+                <label for="pgSeedInput" data-zh="随机种子" data-en="Seed">随机种子</label>
+                <input type="number" class="pg-input pg-seed-input" id="pgSeedInput" min="0" max="2147483647" step="1" placeholder="Random" data-ph-zh="留空随机" data-ph-en="Random if empty" />
+              </div>
+              <p class="pg-warn-note" id="pgSamplingWarn" hidden></p>
+              <label class="pg-check" for="pgLatencyBreakdown">
+                <input type="checkbox" id="pgLatencyBreakdown" />
+                <span data-zh="开启逐 token 分阶段延迟剖析（默认关闭可减少计时与通信开销）" data-en="Detailed per-token latency breakdown (off by default to cut per-token timing/IPC overhead)">开启逐 token 分阶段延迟剖析（默认关闭可减少计时与通信开销）</span>
+              </label>
+
+              <label class="pg-field-label" for="pgJsonMode" data-zh="结构化 JSON 输出" data-en="Structured JSON output">结构化 JSON 输出</label>
+              <select class="pg-input" id="pgJsonMode">
+                <option value="off" selected data-zh="关闭（自由文本）" data-en="Off (free text)">关闭（自由文本）</option>
+                <option value="json_object" data-zh="任意合法 JSON 对象" data-en="Any valid JSON object">任意合法 JSON 对象</option>
+                <option value="contact" data-zh="联系人卡片 Schema" data-en="Contact card schema">联系人卡片 Schema</option>
+                <option value="sentiment" data-zh="情感分析 Schema" data-en="Sentiment schema">情感分析 Schema</option>
+                <option value="custom" data-zh="自定义 JSON Schema…" data-en="Custom JSON Schema…">自定义 JSON Schema…</option>
+              </select>
+              <div id="pgJsonCustomWrap" hidden>
+                <textarea class="pg-input pg-schema-area" id="pgJsonSchema" rows="5" spellcheck="false" data-nolang></textarea>
+              </div>
+              <p class="pg-src-note" id="pgJsonHint" hidden></p>
+            </details>
+
+            <!-- System prompt -->
+            <details class="pg-card pg-collapse" id="pgSystemDetails">
+              <summary data-zh="系统提示词与人设" data-en="System prompt &amp; persona">系统提示词与人设</summary>
+              <textarea class="pg-input pg-sys-area" id="pgSystemPrompt" rows="4" data-ph-zh="例如：你是一位耐心的 Python 导师，回答简洁并给出可运行示例。" data-ph-en="e.g. You are a patient Python tutor. Keep answers concise with runnable examples." placeholder="你是一位耐心的 AI 助手，回答准确简洁。"></textarea>
+            </details>
+
+            <!-- Privacy & sessions -->
+            <div class="pg-card">
+              <p class="pg-card-label" data-zh="隐私与多会话" data-en="Privacy &amp; sessions">隐私与多会话</p>
+              <label class="pg-check" for="pgPersistChat">
+                <input type="checkbox" id="pgPersistChat" />
+                <span data-zh="在本机记住聊天记录（刷新后保留）" data-en="Remember chats on this device">在本机记住聊天记录（刷新后保留）</span>
+              </label>
+
+              <label class="pg-field-label" for="pgSessionSelect" data-zh="当前会话" data-en="Active session">当前会话</label>
+              <div class="pg-session-row">
+                <select class="pg-input pg-session-select" id="pgSessionSelect" data-nolang aria-label="Active session"></select>
+                <button type="button" class="pg-btn-main pg-btn-neutral pg-btn-xs pg-new-btn" id="pgNewChatBtn" data-zh="+ 新对话" data-en="+ New chat">+ 新对话</button>
+              </div>
+              <div class="pg-io-grid">
+                <button type="button" class="pg-btn-main pg-btn-neutral pg-btn-xs" id="pgExportMdBtn" data-zh="导出 Markdown" data-en="Export MD">导出 Markdown</button>
+                <button type="button" class="pg-btn-main pg-btn-neutral pg-btn-xs" id="pgExportJsonBtn" data-zh="备份全部会话" data-en="Backup JSON">备份全部会话</button>
+                <button type="button" class="pg-btn-main pg-btn-neutral pg-btn-xs" id="pgImportBtn" data-zh="导入会话备份" data-en="Import backup">导入会话备份</button>
+                <button type="button" class="pg-btn-main pg-btn-danger-outline pg-btn-xs" id="pgDeleteSessionBtn"><span id="pgDeleteSessionText" data-zh="删除此会话" data-en="Delete session">删除此会话</span></button>
+              </div>
+              <input type="file" id="pgImportFileInput" accept=".json,application/json" hidden />
+
+              <button type="button" class="pg-btn-main pg-btn-danger" id="pgClearChatBtn" style="margin-top:10px"><span id="pgClearChatText" data-zh="清空当前会话记录" data-en="Clear current chat">清空当前会话记录</span></button>
+              <p class="pg-privacy-foot" data-zh="默认不写入 localStorage：刷新页面即清空。勾选上方开关才会保存在你自己的浏览器里；清空或删除按钮需连点两次确认，4 秒未确认自动恢复。" data-en="Nothing is written to localStorage by default — refreshing clears it. Chats are saved only when you opt in. Clear and delete actions require a second click and auto-disarm after 4 seconds.">默认不写入 localStorage：刷新页面即清空。勾选上方开关才会保存在你自己的浏览器里；清空或删除按钮需连点两次确认，4 秒未确认自动恢复。</p>
+            </div>
+          </aside>
+
+          <!-- Main chat stage -->
+          <div class="pg-stage">
+            <div class="pg-stage-bar">
+              <div class="pg-stage-left">
+                <div class="pg-status-pill" id="pgStatusPill">
+                  <span class="pg-status-dot" id="pgStatusDot" aria-hidden="true"></span>
+                  <span class="pg-status-text" id="pgStatusText" data-zh="模型未加载" data-en="Model not loaded">模型未加载</span>
+                </div>
+                <span class="pg-fs-model-hint" id="pgFsModelHint" data-nolang>Qwen3 0.6B</span>
+                <span class="pg-tag-badge" id="pgCacheBadge" hidden>已缓存</span>
+                <span class="pg-tag-badge pg-mock-badge" id="pgMockBadge" hidden data-zh="模拟测试引擎（未使用真实 GPU）" data-en="Mock engine (no GPU used)">模拟测试引擎（未使用真实 GPU）</span>
+              </div>
+              <div class="pg-stage-right-meta">
+                <span class="pg-tag-badge pg-ctx-badge" id="pgTokenSourceBadge" hidden></span>
+                <span class="pg-metrics" id="pgMetrics" data-nolang>WebGPU · 0 tok/s</span>
+                <button type="button" class="pg-fs-toggle" id="pgFsToggleBtn" aria-pressed="false" data-title-zh="进入全屏对话（Esc 退出）" data-title-en="Enter fullscreen chat (Esc to exit)" title="进入全屏对话（Esc 退出）">
+                  <svg class="pg-fs-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span id="pgFsToggleText" data-zh="全屏对话" data-en="Fullscreen">全屏对话</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="pg-ctx-bar">
+              <div class="pg-ctx-track" aria-hidden="true"><div class="pg-ctx-fill" id="pgContextFill"></div></div>
+              <div class="pg-ctx-row">
+                <span class="pg-ctx-label" id="pgContextLabel" data-nolang>0 / 4096 tok</span>
+                <span class="pg-kv-badge" id="pgKvBadge" data-nolang data-kv-state="idle" hidden></span>
+                <span class="pg-ctx-notice" id="pgContextNotice" hidden></span>
+              </div>
+            </div>
+
+            <div class="pg-messages-wrap">
+              <div class="pg-messages" id="pgMessages" role="log" aria-live="off" aria-label="Conversation messages">
+                <div class="pg-welcome" id="pgWelcome">
+                  <p class="pg-welcome-hand" data-zh="本地 · 私密 · 即刻开聊" data-en="Local. Private. Instant.">本地 · 私密 · 即刻开聊</p>
+                  <p class="pg-welcome-title" data-zh="大模型第一次完全跑在你的电脑里" data-en="A large language model, running 100% on your machine">大模型第一次完全跑在你的电脑里</p>
+                  <p class="pg-welcome-desc" data-zh="可以切换 Qwen3 0.6B / 1.7B / 4B 三种规格，试试 Markdown 代码块、JSON 结构化输出与推理过程折叠。断网也能跑，删掉模型后电脑不留痕迹。" data-en="Switch between Qwen3 0.6B / 1.7B / 4B. Try Markdown code blocks, structured JSON output and collapsible reasoning traces. Works offline once loaded — and leaves zero trace after deletion.">可以切换 Qwen3 0.6B / 1.7B / 4B 三种规格，试试 Markdown 代码块、JSON 结构化输出与推理过程折叠。断网也能跑，删掉模型后电脑不留痕迹。</p>
+                  <div class="pg-chips">
+                    <button type="button" class="pg-chip" data-pg-prompt-zh="用 Python 写一个带详细注释的斐波那契函数，再解释时间复杂度。" data-pg-prompt-en="Write a well-commented Python Fibonacci function and explain its time complexity." data-zh="用 Python 写斐波那契并讲透复杂度" data-en="Python Fibonacci & time complexity">用 Python 写斐波那契并讲透复杂度</button>
+                    <button type="button" class="pg-chip" data-pg-prompt-zh="帮我制定一个周末两天在苏州的轻松旅行计划，分上午、下午、晚上列出。" data-pg-prompt-en="Plan a relaxing 2-day weekend trip in Suzhou, broken down by morning, afternoon, and evening." data-zh="排一份苏州周末松弛两日游" data-en="A relaxed Suzhou weekend itinerary">排一份苏州周末松弛两日游</button>
+                    <button type="button" class="pg-chip" data-pg-prompt-zh="请解释一下什么是 KV 缓存，为什么它能加速大模型推理？用通俗的比喻说明。" data-pg-prompt-en="Explain KV cache in plain language with a good analogy. Why does it speed up LLM inference?" data-zh="用生活比喻讲明白 KV 缓存" data-en="KV cache explained with an analogy">用生活比喻讲明白 KV 缓存</button>
+                    <button type="button" class="pg-chip" data-pg-prompt-zh="帮我润色这段话，让它更专业简洁：我们这个产品还在弄，大概下周能弄完，你先看看行不行。" data-pg-prompt-en="Polish this message to make it concise and professional: We're still working on this feature, probably done next week, let me know if that's okay." data-zh="把这句口语改得专业又克制" data-en="Make a rough sentence crisp & professional">把这句口语改得专业又克制</button>
+                  </div>
+                </div>
+                <div class="pg-info-banner" id="pgInfoBanner" role="status" hidden></div>
+                <div id="pgMessageList"></div>
+                <div id="pgSectionErrorSlot" hidden></div>
+              </div>
+              <button type="button" class="pg-scroll-bottom" id="pgScrollBottomBtn" hidden data-zh="↓ 回到底部" data-en="↓ Scroll to bottom">↓ 回到底部</button>
+            </div>
+            <div class="pg-sr-only" id="pgErrorLive" aria-live="assertive"></div>
+
+            <div class="pg-composer">
+              <div class="pg-composer-inner">
+                <div class="pg-attach-chips" id="pgAttachChips" hidden></div>
+                <div class="pg-composer-box" id="pgComposerBox">
+                  <div class="pg-quick-pop" id="pgQuickMenu" role="group" aria-label="Quick model and engine" hidden>
+                    <p class="pg-quick-pop-title" data-zh="模型规格（切换至网页显卡引擎）" data-en="Model size (WebGPU engine)">模型规格（切换至网页显卡引擎）</p>
+                    <div class="pg-quick-pop-row">
+                      <button type="button" class="pg-quick-opt" data-pg-qfam="qwen3-0.6b" aria-pressed="true" data-zh="0.6B · 轻快" data-en="0.6B · Lite">0.6B · 轻快</button>
+                      <button type="button" class="pg-quick-opt" data-pg-qfam="qwen3-1.7b" aria-pressed="false" data-zh="1.7B · 均衡" data-en="1.7B · Balanced">1.7B · 均衡</button>
+                      <button type="button" class="pg-quick-opt" data-pg-qfam="qwen3-4b" aria-pressed="false" data-zh="4B · 更强" data-en="4B · Pro">4B · 更强</button>
+                    </div>
+                    <p class="pg-quick-pop-title pg-quick-pop-title-gap" data-zh="引擎槽位（即插即用）" data-en="Engine slot (plug &amp; play)">引擎槽位（即插即用）</p>
+                    <div class="pg-quick-pop-row">
+                      <button type="button" class="pg-quick-opt is-active" data-pg-qmode="webllm" aria-pressed="true" data-zh="网页显卡" data-en="WebGPU">网页显卡</button>
+                      <button type="button" class="pg-quick-opt" data-pg-qmode="localhttp" aria-pressed="false" data-zh="本地端点" data-en="Local HTTP">本地端点</button>
+                      <button type="button" class="pg-quick-opt" data-pg-qmode="builtin" aria-pressed="false" data-zh="内置 AI" data-en="Built-in AI">内置 AI</button>
+                    </div>
+                  </div>
+
+                  <textarea class="pg-input-area" id="pgInput" rows="2" maxlength="8000" data-testid="pg-input" placeholder="尽管问，模型只跑在你的设备里…（Enter 发送，Shift + Enter 换行）" data-ph-zh="尽管问，模型只跑在你的设备里…（Enter 发送，Shift + Enter 换行）" data-ph-en="Ask anything — inference stays on your device… (Enter to send, Shift + Enter for new line)" data-aria-zh="输入本地推理消息" data-aria-en="Type a message for local inference"></textarea>
+                  <div class="pg-composer-bar">
+                    <div class="pg-composer-meta">
+                      <button type="button" class="pg-mini-btn" id="pgAttachBtn" data-zh="+ 附件" data-en="+ File" data-title-zh="附加 .txt / .md / .json / 代码文件作为上下文，文件内容绝不外传" data-title-en="Attach a .txt / .md / .json / code file as context — never uploaded anywhere">+ 附件</button>
+                      <input type="file" id="pgAttachInput" accept=".txt,.md,.json,.csv,.py,.js,.ts,.html,.css,.log,.xml,.yaml,.yml,text/plain" multiple hidden />
+                      <button type="button" class="pg-chip-mini" id="pgQuickModelBtn" aria-haspopup="true" aria-expanded="false" data-title-zh="快速切换模型规格或推理引擎" data-title-en="Quickly switch model size or engine">
+                        <span id="pgQuickModelLabel" data-nolang>Qwen3 0.6B</span><span class="pg-caret" aria-hidden="true">▾</span>
+                      </button>
+                      <button type="button" class="pg-chip-mini is-active" id="pgQuickThinkBtn" aria-pressed="true" data-title-zh="一键切换思考模式（自动套用官方推荐温度）" data-title-en="Toggle thinking mode (applies official sampling pair)">
+                        <span id="pgQuickThinkLabel" data-zh="思考 · 开" data-en="Think · on">思考 · 开</span>
+                      </button>
+                      <label for="pgMaxTokens" class="pg-sr-only" data-zh="最大输出 Token 数" data-en="Max output tokens">最大输出 Token 数</label>
+                      <select id="pgMaxTokens" class="pg-tokens-select" data-nolang aria-label="Max tokens" title="Max tokens">
+                        <option value="128">128 tok</option>
+                        <option value="256">256 tok</option>
+                        <option value="512">512 tok</option>
+                        <option value="1024" selected>1024 tok</option>
+                        <option value="2048">2048 tok</option>
+                        <option value="4096">4096 tok</option>
+                      </select>
+                    </div>
+                    <button type="button" class="pg-send-btn is-empty" id="pgSendBtn" aria-label="发送" data-aria-zh="发送消息" data-aria-en="Send message">
+                      <svg id="pgSendIco" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <svg id="pgStopIco" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="pg-composer-shelf">
+                  <span class="pg-shelf-hint">
+                    <span class="pg-plug-dot" aria-hidden="true"></span>
+                    <span id="pgShelfSlotLabel" data-zh="引擎槽位 · WebGPU 显卡直跑" data-en="Engine slot · WebGPU GPU">引擎槽位 · WebGPU 显卡直跑</span>
+                  </span>
+                  <div class="pg-shelf-actions">
+                    <button type="button" class="pg-shelf-btn" id="pgShelfModelBtn" data-zh="模型与显存" data-en="Model &amp; VRAM">模型与显存</button>
+                    <span class="pg-shelf-sep" aria-hidden="true">·</span>
+                    <button type="button" class="pg-shelf-btn" id="pgShelfTuneBtn" data-zh="微调参数" data-en="Tune parameters">微调参数</button>
+                    <span class="pg-shelf-sep" aria-hidden="true">·</span>
+                    <a class="pg-shelf-link" href="blueprint.html#plugin-philosophy" data-zh="一切皆插件" data-en="Plugin philosophy" data-title-zh="推理引擎也是可插拔的插件 —— 了解设计理念与致敬 DeepSeek Harness" data-title-en="Engines are pluggable too — philosophy &amp; credit to DeepSeek Harness">一切皆插件</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pg-note-strip">
+          <div class="pg-note-item">
+            <span class="pg-note-ico" aria-hidden="true">◆</span>
+            <div><b data-zh="国内网络也友好" data-en="Friendly to mainland networks">国内网络也友好</b><p data-zh="权重默认走魔搭 ModelScope CDN，WASM 内核走 Gcore / jsDelivr / Fastly 多源容错与 SRI 防篡改校验。" data-en="Weights default to ModelScope CDN; WASM kernels race Gcore / jsDelivr / Fastly with fallback and SRI integrity verification.">权重默认走魔搭 ModelScope CDN，WASM 内核走 Gcore / jsDelivr / Fastly 多源容错与 SRI 防篡改校验。</p></div>
+          </div>
+          <div class="pg-note-item">
+            <span class="pg-note-ico" aria-hidden="true">◆</span>
+            <div><b data-zh="聊天和权重都不出本机" data-en="Chats and weights never leave your device">聊天和权重都不出本机</b><p data-zh="对话不发给任何 API 服务。聊天记录默认只留在内存里，只有你主动勾选「在本机记住」才会落盘。" data-en="Prompts are never sent to any cloud API. Chats stay in memory by default and touch disk only if you opt in.">对话不发给任何 API 服务。聊天记录默认只留在内存里，只有你主动勾选「在本机记住」才会落盘。</p></div>
+          </div>
+          <div class="pg-note-item">
+            <span class="pg-note-ico" aria-hidden="true">◆</span>
+            <div><b data-zh="玩完可以彻底擦干净" data-en="Wipe clean anytime">玩完可以彻底擦干净</b><p data-zh="「删除模型权重」只清理当前所选模型的浏览器缓存条目，两段确认防误触，绝不动其他模型。" data-en="Delete Weights removes only the selected model's browser cache entries, guarded by two-step confirmation — other models stay untouched.">「删除模型权重」只清理当前所选模型的浏览器缓存条目，两段确认防误触，绝不动其他模型。</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+</main>

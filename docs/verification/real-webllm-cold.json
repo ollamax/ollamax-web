@@ -1,0 +1,232 @@
+{
+  "name": "e2e_real_webllm",
+  "passed": 8,
+  "total_checks": 8,
+  "failed": 0,
+  "wall_ms": 258929.0,
+  "page_errors": [],
+  "meta": {
+    "platform": "windows-local-real-gpu",
+    "profile_dir": "<local-path>",
+    "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "adapter": {
+      "vendor": "intel",
+      "architecture": "xe-lpg",
+      "device": "",
+      "description": "",
+      "hasShaderF16": true,
+      "featuresCount": 24
+    },
+    "load_samples_tail": [
+      {
+        "t": 206.7,
+        "phase": "loading",
+        "progress": 0.916
+      },
+      {
+        "t": 207.7,
+        "phase": "loading",
+        "progress": 0.916
+      },
+      {
+        "t": 208.71,
+        "phase": "loading",
+        "progress": 0.916
+      },
+      {
+        "t": 209.71,
+        "phase": "loading",
+        "progress": 0.916
+      },
+      {
+        "t": 210.71,
+        "phase": "loading",
+        "progress": 0.916
+      },
+      {
+        "t": 211.71,
+        "phase": "loading",
+        "progress": 0.916
+      },
+      {
+        "t": 212.72,
+        "phase": "loading",
+        "progress": 0.916
+      },
+      {
+        "t": 213.72,
+        "phase": "loading",
+        "progress": 1
+      },
+      {
+        "t": 214.72,
+        "phase": "loading",
+        "progress": 1
+      },
+      {
+        "t": 215.73,
+        "phase": "ready",
+        "progress": 1
+      }
+    ],
+    "load_samples_count": 216,
+    "load_elapsed_s": 215.73,
+    "load_terminal_state": {
+      "mode": "webllm",
+      "phase": "ready",
+      "modelId": "Qwen3-0.6B-q4f32_1-MLC",
+      "modelFamilyKey": "qwen3-0.6b",
+      "variantKey": "q4f32",
+      "preferredVariant": "q4f32",
+      "hfMirrorKey": "modelscope",
+      "wasmMirrorKey": "gcore",
+      "contextWindow": 4096,
+      "maxTokens": 1024,
+      "progress": 1,
+      "messageCount": 0,
+      "lastUserMessage": null,
+      "lastAssistantMessage": "",
+      "persistChat": false,
+      "autoScroll": true,
+      "supportChecked": true,
+      "support": {
+        "supported": true,
+        "reason": "ok",
+        "hasShaderF16": true,
+        "info": {
+          "vendor": "intel",
+          "architecture": "xe-lpg",
+          "device": "",
+          "description": ""
+        },
+        "maxBufferMB": 2048
+      },
+      "isMock": false,
+      "confirmModelArmed": false,
+      "confirmClearArmed": false,
+      "hasModelReady": true,
+      "errorKind": null,
+      "sampling": {
+        "presetKey": "qwen3-think",
+        "enableThinking": true,
+        "temperature": 0.6,
+        "topP": 0.95,
+        "repetitionPenalty": 1,
+        "presencePenalty": 0,
+        "seed": null
+      },
+      "enableThinking": true,
+      "jsonMode": "off",
+      "sessionCount": 1,
+      "activeSessionId": "s-my43f715-ny90h4",
+      "fullscreenChat": false
+    },
+    "chat_outcome": "real-text",
+    "chat_elapsed_s": 37.24,
+    "chat_text_sample": "\n\nHello! How can I assist you today? 😊",
+    "stats": {
+      "deltaEvents": 103,
+      "domFlushes": 103,
+      "loadCount": 1,
+      "sendCount": 1,
+      "errors": 0,
+      "aborts": 0,
+      "cacheDeletes": 0,
+      "attachmentsAdded": 0
+    },
+    "final_state": {
+      "mode": "webllm",
+      "phase": "ready",
+      "modelId": "Qwen3-0.6B-q4f32_1-MLC",
+      "modelFamilyKey": "qwen3-0.6b",
+      "variantKey": "q4f32",
+      "preferredVariant": "q4f32",
+      "hfMirrorKey": "modelscope",
+      "wasmMirrorKey": "gcore",
+      "contextWindow": 4096,
+      "maxTokens": 1024,
+      "progress": 1,
+      "messageCount": 2,
+      "lastUserMessage": "Hi",
+      "lastAssistantMessage": "\n\nHello! How can I assist you today? 😊",
+      "persistChat": false,
+      "autoScroll": true,
+      "supportChecked": true,
+      "support": {
+        "supported": true,
+        "reason": "ok",
+        "hasShaderF16": true,
+        "info": {
+          "vendor": "intel",
+          "architecture": "xe-lpg",
+          "device": "",
+          "description": ""
+        },
+        "maxBufferMB": 2048
+      },
+      "isMock": false,
+      "confirmModelArmed": false,
+      "confirmClearArmed": false,
+      "hasModelReady": true,
+      "errorKind": null,
+      "sampling": {
+        "presetKey": "qwen3-think",
+        "enableThinking": true,
+        "temperature": 0.6,
+        "topP": 0.95,
+        "repetitionPenalty": 1,
+        "presencePenalty": 0,
+        "seed": null
+      },
+      "enableThinking": true,
+      "jsonMode": "off",
+      "sessionCount": 1,
+      "activeSessionId": "s-my43f715-ny90h4",
+      "fullscreenChat": false
+    },
+    "console_tail": []
+  },
+  "failures": [],
+  "checks": [
+    {
+      "name": "real hardware WebGPU adapter (not SwiftShader software renderer)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "WebGPU adapter detected as available on real GPU",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "isMock is FALSE in real WebLLM run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mock attempt without gate fails on real run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "variant selector selects q4f32 variant model ID",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "REAL non-mock WebLLM model reached ready phase via our WebLLMAdapter",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "still non-mock & MOCK badge hidden when model ready",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "real WebGPU chat generated non-empty text",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

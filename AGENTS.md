@@ -1,59 +1,43 @@
-# AGENTS.md — Ollamax 官网
+# AGENTS.md — Ollamax 官网（`ollamax/ollamax-web`）
 
-本仓库 (`ollamax/ollamax-web`) 是 Ollamax 官网的唯一源码。官网是一个单文件静态页：
-`index.html`（约 547 KB，内联 CSS / JS / SVG，中文主文案 + `data-en` 英文对照）。
-`assets/` 是早期遗留文件，页面不引用。
+Ollamax 官网的唯一源码仓库：多页静态站点（7 个 HTML）+ 双轨版本指纹（`ollamax-build-fingerprint/v1`）+ 浏览器 WebGPU / WebLLM 本地推理实验室。主程序在另一个仓库 `ollamax/ollamax`，**不在这里修改**。
 
-主程序在另一个仓库 `ollamax/ollamax`，**不在这里改**。
+## 权威源码与构建
 
-## 事实来源（只读）
+- 源码位于 `src/`，生成物位于 `dist/`。**不要直接编辑 `dist/`**；改完源码后运行 `python3 tool/build.py`（确定性构建，需要 Node 22 与 `pip install -r requirements.txt`）。
+- 双轨版本由 `src/data/web_releases.json` 驱动：
+  - 网页迭代：`python3 tool/bump_web.py --item "fix:修复说明|Fixed description"`（递增 `-web.X` 并封存旧构建指纹）。
+  - 切换客户端基线：`python3 tool/bump_web.py --installer-tag v0.0.0.1-betaN ...`（`webSeq` 重置为 1，封存上一基线）。
+  - 发布状态同步：`python3 tool/release_meta.py`（安装包 SHA-256 / 大小 / SBOM 等）。
+- 安装包版本、大小、SHA-256 一律以 `ollamax/ollamax` GitHub Release 的 `SHA256SUMS.txt` 为准，同步进 `src/data/installer_meta.json`；不要凭记忆或本地文件猜数字。
+- 手书字体位于 `src/fonts/`（SIL OFL 1.1），构建时子集化并内嵌进共享 CSS。
 
-版本号、安装包大小、SHA-256 一律以主仓库的 GitHub Release 为准：
+## 验证
 
-```sh
-# tag + 资产列表（OllamaxSetup.exe 的 size）
-gh api repos/ollamax/ollamax/releases/latest \
-  --jq '{tag: .tag_name, assets: [.assets[] | {name, size}]}'
+```bash
+# 快速纯逻辑线（<1s）：静态守卫 → 单元测试 → 混沌模糊
+python3 tool/run_all.py --fast-only
 
-# 发布后最终校验和（artifacts: OllamaxSetup.exe / sbom.cyclonedx.json）
-gh release download <tag> -R ollamax/ollamax -p SHA256SUMS.txt -O -
+# 单独运行
+python3 tool/guards/run_guards.py          # 6 组静态守卫 G1–G7
+python3 tool/guards/self_test_guards.py    # 守卫负向变异自测
+node --test tool/unit/*.test.mjs           # 原生 Node 22 test runner
+node tool/chaos/run_chaos_node.mjs         # 种子化混沌/差分模糊
+
+# 全量（并行浏览器 E2E + 回归 + 全尺寸压测；可选 --full 追加真实 WebLLM）
+python3 tool/run_all.py --workers 2
+python3 tool/e2e/e2e_real_webllm.py        # Linux/SwiftShader 非 Mock 可行性车道
+python3 tool/e2e/e2e_real_webllm_win.py   # Windows 真 GPU（有头 Chrome，持久化权重缓存）
+
+# 确定性打包 + 断网 file:// 验收
+python3 tool/package_zip.py --zip ollamax-web.zip --release-dir .build/release
 ```
 
-不要凭记忆或本地 `dist/` 猜数字；Release 上的 `SHA256SUMS.txt` 由 CI（release-hardening）生成，是最终值。
-
-## 发版时同步 `index.html`
-
-Release 发布后，页面里所有与版本相关的事实都要更新（没有构建步骤，直接改 HTML）：
-
-| 内容 | 位置 / 特征 |
-| --- | --- |
-| tag 与下载链接（约 20 处） | `releases/download/v0.0.0.1-betaN/...`、`releases/tag/v0.0.0.1-betaN` |
-| 导航角标 | `<span class="gnav-ver">betaN</span>` |
-| 版本徽标 | `BETA N`、英雄区 `v0.0.0.1-betaN` |
-| 文案版本名 | `Beta N`（含 `data-en="Built into Beta N"`）、`第一个公开测试版` 之类 |
-| 安装包大小 | `26,814,206` 字节 + 显示值（如 `25.6 MB`） |
-| SHA-256 | `#shaHashText` 的文本（全页唯一 64 位十六进制串） |
-| Blueprint「已装进安装包」清单 | `bp-list` 里按版本补充真实已内置功能，不要写未落地的东西 |
-
-改完必须验证：
-
-1. 旧版本残留 = 0：`beta(N-1)`、`Beta (N-1)`、`BETA (N-1)`、旧大小、旧 SHA-256。
-2. 用 Playwright 无头打开 `file:///<path>/index.html`：无 console/page error；所有
-   `a[href*="releases"]` 都指向新 tag；可见文本里没有旧版本号。
-3. 部署后**线上复验**：`curl -sL '<share link>'`，字节数应与 `index.html` 一致，
-   新 tag 出现、旧 tag 为 0。
-
-## 部署
-
-- 站点通过 WorkBuddy Sites 发布，应用已绑定到本目录（`D:/ollamax-site`）。
-  **不要移动/重命名目录**，否则已发布的分享链接可能变化。
-- 发布使用 WorkBuddy 的「发布为应用」能力，部署后按上节做线上复验。
-- 推送到本仓库 `main` 后，GitHub Pages（如有 workflow）也会同步开源页面；
-  开源页与线上页内容保持一致。
+- 跨平台：所有脚本按自身位置自动推导项目根目录，无需改路径；可用 `OLLAMAX_ROOT`、`OLLAMAX_CHROMIUM`、`OLLAMAX_NODE` 覆盖。
 
 ## 边界
 
 - 只在本仓库工作：不改 `ollamax/ollamax` 的 Go / TS 代码，不反向改发布资产。
-- 不重构页面、不改产品定位与营销文案（除非用户明确要求）；保持最小 diff，
-  不做全局格式化（单文件 HTML 手写风格，格式化会产生巨大无意义 diff）。
-- `audit/` 与 `.github/workflows/` 是审计工具链（独立维护），与页面更新无关，不要顺手动。
+- `audit/` 与 `.github/workflows/` 是独立维护的审计工具链；`audit-ci.yml` 负责审计核心的测试与守卫，`pages.yml` 负责构建并发布 `dist/` 到 GitHub Pages。
+- 保持根 `version.json` 与 `dist/version.json` 内容一致；守卫 G4 会校验每页 `<html data-build-id>` 与 `version.json.pages` 对齐。
+- 不破坏 `file://` 离线可开与 `<base>` 相对路径注入；所有页面保持零 `innerHTML` 注入面与完整中文 / English i18n。

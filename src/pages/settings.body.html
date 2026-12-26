@@ -1,0 +1,167 @@
+<main id="top" class="settings-main">
+<section class="settings-view" id="settings" aria-labelledby="settingsPageTitle">
+  <div class="container set-shell">
+    <div class="set-topbar">
+      <a href="index.html" class="set-back" id="settingsBackBtn">
+        <svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true"><use href="#i-back"></use></svg>
+        <span data-zh="返回官网" data-en="Back to site">返回官网</span>
+      </a>
+      <span class="set-kbd" aria-hidden="true">Ctrl / ⌘ + ,</span>
+    </div>
+
+    <div class="set-header">
+      <h1 id="settingsPageTitle" tabindex="-1" data-zh="设置" data-en="Settings">设置</h1>
+      <p data-zh="调整外观、语言与版本更新方式。所有偏好只保存在你自己的浏览器里。" data-en="Tune appearance, language, and updates. Preferences stay in your browser only.">调整外观、语言与版本更新方式。所有偏好只保存在你自己的浏览器里。</p>
+    </div>
+
+    <div class="set-layout">
+      <nav class="set-rail" role="tablist" aria-label="设置分组" data-aria-zh="设置分组" data-aria-en="Settings sections">
+        <button type="button" role="tab" class="set-rail-btn on" id="setTab-appearance" aria-controls="setPane-appearance" aria-selected="true" tabindex="0">
+          <svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true"><use href="#i-sun"></use></svg>
+          <span data-zh="外观与语言" data-en="Appearance">外观与语言</span>
+        </button>
+        <button type="button" role="tab" class="set-rail-btn" id="setTab-version" aria-controls="setPane-version" aria-selected="false" tabindex="-1">
+          <svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true"><use href="#i-refresh"></use></svg>
+          <span data-zh="版本与更新" data-en="Updates">版本与更新</span>
+          <i class="rail-dot" id="railUpdDot" hidden aria-hidden="true"></i>
+        </button>
+        <button type="button" role="tab" class="set-rail-btn" id="setTab-storage" aria-controls="setPane-storage" aria-selected="false" tabindex="-1">
+          <svg width="16" height="16" viewbox="0 0 24 24" aria-hidden="true"><use href="#i-sliders"></use></svg>
+          <span data-zh="存储与缓存" data-en="Storage">存储与缓存</span>
+        </button>
+      </nav>
+
+      <div class="set-content">
+        <!-- PANE 1: Appearance & Language -->
+        <section class="set-pane" id="setPane-appearance" role="tabpanel" aria-labelledby="setTab-appearance">
+          <h2 class="set-group-title" data-zh="主题外观" data-en="Appearance">主题外观</h2>
+          <div class="set-card">
+            <div class="set-theme-head">
+              <div class="set-row-txt">
+                <strong data-zh="外观模式" data-en="Color theme">外观模式</strong>
+                <p data-zh="默认跟随你的系统深浅色偏好，也可以固定浅色或深色。顶栏的太阳/月亮图标依然可以随时快捷切换。" data-en="Follows your system appearance by default, or stays pinned to Light or Dark. The top-bar sun/moon button still toggles quickly.">默认跟随你的系统深浅色偏好，也可以固定浅色或深色。顶栏的太阳/月亮图标依然可以随时快捷切换。</p>
+              </div>
+            </div>
+            <div class="th-cards" role="radiogroup" aria-label="外观模式" data-aria-zh="外观模式" data-aria-en="Color theme">
+              <button type="button" class="th-card" role="radio" aria-checked="false" data-theme-opt="light">
+                <span class="th-prev pv-light" aria-hidden="true"><span class="pv-win"><span class="pv-bar"><i></i><i></i><i></i></span><span class="pv-body"><span class="pv-side"></span><span class="pv-main"><b></b><b></b><b class="amber"></b></span></span></span></span>
+                <span class="th-label"><span data-zh="浅色" data-en="Light">浅色</span><i class="th-check"><svg viewbox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#i-check"></use></svg></i></span>
+              </button>
+              <button type="button" class="th-card" role="radio" aria-checked="false" data-theme-opt="dark">
+                <span class="th-prev pv-dark" aria-hidden="true"><span class="pv-win"><span class="pv-bar"><i></i><i></i><i></i></span><span class="pv-body"><span class="pv-side"></span><span class="pv-main"><b></b><b></b><b class="amber"></b></span></span></span></span>
+                <span class="th-label"><span data-zh="深色" data-en="Dark">深色</span><i class="th-check"><svg viewbox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#i-check"></use></svg></i></span>
+              </button>
+              <button type="button" class="th-card on" role="radio" aria-checked="true" data-theme-opt="system">
+                <span class="th-prev pv-system" aria-hidden="true"><span class="pv-win"><span class="pv-bar"><i></i><i></i><i></i></span><span class="pv-body"><span class="pv-side"></span><span class="pv-main"><b></b><b></b><b class="amber"></b></span></span></span></span>
+                <span class="th-label"><span data-zh="跟随系统" data-en="Auto">跟随系统</span><i class="th-check"><svg viewbox="0 0 24 24" width="11" height="11" aria-hidden="true"><use href="#i-check"></use></svg></i></span>
+              </button>
+            </div>
+          </div>
+
+          <h2 class="set-group-title" data-zh="语言" data-en="Language">语言</h2>
+          <div class="set-card">
+            <div class="set-row">
+              <div class="set-row-txt">
+                <strong data-zh="界面语言" data-en="Interface language">界面语言</strong>
+                <p data-zh="切换后官网说明、手绘卡文字与上方产品预览同步切换。提交记录保留作者原始语言。" data-en="Switches site copy, hand-drawn cards, and the live product preview above. Commit messages stay in their original language.">切换后官网说明、手绘卡文字与上方产品预览同步切换。提交记录保留作者原始语言。</p>
+              </div>
+              <div class="seg-ctrl" role="radiogroup" aria-label="界面语言" data-aria-zh="界面语言" data-aria-en="Interface language">
+                <button type="button" role="radio" aria-checked="true" data-lang-opt="system"><span data-zh="跟随系统" data-en="Auto">跟随系统</span></button>
+                <button type="button" role="radio" aria-checked="false" data-lang-opt="zh" data-zh="简体中文" data-en="简体中文">简体中文</button>
+                <button type="button" role="radio" aria-checked="false" data-lang-opt="en">English</button>
+              </div>
+            </div>
+            <div class="set-footline"><span id="setLangCur" data-nolang>当前生效：简体中文（跟随系统）</span></div>
+          </div>
+        </section>
+
+        <!-- PANE 2: Version & Updates -->
+        <section class="set-pane" id="setPane-version" role="tabpanel" aria-labelledby="setTab-version" hidden>
+          <h2 class="set-group-title" data-zh="版本与更新" data-en="Version &amp; Updates">版本与更新</h2>
+          <div class="set-card">
+            <div class="set-row">
+              <div class="set-row-txt">
+                <strong data-zh="网页版本（双轨编号）" data-en="Web version (dual-track)">网页版本（双轨编号）</strong>
+                <p data-zh="安装包基线固定对应客户端 Release，网页每次迭代递增末尾的 -web.X。若怀疑遇到 Bug，可用完整版本号或下方哈希在更新日志页精确反查。" data-en="The installer baseline stays pinned to the desktop Release while the -web.X suffix increments on every web iteration. Suspect a bug? Look up this exact version or hash in the changelog ledger.">安装包基线固定对应客户端 Release，网页每次迭代递增末尾的 -web.X。若怀疑遇到 Bug，可用完整版本号或下方哈希在更新日志页精确反查。</p>
+              </div>
+              <span class="ver-tag mono" id="setWebVerTag" data-nolang>{{WEB_VERSION}}</span>
+            </div>
+            <div class="set-row">
+              <div class="set-row-txt">
+                <strong data-zh="客户端安装包基线" data-en="Installer baseline">客户端安装包基线</strong>
+                <p data-zh="对应 GitHub 安装包 Release 与 version.json 的 tag 字段；只有桌面客户端发新版时才会改变。" data-en="Matches the GitHub installer Release tag and version.json tag field; changes only when a new desktop installer is released.">对应 GitHub 安装包 Release 与 version.json 的 tag 字段；只有桌面客户端发新版时才会改变。</p>
+              </div>
+              <span class="ver-tag mono" data-nolang>{{APP_VERSION}}</span>
+            </div>
+            <div class="set-row">
+              <div class="set-row-txt">
+                <strong data-zh="当前构建指纹" data-en="Current build fingerprint">当前构建指纹</strong>
+                <p data-zh="由页面内容计算出的哈希值，仅用于比对是否有新部署，不作为版本号使用。" data-en="A content hash used only to detect new deployments on the server — not a version number.">由页面内容计算出的哈希值，仅用于比对是否有新部署，不作为版本号使用。</p>
+              </div>
+              <div class="fp-wrap">
+                <code class="fp-code" id="setFpCur">{{BUILD_SHORT}}</code>
+                <button type="button" class="set-mini-btn" id="setCopyFpBtn" data-zh="复制" data-en="Copy">复制</button>
+                <a class="set-mini-btn" id="setLookupFpLink" href="releases.html" data-zh="查版本" data-en="Lookup">查版本</a>
+              </div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-txt">
+                <strong data-zh="静默更新" data-en="Silent updates">静默更新</strong>
+                <p data-zh="网页在后台比对服务端构建指纹：一致则不动作；不一致时自动把新页面预取进浏览器缓存，等你下次刷新或重新打开时自然换成新界面，绝不自动强制刷新。" data-en="The page compares its fingerprint with the server in the background: if they match, nothing happens; if they differ, the new HTML is silently prefetched into browser cache and appears on your next refresh — never an automatic forced reload.">网页在后台比对服务端构建指纹：一致则不动作；不一致时自动把新页面预取进浏览器缓存，等你下次刷新或重新打开时自然换成新界面，绝不自动强制刷新。</p>
+              </div>
+              <div class="upd-status-col">
+                <span class="upd-badge" id="setUpdBadge" data-state="idle" data-nolang>待检查</span>
+                <span class="upd-sub" id="setSrvLine" data-nolang>自动静默比对，不强制刷新当前页面</span>
+              </div>
+            </div>
+            <div class="set-actions-row">
+              <button type="button" class="set-btn btn-accent-outline" id="setCheckBtn" data-zh="立即检查" data-en="Check now">立即检查</button>
+              <button type="button" class="set-btn" id="setReloadBtn" data-zh="刷新页面" data-en="Reload page">刷新页面</button>
+              <a class="set-btn" href="releases.html" data-zh="更新日志与哈希定位" data-en="Changelog & hash lookup">更新日志与哈希定位</a>
+            </div>
+            <p class="set-inline-note" id="setCheckNote" role="status" aria-live="polite" data-nolang></p>
+          </div>
+        </section>
+
+        <!-- PANE 3: Storage -->
+        <section class="set-pane" id="setPane-storage" role="tabpanel" aria-labelledby="setTab-storage" hidden>
+          <h2 class="set-group-title" data-zh="存储与缓存" data-en="Storage &amp; Cache">存储与缓存</h2>
+          <div class="set-card">
+            <div class="set-row">
+              <div class="set-row-txt">
+                <strong data-zh="恢复默认偏好" data-en="Reset preferences">恢复默认偏好</strong>
+                <p data-zh="把外观和语言重新设回「跟随系统」。不会影响页面缓存。" data-en="Sets appearance and language back to System default. Does not touch page cache.">把外观和语言重新设回「跟随系统」。不会影响页面缓存。</p>
+              </div>
+              <button type="button" class="set-btn" id="setResetPrefsBtn" data-nolang>恢复默认</button>
+            </div>
+            <div class="set-row">
+              <div class="set-row-txt">
+                <strong data-zh="页面缓存清理" data-en="Page cache cleanup">页面缓存清理</strong>
+                <p data-zh="当浏览器或代理缓存一直发旧页面时使用。清除非模型类的 Cache Storage 缓存并重新加载最新页面；你的外观、语言设置和已下载的网页模型权重都会保留。" data-en="Use when a browser or proxy keeps serving stale pages. Clears non-model cache entries and reloads fresh HTML; keeps your theme, language, and downloaded web model weights.">当浏览器或代理缓存一直发旧页面时使用。清除非模型类的 Cache Storage 缓存并重新加载最新页面；你的外观、语言设置和已下载的网页模型权重都会保留。</p>
+              </div>
+              <button type="button" class="set-btn set-btn-warn" id="setDeepCleanBtn" data-nolang>深度清理并刷新</button>
+            </div>
+          </div>
+          <h2 class="set-group-title" data-zh="网页试玩模型（WebLLM）" data-en="Web Playground Models">网页试玩模型（WebLLM）</h2>
+<div class="set-card">
+  <div class="set-row">
+    <div class="set-row-txt">
+      <strong data-zh="本机模型权重缓存" data-en="Local model weights cache">本机模型权重缓存</strong>
+      <p id="setWebModelsInfo">正在扫描本机模型缓存…</p>
+    </div>
+    <button type="button" class="set-btn" id="setRefreshModelsBtn" data-zh="刷新" data-en="Refresh">刷新</button>
+  </div>
+  <div class="set-row">
+    <div class="set-row-txt">
+      <strong data-zh="单独删除网页模型" data-en="Delete web models only">单独删除网页模型</strong>
+      <p data-zh="只清理浏览器 Cache Storage 里 webllm 开头的模型权重，不影响外观与语言偏好，也不会动桌面客户端的模型目录。" data-en="Removes only webllm* model caches from browser Cache Storage. Keeps theme/language settings and desktop model folders untouched.">只清理浏览器 Cache Storage 里 webllm 开头的模型权重，不影响外观与语言偏好，也不会动桌面客户端的模型目录。</p>
+    </div>
+    <button type="button" class="set-btn set-btn-warn" id="setClearWebModelsBtn" data-nolang>删除网页模型缓存</button>
+  </div>
+</div><p class="set-privacy-note" data-zh="Ollamax 尊重本地优先原则：设置页的偏好只写入当前浏览器的 localStorage，不上传任何个人配置。" data-en="Local-first by principle: settings are stored only in this browser's localStorage. Nothing is uploaded.">Ollamax 尊重本地优先原则：设置页的偏好只写入当前浏览器的 localStorage，不上传任何个人配置。</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
