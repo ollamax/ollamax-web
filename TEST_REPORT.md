@@ -85,3 +85,12 @@
 - 专项 E2E：`e2e_market.py` 47/47（真实下载链接、搜索/分类/精选/排序/空态、详情弹层与复制、EN 零 CJK、上传校验与真实 SHA-256 匹配、`index-entry.json` 下载、UI/contributes 清单、未知字段提醒、11 视口无溢出、深浅色、零外部请求/零 pageerror）；`e2e_download_prerelease.py` 22/22；`e2e_releases_changelog.py` 59/59。
 - 全量编排：`tool/run_all.py --workers 2` 的 17 条浏览器车道中 15 条直接通过、压测 1,539/1,539 通过；首跑暴露的 2 条测试契约过时（模拟构建目录未复制新增的 `sync_market_index.py`；旧构建摘要只取最早 3 个版本）均已修复并复跑通过。
 - 离线整站包：`ollamax-web-beta2-web3.zip`（6,170,868 B），CRC/SHA-256 与解压后断网 `file://` 8 页 × 4 尺寸及跨页点击验收通过（`tool/package_zip.py` 返回 0）。
+
+## 9. v0.0.0.1-beta2-web.4 — Windows 开箱即用引擎矩阵验证记录
+
+- 版本递增：线上 `v0.0.0.1-beta2-web.3` 的真实线上指纹封存为 `buildId=bb44b661229b89ec`、`download.html=3933967fa05cc1c2`；当前构建 `v0.0.0.1-beta2-web.4`，`globalBuildId=8941e135541ec19a`，8 页（index `f5a1d053a75909f4` / playground `816614308e6a59db` / market `7705434d49b2cfd0` / download `c1639e4c333ea5ff` / blueprint `9590f8e8a90d12e3` / brand `11c8567de359ce4f` / settings `4b0523cab2d88bd4` / releases `0c256a630cb7cba6`）。`src/data/web_releases.json` 已记录 5 条中英文变更项。
+- 下载页新增「Windows 开箱即用」专区：6 套官方 llama.cpp b13494 加速引擎（Vulkan 推荐 77 MB、CUDA 12.4 + cudart 1.4 GB、CUDA 13.5 + cudart 817 MB、ROCm 10.0 2.1 GB、Intel SYCL 544 MB、CPU 兜底 70 MB）及 Windows 实机 6/6 通过状态；明确标注当前 GitHub Release 仍是 beta2（26.8 MB），预装引擎与插件市场位于 main（#31–#37），随下一版安装包发布后生效——不把未发布能力伪装成当前下载包已内置。
+- 同步更新：首页 hero 与「推理引擎想换就换」能力卡强调 6 后端预装与仍可替换自编译 llama.cpp；蓝图页 `commits_snapshot.json` 刷新至 #37（#30 即时模型搜索、#31 7z 安装 + 魔搭源、#32 插件宿主/市场 API、#33 插件 UI + 沙箱运行时、#34 本地 GGUF 导入、#35 HF 镜像/多线程/GGUF 转换、#36 加速引擎包、#37 安装包预装引擎包）。
+- 专项 E2E：`e2e_download_prerelease.py` 25/25（新增引擎矩阵桌面 6 卡精确体积与 `next` 诚实状态、EN 零 CJK、390px 单列零横向溢出；原有预发布/已发布双态、SHA-256、零外部请求等全部保持）；`e2e_releases_changelog.py` 59/59。
+- 全量验证：`tool/run_all.py --workers 2` 全绿，17 条浏览器车道全过（含 15 条功能 E2E、`test_v5_features` 47/47、`test_v5_guard` 28/28）、压测 1,539/1,539、总耗时 369.06s；快速线单元测试 166/166（847.4 ms）、静态守卫 6/6（752.8 ms）、混沌 17,344/17,344（620.8 ms），三项均 <1s。
+- 本地视觉：`web4-download-desktop.png` / `web4-download-mobile.png` 截图核对，1440px 三列卡片（面板高 511px）与 390px 单列（面板高 1219px）均零横向溢出、零 console error；页面 `data-web-version=v0.0.0.1-beta2-web.4`。

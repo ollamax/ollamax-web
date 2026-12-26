@@ -11,7 +11,7 @@
 - `tool/` — 构建器、双轨版本/发布元数据引擎、静态守卫 G1–G7、守卫变异自测、单元/混沌/性能/回归/E2E/压测、并行编排器 `run_all.py` 与确定性打包器 `package_zip.py`（细节见 `tool/README.md` 与 `docs/TESTING_ARCHITECTURE.md`）。
 - `audit/` — 自包含的离线审计与发布完整性工具链（静态守卫 / 单元测试 / 双轨版本与发行元数据引擎 / 离线 SHA-256 校验），可独立使用，用法见 `audit/README.md`；CI 为 `.github/workflows/audit-ci.yml`。
 - `docs/` — 测试方法论白皮书 `TESTING_ARCHITECTURE.md`、Kimi 前端逆向研究，以及真实 Windows GPU（Intel Arc）非 Mock WebLLM 实测记录与截图（`docs/verification/real-webllm-windows.md`）。
-- `version.json` — 指纹信标（与 `dist/version.json` 内容一致）；`TEST_REPORT.md` — 全量测试报告（最新记录 `v0.0.0.1-beta2-web.3`）。
+- `version.json` — 指纹信标（与 `dist/version.json` 内容一致）；`TEST_REPORT.md` — 全量测试报告（最新记录 `v0.0.0.1-beta2-web.4`）。
 - **GitHub Pages**：推送到 `main` 后由 `.github/workflows/pages.yml` 自动重建并发布 `dist/` 到 <https://ollamax.github.io/ollamax-web/>。
 - **环境变量（跨平台）**：`OLLAMAX_ROOT`（项目根目录，默认按脚本位置自动推导）、`OLLAMAX_CHROMIUM`（Chrome/Chromium 可执行文件，默认自动探测 Linux / macOS / Windows 系统 Chrome）、`OLLAMAX_NODE`（Node.js 22 可执行文件，默认 PATH 中的 `node`）。Python 依赖见 `requirements.txt`。
 
@@ -22,7 +22,7 @@
 | `index.html` | `home` | 首屏品牌与工作台四视图预览（对话/引擎/商店/API）、3 张核心能力卡、网页试玩入口横幅、手稿品牌引子、`main` 最新 3 条提交本地快照（不发 GitHub API 请求）、FAQ、下载 CTA | 无 |
 | `playground.html` | `playground` | WebGPU + WebLLM（Qwen3 0.6B/1.7B/4B）浏览器直接推理与本地端点直连、权重源/推理库源切换、**全屏对话模式**（`?fs=1` 深链 / `Esc` 退出、全屏内快捷切换模型与引擎、Kimi 式宽输入卡与凹槽小抽屉）、**SOTA Markdown 富文本（GFM 表格/嵌套与任务列表/多反引号代码/原生 MathML 公式/多语言语法高亮/流式增量块渲染）**、**WebLLM KV 前缀缓存复用指示器（`#pgKvBadge`）**、缓存与聊天记录管理 | `playground.*.js`（仅此页加载） |
 | `market.html` | `market` | **插件市场（Ollamax × 魔搭 ModelScope 商城入口）**：展示社区发布在魔搭数据集 `jfjijiogkijijg/ollamax-plugins` 的真实插件（当前 7 个插件 / 5 分类 / 2 精选 / 7 个 `.7z` 包，format 1 `index.json`）；构建期写入 `src/data/market_index.json` 快照并由 `.github/workflows/sync-market.yml` 每小时自动同步；每张卡片直连魔搭 HTTPS 下载并锁定 SHA-256；支持搜索、动态分类 chips、只看精选、排序、详情弹层（完整元数据/哈希/URL/多版本/复制）；**发布者本地校验工作台**（校验 `ollamax.plugin.json`、计算真实 SHA-256、生成 `index-entry.json` 并复制发布步骤，零上传、不接触 Token）；不做浏览器假安装/假执行，桌面端读取同一份索引 | `market.*.js`（仅此页加载，零运行时外部请求） |
-| `download.html` | `download` | **对标 Ollama / LM Studio / VS Code 重构的下载工作台**：OS 自动识别与规格联动卡、单一明确主按钮（macOS/Linux 如实说明当前无安装包并引导 main 提交/网页试玩，绝不放假下载钮）、供应链 SHA-256 哈希折叠抽屉、**100% 本机 `crypto.subtle` 拖拽/选文件验真（零上传）**、安装说明与 FAQ | 无 |
+| `download.html` | `download` | **对标 Ollama / LM Studio / VS Code 重构的下载工作台**：OS 自动识别与规格联动卡、单一明确主按钮（macOS/Linux 如实说明当前无安装包并引导 main 提交/网页试玩，绝不放假下载钮）、**Windows 开箱即用引擎矩阵**（Vulkan 推荐 77 MB / CUDA 12.4 + cudart 1.4 GB / CUDA 13.5 + cudart 817 MB / ROCm 10.0 2.1 GB / Intel SYCL 544 MB / CPU 70 MB，Windows 实机 6/6 验证通过；诚实标注已合入 main、随下一版安装包发布）、供应链 SHA-256 哈希折叠抽屉、**100% 本机 `crypto.subtle` 拖拽/选文件验真（零上传）**、安装说明与 FAQ | 无 |
 | `blueprint.html` | `blueprint` | 架构蓝图、**「一切皆插件」专区（致敬 DeepSeek Harness / Cordis，3 引擎槽位切换与可交互热插拔演示，深链直达试玩全屏）**、实时 `main` 提交概览（GitHub Commits API + 10 条快照兜底）、Agent/轨迹演示 | `blueprint.*.js`（仅此页加载） |
 | `brand.html` | `brand` | 品牌起源、手绘羊驼与 **6 张手稿卡片画廊**（含跨页动作直达 `?try=` 联动） | 无 |
 | `settings.html` | `settings` | 独立设置页：明暗/跟随系统、中文/English/跟随系统、双轨网页版本与安装包基线展示、按页指纹版本状态与立即更新、一键跳转哈希检索、存储清理 | `settings.*.js`（仅此页加载） |

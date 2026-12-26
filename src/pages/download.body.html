@@ -4,10 +4,11 @@
     <nav class="crumb" aria-label="Breadcrumb"><a href="index.html" data-zh="首页" data-en="Home">首页</a><span aria-hidden="true">/</span><span data-zh="下载" data-en="Download">下载</span></nav>
     <div class="page-kicker" data-nolang>DOWNLOAD · GITHUB RELEASE</div>
     <h1 data-zh="下载 Ollamax。" data-en="Download Ollamax.">下载 Ollamax。</h1>
-    <p class="page-sub" data-zh="原生中文界面、可插拔推理引擎、内置魔搭模型商店。网站版本与安装包 tag 严格对齐，每个字节都可核对。" data-en="Native Chinese UI, pluggable inference engines, and a built-in ModelScope store. Website version matches the installer tag exactly — every byte verifiable.">原生中文界面、可插拔推理引擎、内置魔搭模型商店。网站版本与安装包 tag 严格对齐，每个字节都可核对。</p>
+    <p class="page-sub" data-zh="原生中文界面、可插拔推理引擎、内置魔搭模型商店。Windows 端 6 套官方 llama.cpp 加速引擎已合入安装流程，每个字节都可核对。" data-en="Native Chinese UI, pluggable inference engines, and a built-in ModelScope store. Six official llama.cpp acceleration engines are built into the Windows installer pipeline — every byte verifiable.">原生中文界面、可插拔推理引擎、内置魔搭模型商店。Windows 端 6 套官方 llama.cpp 加速引擎已合入安装流程，每个字节都可核对。</p>
     <div class="page-meta-pills">
       <span class="meta-pill"><span class="dot-ok"></span><span data-nolang>{{APP_VERSION}}</span></span>
       <span class="meta-pill" id="dlxPlatformSize" data-nolang>{{INSTALLER_PLATFORM_SIZE}}</span>
+      <span class="meta-pill" data-zh="6 引擎预装 · 0 首次下载" data-en="6 engines preinstalled · zero first-run downloads">6 引擎预装 · 0 首次下载</span>
       <button type="button" class="meta-pill dlx-meta-link" data-open-hash><span data-zh="SHA-256 / SBOM 校验 ↓" data-en="SHA-256 / SBOM ↓">SHA-256 / SBOM 校验 ↓</span></button>
     </div>
   </div>
@@ -59,7 +60,7 @@
           <div class="dlx-primary-pane">
             <div class="dlx-file-tag" data-nolang>OllamaxSetup.exe</div>
             <h3 class="dlx-pane-title" data-zh="Windows x64 桌面安装版" data-en="Windows x64 desktop installer">Windows x64 桌面安装版</h3>
-            <p class="dlx-pane-desc" data-zh="Inno Setup 安装包，内含命令行 CLI、桌面 GUI 与原生 llama.cpp 推理引擎。支持按模型绑定推理引擎、断点续传模型下载与中英双语界面。" data-en="Inno Setup package with CLI, desktop GUI, and native llama.cpp. Per-model engine binding, resumable model downloads, and bilingual UI.">Inno Setup 安装包，内含命令行 CLI、桌面 GUI 与原生 llama.cpp 推理引擎。支持按模型绑定推理引擎、断点续传模型下载与中英双语界面。</p>
+            <p class="dlx-pane-desc" data-zh="Inno Setup 安装包，内含命令行 CLI、桌面 GUI 与原生 llama.cpp 推理引擎。支持按模型绑定推理引擎、断点续传模型下载与中英双语界面。预装 6 引擎与插件市场已合入 main，随下一版安装包发布。" data-en="Inno Setup package with CLI, desktop GUI, and native llama.cpp. Per-model engine binding, resumable model downloads, and bilingual UI. Six preinstalled engines and the plugin market are on main and ship with the next installer.">Inno Setup 安装包，内含命令行 CLI、桌面 GUI 与原生 llama.cpp 推理引擎。支持按模型绑定推理引擎、断点续传模型下载与中英双语界面。预装 6 引擎与插件市场已合入 main，随下一版安装包发布。</p>
             <div class="dlx-cta-row">
               <a class="dlx-primary-btn" href="{{DL_URL}}" download="OllamaxSetup.exe">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>
@@ -117,6 +118,56 @@
         </div>
       </div>
     </div>
+
+    <section class="dlx-oob" id="dlxOob" aria-labelledby="dlxOobHeading">
+      <div class="dlx-oob-head">
+        <div class="dlx-oob-copy">
+          <div class="dlx-oob-kicker" data-nolang>WINDOWS · OUT OF THE BOX</div>
+          <h2 id="dlxOobHeading" class="dlx-h2" data-zh="下载即满血。首次启动，零引擎下载。" data-en="Full power on install. Zero engine downloads at first run.">下载即满血。首次启动，零引擎下载。</h2>
+          <p class="dlx-more-sub" data-zh="llama.cpp b13494 的六套官方推理后端随 Windows 安装包预装进 lib\ollamax\plugins\engines，启动即被识别为内置引擎——无需再找驱动、下压缩包或手动解压。" data-en="Six official llama.cpp b13494 inference backends ship inside the Windows installer under lib\ollamax\plugins\engines and are recognised as built-in engines on first start — no hunting for drivers, ZIPs or manual extraction.">llama.cpp b13494 的六套官方推理后端随 Windows 安装包预装进 lib\ollamax\plugins\engines，启动即被识别为内置引擎——无需再找驱动、下压缩包或手动解压。</p>
+        </div>
+        <div class="dlx-oob-status" id="dlxOobStatus" data-state="next">
+          <span class="dlx-oob-dot" aria-hidden="true"></span>
+          <span data-zh="已合入 main · 随下一版安装包发布" data-en="Merged to main · ships with the next installer">已合入 main · 随下一版安装包发布</span>
+        </div>
+      </div>
+      <div class="dlx-oob-grid">
+        <article class="dlx-oob-card is-recommended" data-engine="vulkan">
+          <div class="dlx-oob-card-top"><h3 class="dlx-oob-name" data-nolang>Vulkan</h3><span class="dlx-oob-tag" data-zh="推荐" data-en="Recommended">推荐</span></div>
+          <p class="dlx-oob-desc" data-zh="通用 GPU 加速 · Windows 首选" data-en="Universal GPU acceleration · first choice on Windows">通用 GPU 加速 · Windows 首选</p>
+          <div class="dlx-oob-meta"><span class="dlx-oob-size" data-nolang>77 MB</span><span class="dlx-oob-verify" data-zh="实机通过 · 识别 Intel Arc" data-en="Verified · Intel Arc detected">实机通过 · 识别 Intel Arc</span></div>
+        </article>
+        <article class="dlx-oob-card" data-engine="cuda12">
+          <div class="dlx-oob-card-top"><h3 class="dlx-oob-name" data-nolang>CUDA 12.4</h3></div>
+          <p class="dlx-oob-desc" data-zh="NVIDIA 显卡 · 含 cudart 运行时" data-en="NVIDIA GPUs · cudart runtime included">NVIDIA 显卡 · 含 cudart 运行时</p>
+          <div class="dlx-oob-meta"><span class="dlx-oob-size" data-nolang>1.4 GB</span><span class="dlx-oob-verify" data-zh="实机通过" data-en="Verified">实机通过</span></div>
+        </article>
+        <article class="dlx-oob-card" data-engine="cuda13">
+          <div class="dlx-oob-card-top"><h3 class="dlx-oob-name" data-nolang>CUDA 13.5</h3></div>
+          <p class="dlx-oob-desc" data-zh="NVIDIA 新驱动 · 含 cudart 运行时" data-en="Newer NVIDIA drivers · cudart runtime included">NVIDIA 新驱动 · 含 cudart 运行时</p>
+          <div class="dlx-oob-meta"><span class="dlx-oob-size" data-nolang>817 MB</span><span class="dlx-oob-verify" data-zh="实机通过" data-en="Verified">实机通过</span></div>
+        </article>
+        <article class="dlx-oob-card" data-engine="rocm">
+          <div class="dlx-oob-card-top"><h3 class="dlx-oob-name" data-nolang>ROCm 10.0</h3></div>
+          <p class="dlx-oob-desc" data-zh="AMD 显卡加速" data-en="AMD GPU acceleration">AMD 显卡加速</p>
+          <div class="dlx-oob-meta"><span class="dlx-oob-size" data-nolang>2.1 GB</span><span class="dlx-oob-verify" data-zh="实机通过" data-en="Verified">实机通过</span></div>
+        </article>
+        <article class="dlx-oob-card" data-engine="sycl">
+          <div class="dlx-oob-card-top"><h3 class="dlx-oob-name" data-nolang>Intel SYCL</h3></div>
+          <p class="dlx-oob-desc" data-zh="Intel 显卡与核显加速" data-en="Intel GPUs and integrated graphics">Intel 显卡与核显加速</p>
+          <div class="dlx-oob-meta"><span class="dlx-oob-size" data-nolang>544 MB</span><span class="dlx-oob-verify" data-zh="实机通过" data-en="Verified">实机通过</span></div>
+        </article>
+        <article class="dlx-oob-card" data-engine="cpu">
+          <div class="dlx-oob-card-top"><h3 class="dlx-oob-name" data-nolang>CPU</h3></div>
+          <p class="dlx-oob-desc" data-zh="无独显或驱动异常时的通用兜底" data-en="Universal fallback when no GPU or driver is available">无独显或驱动异常时的通用兜底</p>
+          <div class="dlx-oob-meta"><span class="dlx-oob-size" data-nolang>70 MB</span><span class="dlx-oob-verify" data-zh="实机通过" data-en="Verified">实机通过</span></div>
+        </article>
+      </div>
+      <div class="dlx-oob-foot">
+        <p data-zh="Windows 实机验证 6/6 通过：Vulkan 可经 --list-devices 列出 Intel Arc。解压后负载约 5.0 GB，安装包体积与磁盘占用以新 Release 实测为准。" data-en="Verified 6/6 on real Windows hardware: Vulkan enumerates Intel Arc via --list-devices. The uncompressed payload is about 5.0 GB; installer and disk footprints will be measured on the next Release.">Windows 实机验证 6/6 通过：Vulkan 可经 --list-devices 列出 Intel Arc。解压后负载约 5.0 GB，安装包体积与磁盘占用以新 Release 实测为准。</p>
+        <p data-zh="当前 GitHub Release 安装包仍为 beta2（26.8 MB）；预装引擎与插件市场已合入 main（#31–#37），将在下一版安装包发布后生效。" data-en="The current GitHub Release installer is still beta2 (26.8 MB); preinstalled engines and the plugin market live on main (#31–#37) and take effect with the next installer.">当前 GitHub Release 安装包仍为 beta2（26.8 MB）；预装引擎与插件市场已合入 main（#31–#37），将在下一版安装包发布后生效。</p>
+      </div>
+    </section>
 
     <div class="dlx-integrity-grid">
       <div class="rel-card dlx-rel-card">

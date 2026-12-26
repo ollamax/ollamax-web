@@ -144,6 +144,58 @@ def run():
                 R.check('LIVE-P pre-release dist download page hides official SHA, disables hash copy, shows honest banner & pending badge',
                         live_st['sha'].startswith('pending') and live_st['shaAttr'] == '' and live_st['pubAttr'] == 'false'
                         and live_st['shaCopyDis'] and live_st['bannerVis'] and not live_st['verVis'] and live_st['pendVis'], live_st)
+
+            # ---- A2. Out-of-the-box preinstalled engine matrix (desktop / EN / 390px mobile) ----
+            oob_zh = pg_live.evaluate('''() => {
+              const sec = document.getElementById('dlxOob');
+              const vis = el => !!el && !el.hidden && getComputedStyle(el).display !== 'none';
+              return {
+                vis: vis(sec),
+                statusState: (document.getElementById('dlxOobStatus') || {}).getAttribute('data-state'),
+                cards: [...document.querySelectorAll('.dlx-oob-card')].map(c => ({
+                  id: c.getAttribute('data-engine'),
+                  name: (c.querySelector('.dlx-oob-name') || {}).textContent.trim(),
+                  size: (c.querySelector('.dlx-oob-size') || {}).textContent.trim(),
+                  verify: (c.querySelector('.dlx-oob-verify') || {}).textContent.trim()
+                })),
+                overflow: document.documentElement.scrollWidth - window.innerWidth
+              };
+            }''')
+            exp_oob = [
+                ('vulkan', 'Vulkan', '77 MB'), ('cuda12', 'CUDA 12.4', '1.4 GB'), ('cuda13', 'CUDA 13.5', '817 MB'),
+                ('rocm', 'ROCm 10.0', '2.1 GB'), ('sycl', 'Intel SYCL', '544 MB'), ('cpu', 'CPU', '70 MB'),
+            ]
+            got_oob = [(c['id'], c['name'], c['size']) for c in oob_zh['cards']]
+            R.check('LIVE-OOB 1440px shows all 6 preinstalled engines with exact sizes, pending-next-installer honesty pill and zero overflow',
+                    oob_zh['vis'] and got_oob == exp_oob and oob_zh['statusState'] == 'next'
+                    and all('实机通过' in c['verify'] for c in oob_zh['cards']) and oob_zh['overflow'] <= 1, oob_zh)
+
+            pg_live.evaluate('window.OllamaxI18n && window.OllamaxI18n.set("en");')
+            pg_live.wait_for_timeout(80)
+            oob_en = pg_live.evaluate('''() => {
+              const sec = document.getElementById('dlxOob');
+              const txt = sec ? sec.innerText : '';
+              let cjk = 0;
+              for (const ch of txt) { const cp = ch.codePointAt(0); if (cp >= 0x3400 && cp <= 0x9fff) cjk++; }
+              return { cjk, heading: (document.getElementById('dlxOobHeading') || {}).textContent || '', status: (document.getElementById('dlxOobStatus') || {}).textContent.trim() };
+            }''')
+            R.check('LIVE-OOB English mode renders zero CJK in the engine section and keeps honest main/next-installer status',
+                    oob_en['cjk'] == 0 and 'Full power on install' in oob_en['heading'] and 'Merged to main' in oob_en['status'], oob_en)
+
+            pg_live.evaluate('window.OllamaxI18n && window.OllamaxI18n.set("zh");')
+            pg_live.set_viewport_size({'width': 390, 'height': 844})
+            pg_live.wait_for_timeout(120)
+            oob_m = pg_live.evaluate('''() => {
+              const grid = document.querySelector('.dlx-oob-grid');
+              const cards = [...document.querySelectorAll('.dlx-oob-card')];
+              return {
+                overflow: document.documentElement.scrollWidth - window.innerWidth,
+                cardOverflow: cards.filter(c => { const r = c.getBoundingClientRect(); return r.right > window.innerWidth + 1 || r.left < -1; }).length,
+                cols: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0
+              };
+            }''')
+            R.check('LIVE-OOB 390px mobile collapses engine grid to one column with zero horizontal overflow',
+                    oob_m['overflow'] <= 1 and oob_m['cardOverflow'] == 0 and oob_m['cols'] == 1, oob_m)
             pg_live.close()
 
             # ---- B. Full pre-release simulation page (/sim_pre.html) ----
