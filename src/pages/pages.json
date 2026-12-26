@@ -24,6 +24,19 @@
     "hasCommitsSnapshot": false
   },
   {
+    "slug": "market",
+    "file": "market.html",
+    "body": "market.body.html",
+    "titleZh": "插件市场 — Ollamax 万物皆插件，可运行示例与插件规范",
+    "titleEn": "Plugin Market — Ollamax Plugins, Runnable Samples & Manifest Spec",
+    "descZh": "Ollamax 插件市场：内置推理引擎、浏览器可运行示例插件（Token 估算、JSON 诊断、Markdown 大纲、提示词工坊、纸感主题）、本机插件管理与 manifest 规范。",
+    "descEn": "Ollamax Plugin Market: built-in engines, runnable browser sample plugins (Token Meter, JSON Doctor, Markdown Outline, Prompt Studio, Paper Theme), local plugin management and manifest spec.",
+    "extraBundles": [
+      "market"
+    ],
+    "hasCommitsSnapshot": false
+  },
+  {
     "slug": "download",
     "file": "download.html",
     "body": "download.body.html",
@@ -85,3 +98,4 @@
     "hasCommitsSnapshot": false
   }
 ]
+

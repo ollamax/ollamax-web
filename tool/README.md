@@ -21,24 +21,24 @@ python3 tool/run_all.py --full
 ## 构建、打包与守卫
 
 ```bash
-# 多页构建：src/partials + src/pages/*.body.html + src/modules + src/styles → dist/（平铺 6 HTML + assets + version.json）
+# 多页构建：src/partials + src/pages/*.body.html + src/modules + src/styles → dist/（平铺 8 HTML + assets + version.json）
 python3 tool/build.py
 
-# 静态守卫 G1~G7（对 dist/ 全部 7 页检查：HTML 完整性/跨页死链、CSS 变量、架构分包与隐私 XSS、按页指纹对齐、bundle 语法、head boot 与离线隐私）
+# 静态守卫 G1~G7（对 dist/ 全部 8 页检查：HTML 完整性/跨页死链、CSS 变量、架构分包与隐私 XSS、按页指纹对齐、bundle 语法、head boot 与离线隐私）
 python3 tool/guards/run_guards.py
 
 # 16 项守卫负向变异自测（证明守卫真的能抓住删手稿卡、引错 bundle、死锚点、坏指纹等退化）
 python3 tool/guards/self_test_guards.py
 
-# 多页确定性 Zip 打包 + CRC/SHA256 校验 + 解压后断网 file:// 7 页 × 4 尺寸与跨页点击验收
+# 多页确定性 Zip 打包 + CRC/SHA256 校验 + 解压后断网 file:// 8 页 × 4 尺寸与跨页点击验收（含 market 分包隔离）
 python3 tool/package_zip.py --zip ollamax-web-multipage.zip --release-dir .build/release-multipage
 ```
 
 ## 纯逻辑与浏览器测试分层
 
 ```bash
-# 单元测试（Node 22 原生 test runner，<1s）
-node --test --experimental-test-isolation=none --test-concurrency=16 tool/unit/*.test.mjs
+# 单元测试（Node 22 原生 test runner，<1s）：run_all.py 自动拆为 5 个并行进程分片（168 项，含 18-market-logic）
+node --test --test-concurrency=32 tool/unit/*.test.mjs
 
 # 种子化混沌与差分模糊测试（6,040 次试验，<1s）
 node tool/chaos/run_chaos_node.mjs
@@ -50,6 +50,9 @@ python3 tool/regression/test_v5_guard.py      # T1~T10：同指纹零预取/静�
 # 8 段全尺寸压测（支持 --quick 快速冒烟、--only=<section>、--shard=k/n、--tag=<tag>）
 python3 tool/regression/stress_test.py
 python3 tool/regression/stress_test.py --only=manifesto --shard=0/2 --tag=man0
+
+# 插件市场 E2E（11 卡片/搜索/筛选/安装持久化/5 个示例真实运行/纸感主题全站/EN 零 CJK/11 尺寸无溢出）
+python3 tool/e2e/e2e_market.py
 
 # Playground E2E（全部在 playground.html 独立页运行）
 python3 tool/e2e/e2e_pg_lifecycle.py

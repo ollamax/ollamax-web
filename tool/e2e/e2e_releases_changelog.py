@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from playwright.sync_api import sync_playwright
@@ -118,9 +119,9 @@ def body():
                         {'serverState': st['serverState'], 'bannerState': pg.get_attribute('#serverStatusBanner', 'data-state')})
                 R.check('A7 hero H1 not covered by fixed header at initial load', html_attrs['h1Top'] >= html_attrs['headerBottom'] - 2, html_attrs)
 
-                # Bundle isolation on other 5 non-settings/non-releases pages + settings.html
+                # Bundle isolation on other 6 non-settings/non-releases pages + settings.html
                 isolation_bad = []
-                for p in ['index.html', 'download.html', 'playground.html', 'blueprint.html', 'brand.html', 'settings.html']:
+                for p in ['index.html', 'download.html', 'playground.html', 'market.html', 'blueprint.html', 'brand.html', 'settings.html']:
                     tpage = ctx.new_page()
                     R.attach(tpage)
                     tpage.goto(base + '/' + p, wait_until='load')
@@ -132,7 +133,7 @@ def body():
                     if iso['logic'] != 'undefined' or iso['ctrl'] != 'undefined' or iso['relScript']:
                         isolation_bad.append({'page': p, 'iso': iso})
                     tpage.close()
-                R.check('A8 releases logic & controller bundles NEVER load on the other 6 pages', isolation_bad == [], isolation_bad)
+                R.check('A8 releases logic & controller bundles NEVER load on the other 7 pages', isolation_bad == [], isolation_bad)
 
                 # ---------- B. Exhaustive hash lookup across real archives ----------
                 # DOM end-to-end via real input + form submit for 4 representative hash classes
@@ -628,6 +629,10 @@ def body():
 
         # 2) Invalid args must exit non-zero and leave file untouched
         real_zip = os.path.join(ROOT, 'ollamax-multipage-sota-md-kv.zip')
+        if not os.path.isfile(real_zip):
+            real_zip = os.path.join(tmpdir, 'fixture-seal.zip')
+            with zipfile.ZipFile(real_zip, 'w') as _zf:
+                _zf.writestr('README.txt', 'ollamax release seal fixture\n')
         r_bad_type = subprocess.run(cli + ['--item', 'fix:不应写入|Should not write', '--type', 'not-a-type', '--zh', 'x'], capture_output=True, text=True)
         r_bad_zip = subprocess.run(cli + ['--item', 'fix:x|y', '--zip', 'definitely_missing_nonexistent.zip'], capture_output=True, text=True)
         R.check('I2 bump_web.py invalid --type choice and nonexistent --zip exit code 2 and never touch catalog',
@@ -686,11 +691,11 @@ def body():
             sw_head = sw_cat['releases'][0]
             sw_prev = next((x for x in sw_cat['releases'] if x.get('version') == web_ver), None)
             ids_uniq = len({x['id'] for x in sw_cat['releases']}) == len(sw_cat['releases'])
-            R.check('I5 --installer-tag resets webSeq=1 to new baseline, seals prior live buildId/7-pages/zipSha256, syncs pre-release installer_meta.json',
+            R.check('I5 --installer-tag resets webSeq=1 to new baseline, seals prior live buildId/current-pages/zipSha256, syncs pre-release installer_meta.json',
                     r_sw.returncode == 0 and sw_out.get('baselineReset') is True and sw_out.get('webSeq') == 1
                     and sw_cat['installerBaseline'] == 'v0.0.0.1-beta99' and sw_head['version'] == 'v0.0.0.1-beta99-web.1' and sw_head['isLiveBuild'] is True
                     and sw_prev is not None and sw_prev['isLiveBuild'] is False and sw_prev['buildId'] == vj['buildId']
-                    and len(sw_prev.get('pages') or {}) == 7 and sw_prev.get('zipSha256') == expected_zip_sha
+                    and len(sw_prev.get('pages') or {}) == len(vj.get('pages') or {}) and len(sw_prev.get('pages') or {}) >= 7 and sw_prev.get('zipSha256') == expected_zip_sha
                     and sw_cat['currentWebSeq'] == 1 and ids_uniq
                     and sw_meta['installerTag'] == 'v0.0.0.1-beta99' and sw_meta['releasePublished'] is False and sw_meta['installerSha256'] is None
                     and sw_meta['previousPublishedTag'] and sw_meta['previousPublishedInstallerSha256'],
@@ -721,3 +726,4 @@ def body():
 
 R.run(body)
 sys.exit(R.finish())
+

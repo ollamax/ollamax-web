@@ -22,6 +22,7 @@ PURE_MODULES = [
     'src/modules/commits/logic.mjs',
     'src/modules/theme-i18n/logic.mjs',
     'src/modules/releases/logic.mjs',
+    'src/modules/market/logic.mjs',
 ]
 
 
@@ -77,6 +78,15 @@ def _source_invariants(root_dir):
         for bad_api in ('innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write'):
             if bad_api in rel_clean:
                 failures.append(f'releases-page.js uses HTML string injection API {bad_api} — DOM must use createElement/textContent')
+    for mkt_rel in ('src/modules/market/market-page.js', 'src/modules/market/sample-plugins.mjs'):
+        mkt_path = os.path.join(root_dir, mkt_rel)
+        if os.path.isfile(mkt_path):
+            mkt_clean = re.sub(r'/\*[\s\S]*?\*/|//[^\n]*', '', open(mkt_path, encoding='utf-8').read())
+            for bad_api in ('innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write'):
+                if bad_api in mkt_clean:
+                    failures.append(f'{os.path.basename(mkt_rel)} uses HTML string injection API {bad_api} — DOM must use createElement/textContent')
+            if mkt_rel.endswith('market-page.js') and ('localStorage.clear()' in mkt_clean or 'sessionStorage.clear()' in mkt_clean):
+                failures.append('market-page.js clears browser storage (would wipe theme/i18n/plugin state!)')
     if re.search(r'\beval\s*\(', ctrl_clean) or 'new Function(' in ctrl_clean:
         failures.append('controller.js uses eval( or new Function(')
 
@@ -146,5 +156,10 @@ def check(html_text, root_dir, soup=None, site_root=None, skip_source=False):
     set_bundles = [n for n in loaded_js_names if n.startswith('settings.')]
     if pf and pf != 'settings.html' and set_bundles:
         failures.append(f'{pf} loads settings bundle {set_bundles} — page bundles must stay decoupled!')
+    mkt_bundles = [n for n in loaded_js_names if n.startswith('market.')]
+    if pf and pf != 'market.html' and mkt_bundles:
+        failures.append(f'{pf} loads market bundle {mkt_bundles} — page bundles must stay decoupled!')
+    if pf == 'market.html' and not mkt_bundles:
+        failures.append('market.html does not load its market bundle')
 
     return failures, {'scripts_scanned_for_eval': len(codes_to_scan), 'page_file': pf}

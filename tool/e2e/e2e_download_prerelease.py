@@ -61,7 +61,10 @@ def build_sim_pages():
                 if fn.endswith('.py'):
                     shutil.copy2(os.path.join(ROOT, 'tool', 'lib', fn), os.path.join(tmpd, 'tool', 'lib', fn))
             shutil.copytree(os.path.join(ROOT, 'src'), os.path.join(tmpd, 'src'))
-            os.symlink(os.path.join(ROOT, '.build'), os.path.join(tmpd, '.build'))
+            try:
+                os.symlink(os.path.join(ROOT, '.build'), os.path.join(tmpd, '.build'))
+            except OSError:
+                shutil.copytree(os.path.join(ROOT, '.build'), os.path.join(tmpd, '.build'))
             rm_script = os.path.join(tmpd, 'tool', 'release_meta.py')
             if mode == 'pre':
                 cmd = [sys.executable, rm_script, '--root', tmpd, '--mark-unpublished']

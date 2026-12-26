@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib'))
 from e2e_base import CHROMIUM as BROWSER_PATH  # noqa: E402
 
-ROOT = os.environ.get('OLLAMAX_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('OLLAMAX_ROOT') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DIST = os.path.join(ROOT, 'dist')
 _ST_VJ = json.load(open(os.path.join(DIST, 'version.json'), encoding='utf-8'))
 _ST_META = json.load(open(os.path.join(ROOT, 'src', 'data', 'installer_meta.json'), encoding='utf-8'))
@@ -17,12 +17,12 @@ ST_INST_SHA = (_ST_VJ.get('installerSha256') or '').lower()
 ST_PREV_SHA = (_ST_META.get('previousPublishedInstallerSha256') or '').lower()
 ST_PREV_TAG = _ST_META.get('previousPublishedTag') or ST_TAG
 OUT_JSON = os.path.join(ROOT, 'tool/reports/stress_results.json')
-PAGES_ALL = ['index.html', 'playground.html', 'download.html', 'blueprint.html', 'brand.html', 'settings.html', 'releases.html']
+PAGES_ALL = ['index.html', 'playground.html', 'market.html', 'download.html', 'blueprint.html', 'brand.html', 'settings.html', 'releases.html']
 PAGE_SLUG = {
-    'index.html': 'home', 'playground.html': 'playground', 'download.html': 'download',
+    'index.html': 'home', 'playground.html': 'playground', 'market.html': 'market', 'download.html': 'download',
     'blueprint.html': 'blueprint', 'brand.html': 'brand', 'settings.html': 'settings', 'releases.html': 'releases',
 }
-NAV6 = [('index.html', 'home'), ('playground.html', 'playground'), ('download.html', 'download'), ('blueprint.html', 'blueprint'), ('brand.html', 'brand'), ('releases.html', 'releases')]
+NAV7 = [('index.html', 'home'), ('playground.html', 'playground'), ('market.html', 'market'), ('download.html', 'download'), ('blueprint.html', 'blueprint'), ('brand.html', 'brand'), ('releases.html', 'releases')]
 
 RESULTS = []
 
@@ -219,16 +219,16 @@ def test_flyouts(browser, viewports):
             allUses: document.querySelectorAll('.gnav-bar use').length, goodUses: uses.length, visUsesN: [...document.querySelectorAll('.gnav-bar use')].filter(isVis).length, sw: document.documentElement.scrollWidth, iw: innerWidth
           };
         }''')
-        want_hrefs = [x[0] for x in NAV6]
-        check(S, f'{tag} 顶栏恰好 6 个直链且目标正确', base_geo['n'] == 6 and base_geo['hrefs'] == want_hrefs, base_geo['hrefs'])
+        want_hrefs = [x[0] for x in NAV7]
+        check(S, f'{tag} 顶栏恰好 7 个直链且目标正确', base_geo['n'] == 7 and base_geo['hrefs'] == want_hrefs, base_geo['hrefs'])
         check(S, f'{tag} 废除 mega 下拉触发器（data-flyout=0）', pg.evaluate("() => document.querySelectorAll('[data-flyout]').length") == 0)
-        check(S, f'{tag} 6 直链互不重叠且不与品牌/按钮组重叠', base_geo['overlap'] == 0 and base_geo['firstL'] >= base_geo['brandR'] - 0.5 and base_geo['lastR'] <= base_geo['actL'] + 0.5, base_geo)
-        check(S, f'{tag} 6 直链均有可点击宽高且在顶栏内', all(x['w'] >= 30 and x['h'] >= 24 for x in base_geo['lrs']), base_geo['lrs'])
+        check(S, f'{tag} 7 直链互不重叠且不与品牌/按钮组重叠', base_geo['overlap'] == 0 and base_geo['firstL'] >= base_geo['brandR'] - 0.5 and base_geo['lastR'] <= base_geo['actL'] + 0.5, base_geo)
+        check(S, f'{tag} 7 直链均有可点击宽高且在顶栏内', all(x['w'] >= 30 and x['h'] >= 24 for x in base_geo['lrs']), base_geo['lrs'])
         check(S, f'{tag} 顶栏可见 SVG use 图标全部正常渲染', base_geo['visUsesN'] > 0 and base_geo['goodUses'] == base_geo['visUsesN'], (base_geo['goodUses'], base_geo['visUsesN']))
         check(S, f'{tag} 首屏无横向溢出', base_geo['sw'] <= base_geo['iw'] + 1, (base_geo['sw'], base_geo['iw']))
 
         # Walk through all 5 direct links via real clicks
-        for idx, (file_name, slug) in enumerate(NAV6):
+        for idx, (file_name, slug) in enumerate(NAV7):
             sel = f'ul.gnav-links a.gnav-link[href="{file_name}"]'
             pg.click(sel)
             try:
@@ -251,7 +251,7 @@ def test_flyouts(browser, viewports):
             check(S, f'{tag} 点击顶栏第{idx+1}链落到 {slug} 页', st['page'] == slug and st['file'] == file_name, st)
             check(S, f'{tag} {slug} 页 aria-current 恰好在自身链接', st['cur'] == [file_name], st['cur'])
             check(S, f'{tag} {slug} 页 H1 不被固定顶栏遮挡且无横向溢出', st['h1W'] > 20 and st['h1Top'] >= st['navB'] - 1 and st['sw'] <= st['iw'] + 1, (st['h1Top'], st['navB'], st['sw'], st['iw']))
-            check(S, f'{tag} {slug} 页顶栏 6 直链集合一致', sorted(st['links']) == sorted(want_hrefs), st['links'])
+            check(S, f'{tag} {slug} 页顶栏 7 直链集合一致', sorted(st['links']) == sorted(want_hrefs), st['links'])
             check(S, f'{tag} {slug} 页全页 SVG use 引用无失效', st['usesN'] > 0 and st['usesBad'] == 0, (st['usesBad'], st['usesN']))
 
         # Quick language button in shared header works on last visited page (brand.html) and persists on navigation
@@ -784,7 +784,7 @@ def test_misc(browser, viewports):
 
         # Desktop topbar 5 cross-page links never dead / never covered
         if w > 900:
-            for file_name, slug in NAV6:
+            for file_name, slug in NAV7:
                 pg.click(f'ul.gnav-links a.gnav-link[href="{file_name}"]')
                 try:
                     pg.wait_for_url('**/' + file_name, timeout=8000)
@@ -856,14 +856,14 @@ def test_modes(browser):
         })''')
         ok_cards = ns['sw'] <= ns['iw'] + 1 and len(ns['cards']) == 6 and all(c['w'] > 50 and c['h'] > 50 and c['op'] > 0.95 and c['disp'] != 'none' for c in ns['cards'])
         check(S, f'{tag} 无 JS 时手稿页 6 卡完整可读不溢出', ok_cards, {'cardsN': len(ns['cards']), 'sw': ns['sw']})
-        check(S, f'{tag} 无 JS 时顶栏 6 直链原生可用', ns['links'] == 6, ns['links'])
+        check(S, f'{tag} 无 JS 时顶栏 7 直链原生可用', ns['links'] == 7, ns['links'])
         pg.goto('file://' + os.path.join(DIST, 'index.html'), wait_until='domcontentloaded')
         st_ns = pg.evaluate("() => { const r = document.querySelector('#wbWindow').getBoundingClientRect(); const sw = document.documentElement.scrollWidth, iw = innerWidth; return { w: r.width, h: r.height, sw: sw, iw: iw }; }")
         check(S, f'{tag} 无 JS 时首页工作台 HTML 内容正常渲染不溢出', st_ns['w'] > 50 and st_ns['h'] > 50 and st_ns['sw'] <= st_ns['iw'] + 1, st_ns)
         assert_clean(S, tag, errs)
         ctx.close()
 
-# ---------------------------------------------------------------- H. global content audit across all 6 pages (file:// + http:// clean & .html routes)
+# ---------------------------------------------------------------- H. global content audit across all 8 pages (file:// + http:// clean & .html routes)
 def test_global(browser):
     import sys as _s
     sys.path.insert(0, os.path.join(ROOT, 'tool/lib'))
@@ -872,7 +872,7 @@ def test_global(browser):
     S = 'global'
     allowed = {'github.com', 'modelscope.cn', 'www.modelscope.cn', 'ollama.com', 'www.deepseek.com', 'deepseek.com'}
 
-    # A. file:// static & DOM audit for each of the 6 pages
+    # A. file:// static & DOM audit for each of the 8 pages
     for file_name in PAGES_ALL:
         ctx, pg, errs = open_page(browser, 1440, 900, page=file_name)
         g = pg.evaluate('''() => {
@@ -900,7 +900,7 @@ def test_global(browser):
         check(S, f'{file_name} 无未替换占位符与 WorkBuddy 残留', len(g['placeholders']) == 0 and (not g['workbuddy']), g['placeholders'])
         check(S, f'{file_name} 标题/描述/语言/favicon 完整', bool(g['title']) and len(g['desc']) > 20 and g['lang'] == 'zh-CN' and g['fav'], {'title': g['title'], 'desc': len(g['desc'])})
         check(S, f'{file_name} data-page-file 与双轨版本契约一致（基线 + -web.X）', g['file'] == file_name and g['appVer'] == ST_TAG and g['webVer'] == ST_WV and bool(re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*', g['webVer'] or '')) and g['webVer'].startswith(ST_TAG + '-web.'), (g['file'], g['appVer'], g['webVer']))
-        check(S, f'{file_name} 顶栏 6 直链均为本包内 HTML 页面', sorted(g['navHrefs']) == sorted([x[0] for x in NAV6]), g['navHrefs'])
+        check(S, f'{file_name} 顶栏 7 直链均为本包内 HTML 页面', sorted(g['navHrefs']) == sorted([x[0] for x in NAV7]), g['navHrefs'])
         cur_ok = (g['curLinks'] == [file_name]) if file_name != 'settings.html' else (len(g['curLinks']) == 0)
         check(S, f'{file_name} aria-current 当前页标识准确', cur_ok, g['curLinks'])
         assert_clean(S, 'file:' + file_name, errs)
@@ -942,6 +942,8 @@ def test_global(browser):
             (srv.base_url + '/download', 'download.html'),
             (srv.base_url + '/download.html', 'download.html'),
             (srv.base_url + '/playground', 'playground.html'),
+            (srv.base_url + '/market', 'market.html'),
+            (srv.base_url + '/market.html', 'market.html'),
             (srv.base_url + '/blueprint', 'blueprint.html'),
             (srv.base_url + '/brand', 'brand.html'),
             (srv.base_url + '/settings', 'settings.html'),

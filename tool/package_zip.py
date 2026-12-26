@@ -137,7 +137,7 @@ def main():
         from e2e_base import CHROMIUM
 
         vj = json.load(open(os.path.join(tmpdir, 'version.json'), encoding='utf-8'))
-        pages = ['index.html', 'playground.html', 'download.html', 'blueprint.html', 'brand.html', 'settings.html', 'releases.html']
+        pages = ['index.html', 'playground.html', 'market.html', 'download.html', 'blueprint.html', 'brand.html', 'settings.html', 'releases.html']
         for pg_name in pages:
             assert pg_name in zip_names, f'missing root page {pg_name}'
         sizes = [(1440, 900), (1280, 800), (390, 844), (320, 568)]
@@ -170,12 +170,13 @@ def main():
                       hasI18n: typeof window.OllamaxI18n !== 'undefined',
                       pgLoadedOnNonPG: location.pathname.endsWith('playground.html') || !window.OllamaxPG,
                       relLoadedOnNonRel: location.pathname.endsWith('releases.html') || (!window.OllamaxReleaseLogic && typeof window.OllamaxReleases === 'undefined'),
+                      mktLoadedOnNonMkt: location.pathname.endsWith('market.html') || !window.OllamaxMarket,
                     })""")
                     row.update({'viewport': f'{vw}x{vh}', 'expected_build': vj['pages'].get(fn), 'page_errors': errs, 'console_errors': cerrs, 'external_requests': ext_reqs})
                     wv_ok = bool(re.match(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*$', row['webVersion'] or '')) and row['webVersion'] == vj.get('webVersion') and vj.get('webVersion') == f"{vj.get('tag')}-web.{vj.get('webSeq')}"
                     ok = (not errs and not cerrs and not ext_reqs and row['file'] == fn
                           and row['buildId'] == vj['pages'].get(fn) and row['appVersion'] == vj.get('tag') and wv_ok
-                          and row['overflowX'] <= 1 and row['h1'] == 1 and row['hasTheme'] and row['hasI18n'] and row['pgLoadedOnNonPG'] and row['relLoadedOnNonRel']
+                          and row['overflowX'] <= 1 and row['h1'] == 1 and row['hasTheme'] and row['hasI18n'] and row['pgLoadedOnNonPG'] and row['relLoadedOnNonRel'] and row['mktLoadedOnNonMkt']
                           and (fn != 'brand.html' or (row['cards'] == 6 and row['tryBtns'] == 6)))
                     row['ok'] = ok
                     ext_results.append(row)
@@ -233,3 +234,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

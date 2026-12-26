@@ -60,18 +60,33 @@ def lane_pure_suite(kind):
             return {'name': kind, 'passed': 0, 'total': 0, 'rc': rc, 'wall_ms': ms, 'under_1s': False, 'stderr': err[-500:], 'stdout': out[-1000:], 'parse_error': str(e)}
     if kind == 'unit_tests':
         files = sorted(glob.glob(os.path.join(ROOT, 'tool', 'unit', '*.test.mjs')))
-        rc, ms, out, err = run_cmd([NODE, '--test', '--experimental-test-isolation=none', '--test-concurrency=16'] + files, timeout_s=30)
-        text = out + '\n' + err
-        stats = {}
-        for line in text.splitlines():
-            for k in ('tests', 'pass', 'fail'):
-                if line.startswith(f'# {k} '):
-                    stats[k] = int(line.split()[-1])
-        total = stats.get('tests', 0)
-        failed = stats.get('fail', 1 if rc else 0)
-        if rc != 0:
-            open(os.path.join(REPORTS, 'unit_failure_output.txt'), 'w').write(text)
-        return {'name': kind, 'passed': stats.get('pass', 0), 'total': total, 'failed': failed, 'rc': rc, 'wall_ms': ms, 'under_1s': ms < 1000 and rc == 0}
+        # 5 parallel shards: Node's single-process runner serializes files even with --test-concurrency,
+        # so true multi-process sharding keeps the entire 168-test suite under the <1s pure-logic budget on Windows.
+        shards = [files[i::5] for i in range(5)]
+        shards = [g for g in shards if g]
+        def _run_shard(group):
+            return run_cmd([NODE, '--test', '--test-concurrency=32'] + group, timeout_s=30)
+        t0 = time.perf_counter()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(shards)) as ex:
+            results = list(ex.map(_run_shard, shards))
+        ms = round((time.perf_counter() - t0) * 1000, 1)
+        stats = {'tests': 0, 'pass': 0, 'fail': 0}
+        bad_rc = 0
+        texts = []
+        for rc_s, _ms_s, o, e in results:
+            if rc_s != 0:
+                bad_rc = 1
+            txt = o + '\n' + e
+            texts.append(txt)
+            for line in txt.splitlines():
+                for k in ('tests', 'pass', 'fail'):
+                    if line.startswith(f'# {k} '):
+                        stats[k] += int(line.split()[-1])
+        total = stats['tests']
+        failed = stats['fail'] + (1 if bad_rc and stats['fail'] == 0 else 0)
+        if bad_rc:
+            open(os.path.join(REPORTS, 'unit_failure_output.txt'), 'w', encoding='utf-8').write('\n'.join(texts))
+        return {'name': kind, 'passed': stats['pass'], 'total': total, 'failed': failed, 'rc': bad_rc, 'wall_ms': ms, 'under_1s': ms < 1000 and bad_rc == 0, 'shards': len(shards)}
     if kind == 'chaos_fuzz':
         rc, ms, out, err = run_cmd([NODE, 'tool/chaos/run_chaos_node.mjs'], timeout_s=30)
         try:
@@ -247,7 +262,7 @@ def main():
 
     # ---- Tier 2: parallel browser E2E + regression in ProcessPoolExecutor ----
     browser_jobs = []
-    for name in ['e2e_pg_lifecycle', 'e2e_pg_privacy_storage', 'e2e_pg_localhttp_i18n', 'e2e_pg_sizes_offline', 'e2e_mock_isolation_guard', 'e2e_pg_mirrors_cn', 'e2e_pg_sota_models_sampling', 'e2e_pg_sota_markdown_actions', 'e2e_pg_sota_sessions_builtin', 'e2e_pg_fullscreen_plugins', 'e2e_pg_md_math_kv_sota', 'e2e_releases_changelog', 'e2e_download_prerelease']:
+    for name in ['e2e_pg_lifecycle', 'e2e_pg_privacy_storage', 'e2e_pg_localhttp_i18n', 'e2e_pg_sizes_offline', 'e2e_mock_isolation_guard', 'e2e_pg_mirrors_cn', 'e2e_pg_sota_models_sampling', 'e2e_pg_sota_markdown_actions', 'e2e_pg_sota_sessions_builtin', 'e2e_pg_fullscreen_plugins', 'e2e_pg_md_math_kv_sota', 'e2e_releases_changelog', 'e2e_download_prerelease', 'e2e_market']:
         browser_jobs.append(('script', f'tool/e2e/{name}.py', name))
     if not args.skip_regression:
         browser_jobs.extend([

@@ -1,13 +1,72 @@
 {
   "schema": "ollamax-web-releases/v1",
   "installerBaseline": "v0.0.0.1-beta2",
-  "currentWebSeq": 1,
+  "currentWebSeq": 2,
   "numberingRule": {
     "format": "{installerTag}-web.{webSeq}",
     "noteZh": "客户端基线 v0.0.0.1-beta2 对应 GitHub 安装包 Release tag；同一客户端基线内网页每次迭代递增 -web.X，切换客户端基线时 -web.X 重置为 web.1 并将旧基线现役构建完整封存（旧编号版永久可按全名或哈希反查，裸写 web.X 优先命中当前基线）。哈希 buildId 由页面内容计算，精确定位每一次构建。",
     "noteEn": "Installer baseline v0.0.0.1-beta2 matches the GitHub installer Release tag. Within one baseline web iterations increment -web.X; switching baseline resets -web.X to web.1 and seals the previous live build intact. Bare web.X prefers the current baseline; hashes pinpoint exact builds."
   },
   "releases": [
+    {
+      "id": "web-2",
+      "kind": "release",
+      "baseline": "v0.0.0.1-beta2",
+      "lineageOrder": 3,
+      "webSeq": 2,
+      "version": "v0.0.0.1-beta2-web.2",
+      "shortVersion": "web.2",
+      "label": "v0.0.0.1-beta2-web.2",
+      "date": "2026-12-26",
+      "timeText": "2026-12-26 17:25",
+      "isMultiPage": true,
+      "isLiveBuild": true,
+      "title": {
+        "zh": "上线插件市场：11 个插件、5 个真实可运行示例与完整插件管理",
+        "en": "Plugin Market launch: 11 plugins, 5 runnable samples & full plugin management"
+      },
+      "summary": {
+        "zh": "上线插件市场：11 个插件、5 个真实可运行示例与完整插件管理（v0.0.0.1-beta2 第 2 次网页迭代）",
+        "en": "Plugin Market launch: 11 plugins, 5 runnable samples & full plugin management (v0.0.0.1-beta2 web iteration #2)"
+      },
+      "buildId": null,
+      "pages": null,
+      "zipFile": null,
+      "zipSha256": null,
+      "indexSha256": null,
+      "changes": [
+        {
+          "type": "feat",
+          "zh": "新增独立插件市场页 market.html（第 8 页，全站 7 链导航）：11 个插件 = 3 个内置推理引擎（WebGPU/WebLLM、本地 OpenAI 端点、Chrome 内置 AI，深链直达试玩页）+ 5 个浏览器沙箱可运行示例 + 3 个诚实标注「桌面端插件系统落地后开放」的路线图条目",
+          "en": "Added standalone Plugin Market page market.html (8th page, 7-link site nav): 11 plugins = 3 built-in engines (WebGPU/WebLLM, local OpenAI endpoint, Chrome Built-in AI — deep-linking into the playground) + 5 real browser-sandbox runnable samples + 3 honestly labeled roadmap entries"
+        },
+        {
+          "type": "feat",
+          "zh": "5 个真实可运行的示例插件：Token 估算器（字符/中文/英文词/Token 启发式实时统计）、JSON 诊断医生（语法校验 + 精确行列定位 + 结构统计 + 格式化/压缩/复制）、Markdown 大纲提取（忽略代码块、锚点去重）、提示词模板工坊（任务/语气/格式/语言结构化模板）、护眼纸感主题（真正切换全站配色）",
+          "en": "Five genuinely runnable sample plugins: Token Meter (live chars/CJK/Latin words/token heuristic), JSON Doctor (validation, exact line+column errors, structural stats, pretty/minify/copy), Markdown Outline (fence-aware heading outline with deduped slugs), Prompt Studio (structured prompt templates by task/tone/format/language), and Paper Theme (really repaints the whole site)"
+        },
+        {
+          "type": "feat",
+          "zh": "完整插件管理：一键安装/运行/停用/启用/卸载、我的插件列表、统计条实时刷新、本地持久化（localStorage ollamax-plugins-v1，仅存本机不上传）、跨标签页同步、二次确认重置（3.2 秒自动撤回）；纸感主题跨页面生效并在停用/卸载后立即还原",
+          "en": "Full plugin management: one-click install/run/disable/enable/uninstall, My plugins list, live stats bar, local-only persistence (localStorage ollamax-plugins-v1, never uploaded), cross-tab sync, two-step reset with 3.2s auto-disarm; Paper Theme persists across pages and restores instantly on disable/uninstall"
+        },
+        {
+          "type": "feat",
+          "zh": "目录体验：多关键词实时搜索、分类筛选（全部/推理引擎/提示词/工具/主题/Agent）、只看已安装（内置引擎始终计入）、名称排序、空状态一键清空筛选、复制插件 manifest 模板；全部动态 DOM 仅用 createElement/textContent，零 innerHTML",
+          "en": "Catalog UX: multi-token live search, category filters (All/Engines/Prompts/Tools/Themes/Agent), installed-only (built-in engines always count), name sorting, empty-state clear filters, copy manifest template; all dynamic DOM uses createElement/textContent only, zero innerHTML"
+        },
+        {
+          "type": "fix",
+          "zh": "修复浏览器缓存导致的更新延迟体验：插件市场沿用按页 buildId 指纹与静默预取机制，刷新即换上新版界面；中英文切换时同步清理旧语言 toast 并重渲染插件卡片/试玩台；修复停用插件的「运行」入口现在会展示未启用提示并可一键安装并运行",
+          "en": "Fixed stale-cache and i18n edge cases: Plugin Market uses per-page buildId fingerprints with silent prefetch so refresh always shows the new UI; language switches clear stale-language toasts and rerender cards/runner; running a disabled plugin now opens a clear not-enabled state with one-click enable-and-run"
+        },
+        {
+          "type": "improve",
+          "zh": "测试与工程质量升级：新增 18-market-logic 纯逻辑单测（manifest 校验、hostile 状态清洗、筛选/统计、JSON 错误行列、Markdown 大纲、提示词模板）与 e2e_market 64 项全流程 E2E；全量单测改为 5 进程分片并行稳定压进 1 秒内，静态守卫/混沌/E2E 全部适配 8 页与独立 market 分包隔离",
+          "en": "Testing & engineering: added 18-market-logic pure unit tests (manifest validation, hostile state normalization, filtering/stats, JSON error line/column, Markdown outline, prompt templates) and 64-check e2e_market; unit suite now runs 5 parallel shards under the 1-second budget; guards/chaos/E2E updated for 8 pages and isolated market bundle"
+        }
+      ]
+    },
     {
       "id": "beta2-web-1",
       "kind": "release",
@@ -20,7 +79,7 @@
       "date": "2026-12-26",
       "timeText": "2026-12-26 12:04",
       "isMultiPage": true,
-      "isLiveBuild": true,
+      "isLiveBuild": false,
       "title": {
         "zh": "基线切换 v0.0.0.1-beta2、网页序号重置 web.1，安装包哈希与预发布状态彻底解耦",
         "en": "Baseline switch to v0.0.0.1-beta2, web sequence reset to web.1, installer hash & pre-release state decoupled"
@@ -29,8 +88,16 @@
         "zh": "客户端基线切换至 v0.0.0.1-beta2，-web.X 重置为 web.1。",
         "en": "Installer baseline switched to v0.0.0.1-beta2; -web.X resets to web.1."
       },
-      "buildId": null,
-      "pages": null,
+      "buildId": "12303e7340628b28",
+      "pages": {
+        "index.html": "2af80b8fba7c0b44",
+        "playground.html": "7bfcfc999876902a",
+        "download.html": "9db329ea98e37186",
+        "blueprint.html": "e708a86a978d7986",
+        "brand.html": "45ef1c43e09fbfc3",
+        "settings.html": "e9809475755376ad",
+        "releases.html": "720ccffab7d67148"
+      },
       "zipFile": null,
       "zipSha256": null,
       "indexSha256": null,
@@ -65,7 +132,8 @@
           "zh": "同步 GitHub ollamax/ollamax main 最新真实提交快照至 #28（ca02abe9，含 #27 /api/tags 无 TTL 快照缓存、#28 Local API 与 CLI 推理调参），蓝图页实时状态与安装包对齐说明同步更新",
           "en": "Sync real main commit snapshot through #28 (ca02abe9, including #27 /api/tags no-TTL snapshot cache and #28 Local API + CLI tuning), update blueprint live installer status note"
         }
-      ]
+      ],
+      "sealedAt": "2026-12-26 17:25"
     },
     {
       "id": "web-1",

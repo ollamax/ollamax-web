@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from test_server import SiteState, start_server  # noqa: E402
 from e2e_base import CHROMIUM as BROWSER_PATH  # noqa: E402
 
-ROOT = os.environ.get('OLLAMAX_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('OLLAMAX_ROOT') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DIST = os.path.join(ROOT, 'dist')
 CUR_TAG = json.load(open(os.path.join(DIST, 'version.json'), encoding='utf-8'))['tag']
 

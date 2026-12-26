@@ -1,6 +1,6 @@
 # AGENTS.md — Ollamax 官网（`ollamax/ollamax-web`）
 
-Ollamax 官网的唯一源码仓库：多页静态站点（7 个 HTML）+ 双轨版本指纹（`ollamax-build-fingerprint/v1`）+ 浏览器 WebGPU / WebLLM 本地推理实验室。主程序在另一个仓库 `ollamax/ollamax`，**不在这里修改**。
+Ollamax 官网的唯一源码仓库：多页静态站点（8 个 HTML，含独立插件市场 market.html）+ 双轨版本指纹（`ollamax-build-fingerprint/v1`）+ 浏览器 WebGPU / WebLLM 本地推理实验室。主程序在另一个仓库 `ollamax/ollamax`，**不在这里修改**。
 
 ## 权威源码与构建
 

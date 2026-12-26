@@ -4,13 +4,14 @@ Ollamax Web · Multi-Page Deterministic Builder
 =============================================
 Reads src/partials + src/pages/*.body.html + src/{styles,modules,playground,core}
 Outputs a decoupled multi-page static site into dist/:
-  index.html, playground.html, download.html, blueprint.html, brand.html, settings.html, releases.html
+  index.html, playground.html, market.html, download.html, blueprint.html, brand.html, settings.html, releases.html
   assets/site.<hash>.css          (shared CSS + subset hand fonts — cached once across pages)
   assets/site.<hash>.js           (i18n/theme + guard logic + workbench UI + site glue — cached once)
   assets/playground.<hash>.js     (WebLLM playground engine bundle — ONLY on playground.html)
   assets/blueprint.<hash>.js      (commits logic + live main feed — ONLY on blueprint.html)
   assets/settings.<hash>.js       (standalone settings page controller — ONLY on settings.html)
   assets/releases.<hash>.js       (changelog & hash lookup controller — ONLY on releases.html)
+  assets/market.<hash>.js       (plugin market logic + sample plugins + controller — ONLY on market.html)
   version.json                    (per-page fingerprints `pages` map + global `buildId` + dual-track webVersion)
 
 Dual-track & fingerprint contract:
@@ -97,7 +98,7 @@ BASE_ROUTE_JS = (
     "if(p.slice(-5)==='.html'){b=p.slice(0,p.lastIndexOf('/')+1);}"
     "else if(isRoot){b=p.slice(-1)==='/'?p:p+'/';}"
     "else if(p.slice(-1)==='/'){var s=p.slice(0,-1).split('/').pop();"
-    "b=/^(download|playground|blueprint|brand|settings|releases)$/.test(s)?p.slice(0,-(s.length+1))+'/':p;}"
+    "b=/^(download|playground|market|blueprint|brand|settings|releases)$/.test(s)?p.slice(0,-(s.length+1))+'/':p;}"
     "else{b=p;}"
     "var el=document.createElement('base');el.href=location.origin+b;document.head.insertBefore(el,document.head.firstChild);"
     "})();"
@@ -116,6 +117,8 @@ ANTI_FOUC_JS = (
     "var l=ls('ollamax-lang')||'system';"
     "var effL=l==='system'?(((navigator.languages&&navigator.languages[0])||navigator.language||'zh').toLowerCase().indexOf('zh')===0?'zh':'en'):l;"
     "root.setAttribute('lang',effL==='zh'?'zh-CN':'en');"
+    "var pp=false;try{var pr=JSON.parse(ls('ollamax-plugins-v1')||'null');pp=!!(pr&&pr.installed&&pr.installed['paper-theme']&&pr.installed['paper-theme'].enabled===true);}catch(e){}"
+    "if(pp)root.setAttribute('data-plugin-theme','paper');"
     "})();"
 )
 
@@ -237,6 +240,11 @@ def build():
     guard_js = read_text('modules/guard/version_guard.js')
     releases_page_js = read_text('modules/releases/releases-page.js')
     ns_rel = bundle_esm([os.path.join(SRC, 'modules/releases/logic.mjs')], 'OllamaxReleaseLogic', SRC)
+    market_page_js = read_text('modules/market/market-page.js')
+    ns_mkt = bundle_esm([
+        os.path.join(SRC, 'modules/market/logic.mjs'),
+        os.path.join(SRC, 'modules/market/sample-plugins.mjs')
+    ], 'OllamaxMarket', SRC)
 
     bundles = {
         'site': '\n;\n'.join([ns_i18n, ns_guard, i18n_js, app_js, site_common_js]),
@@ -244,6 +252,7 @@ def build():
         'blueprint': '\n;\n'.join([ns_commit, commits_js, read_text('modules/blueprint/plugin-slots.js')]),
         'settings': settings_page_js,
         'releases': ns_rel + '\n;\n' + releases_page_js,
+        'market': ns_mkt + '\n;\n' + market_page_js,
     }
 
     # Native V8 SourceTextModule syntax check for all .mjs files
@@ -317,6 +326,7 @@ def build():
         '/* Browser WebGPU / WebLLM Playground */', read_text('styles/playground.css'),
         '/* Multi-page IA components */', read_text('styles/pages.css'),
         '/* Releases & hash lookup */', read_text('styles/releases.css'),
+        '/* Plugin Market & paper theme plugin */', read_text('styles/market.css'),
     ])
     css_file = f'site.{sha16(css_full)[:10]}.css'
 
@@ -560,6 +570,15 @@ def build():
             assert len(soup.select('main h1')) == 1, 'releases.html must have exactly one main h1'
         else:
             assert 'releases' not in loaded_js, f'{page_file} must NOT load releases bundle!'
+        if page_file == 'market.html':
+            assert 'market' in loaded_js, 'market.html missing market bundle'
+            assert soup.select_one('#mktGrid') and soup.select_one('#mktRunnerBody') and soup.select_one('#mktSearch') and soup.select_one('#mktInstalledList') and soup.select_one('#mktSpec')
+            assert len(soup.select('main h1')) == 1, 'market.html must have exactly one main h1'
+            assert len(soup.select('[data-mkt-cat]')) == 6, 'market.html category chips missing'
+            assert len(soup.select('.mkt-spec-card')) == 3, 'market.html spec cards missing'
+            assert soup.select_one('#mktResetBtn') and soup.select_one('#mktCopyManifest') and soup.select_one('#mktToast')
+        else:
+            assert 'market' not in loaded_js, f'{page_file} must NOT load market bundle!'
 
         # Link & cross-page anchor integrity
         for a in soup.find_all('a', href=True):
@@ -683,9 +702,10 @@ def build():
 2. 重新构建：`python3 tool/build.py`。
 3. 用户遇到问题时打开 `releases.html`（顶栏「更新日志」或页脚短哈希直达），粘贴任意页面哈希、全局 buildId 或 Zip SHA-256 即可定位具体构建，查看其后续修复列表并一键复制 Bug 反馈模板。
 
-## 页面清单（7 个独立 HTML）
+## 页面清单（8 个独立 HTML）
 - `index.html` — 首页（产品价值主张、工作台交互橱窗、三大能力入口、最新提交速览、FAQ）
 - `playground.html` — 在线试玩实验室（WebGPU + WebLLM Qwen3，默认魔搭权重源与国内加速源）
+- `market.html` — 插件市场（内置引擎、浏览器可运行示例插件、本机插件管理、全站纸感主题插件与 manifest 规范）
 - `download.html` — 下载与完整性校验（安装包、SHA-256、本机拖拽验真、SBOM）
 - `blueprint.html` — 技术蓝图、引擎与 Agent 架构、插件理念、main 实时提交动态
 - `brand.html` — 六张手绘手稿卡片画廊与名字由来（ollama + X）

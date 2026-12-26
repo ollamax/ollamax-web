@@ -1,13 +1,13 @@
 # Ollamax 官网 · 多页解耦版、双轨版本与哈希溯源（`web.X`）与 WebGPU 本地推理实验室
 
 - **双轨版本契约**：客户端安装包基线 `data-app-version` 对齐 GitHub Release tag 与 `version.json.tag`（当前为 `v0.0.0.1-beta2`，随 `src/data/web_releases.json` 的 `installerBaseline` 切换，下载链接绝不带 `-web.`）；官网页面自身版本为 `data-web-version = v0.0.0.1-beta2-web.X`（每次网页迭代通过 `tool/bump_web.py` 递增 `-web.X`，切换基线时重置为 `web.1`）。`version.json` 同时保留 `tag`/`version` 安装包字段与 `webVersion`/`webSeq`/`installerVersion` 网页字段，彻底解决「网页迭代快但版本号不变」的追溯难题。
-- **多页架构**：废除单 HTML 长滚动堆叠，拆分为 **7 个独立页面 + 顶部 6 个平级直链**，对标 Ollama / Linear / GitHub 的官网信息架构；每页只加载自己需要的脚本分包。
+- **多页架构**：废除单 HTML 长滚动堆叠，拆分为 **8 个独立页面 + 顶部 7 个平级直链**，对标 Ollama / Linear / GitHub 的官网信息架构；每页只加载自己需要的脚本分包。
 - **离线即开**：`dist/`（或 Zip 根目录）下的任意 `.html` 双击即可在 `file://` 离线打开；通过 HTTP(S) 访问时自动启用按页指纹信标与「静默预取、下次刷新/手动换新」防缓存机制。
 
 ## 仓库结构（开源）
 
 - `src/` — 权威源码：`partials/`、`pages/`、`modules/`、`styles/`、`playground/`、`core/`、`data/`、`fonts/`（开源手书字体，SIL OFL，见 `src/fonts/README.md`）、`tests/`。
-- `dist/` — 由 `python3 tool/build.py` 确定性地生成的多页静态站点（7 个 HTML + `assets/` + `version.json` + `README.md`），可直接 `file://` 离线打开或任意静态托管。
+- `dist/` — 由 `python3 tool/build.py` 确定性地生成的多页静态站点（8 个 HTML + `assets/` + `version.json` + `README.md`），可直接 `file://` 离线打开或任意静态托管。
 - `tool/` — 构建器、双轨版本/发布元数据引擎、静态守卫 G1–G7、守卫变异自测、单元/混沌/性能/回归/E2E/压测、并行编排器 `run_all.py` 与确定性打包器 `package_zip.py`（细节见 `tool/README.md` 与 `docs/TESTING_ARCHITECTURE.md`）。
 - `audit/` — 自包含的离线审计与发布完整性工具链（静态守卫 / 单元测试 / 双轨版本与发行元数据引擎 / 离线 SHA-256 校验），可独立使用，用法见 `audit/README.md`；CI 为 `.github/workflows/audit-ci.yml`。
 - `docs/` — 测试方法论白皮书 `TESTING_ARCHITECTURE.md`、Kimi 前端逆向研究，以及真实 Windows GPU（Intel Arc）非 Mock WebLLM 实测记录与截图（`docs/verification/real-webllm-windows.md`）。
@@ -15,12 +15,13 @@
 - **GitHub Pages**：推送到 `main` 后由 `.github/workflows/pages.yml` 自动重建并发布 `dist/` 到 <https://ollamax.github.io/ollamax-web/>。
 - **环境变量（跨平台）**：`OLLAMAX_ROOT`（项目根目录，默认按脚本位置自动推导）、`OLLAMAX_CHROMIUM`（Chrome/Chromium 可执行文件，默认自动探测 Linux / macOS / Windows 系统 Chrome）、`OLLAMAX_NODE`（Node.js 22 可执行文件，默认 PATH 中的 `node`）。Python 依赖见 `requirements.txt`。
 
-## 七个页面与职责
+## 八个页面与职责
 
 | 文件 | `data-page` | 页面职责 | 额外脚本分包（共享 `site.*.js` 之外） |
 | --- | --- | --- | --- |
 | `index.html` | `home` | 首屏品牌与工作台四视图预览（对话/引擎/商店/API）、3 张核心能力卡、网页试玩入口横幅、手稿品牌引子、`main` 最新 3 条提交本地快照（不发 GitHub API 请求）、FAQ、下载 CTA | 无 |
 | `playground.html` | `playground` | WebGPU + WebLLM（Qwen3 0.6B/1.7B/4B）浏览器直接推理与本地端点直连、权重源/推理库源切换、**全屏对话模式**（`?fs=1` 深链 / `Esc` 退出、全屏内快捷切换模型与引擎、Kimi 式宽输入卡与凹槽小抽屉）、**SOTA Markdown 富文本（GFM 表格/嵌套与任务列表/多反引号代码/原生 MathML 公式/多语言语法高亮/流式增量块渲染）**、**WebLLM KV 前缀缓存复用指示器（`#pgKvBadge`）**、缓存与聊天记录管理 | `playground.*.js`（仅此页加载） |
+| `market.html` | `market` | **插件市场（可运行 Demo）**：11 个插件 = 3 个内置推理引擎（WebGPU/WebLLM、本地 OpenAI 端点、Chrome 内置 AI，深链直达试玩页）+ 5 个浏览器沙箱真实可运行示例（Token 估算器、JSON 诊断医生、Markdown 大纲提取、提示词模板工坊、全站护眼纸感主题）+ 3 个诚实路线图条目；支持安装/运行/停用/启用/卸载、我的插件、实时搜索、分类筛选、只看已安装、名称排序、二次确认重置、manifest 模板复制；安装状态仅存本机 `localStorage: ollamax-plugins-v1`，零上传 | `market.*.js`（仅此页加载） |
 | `download.html` | `download` | **对标 Ollama / LM Studio / VS Code 重构的下载工作台**：OS 自动识别与规格联动卡、单一明确主按钮（macOS/Linux 如实说明当前无安装包并引导 main 提交/网页试玩，绝不放假下载钮）、供应链 SHA-256 哈希折叠抽屉、**100% 本机 `crypto.subtle` 拖拽/选文件验真（零上传）**、安装说明与 FAQ | 无 |
 | `blueprint.html` | `blueprint` | 架构蓝图、**「一切皆插件」专区（致敬 DeepSeek Harness / Cordis，3 引擎槽位切换与可交互热插拔演示，深链直达试玩全屏）**、实时 `main` 提交概览（GitHub Commits API + 10 条快照兜底）、Agent/轨迹演示 | `blueprint.*.js`（仅此页加载） |
 | `brand.html` | `brand` | 品牌起源、手绘羊驼与 **6 张手稿卡片画廊**（含跨页动作直达 `?try=` 联动） | 无 |
@@ -29,7 +30,7 @@
 
 ## 指纹与防缓存契约（`ollamax-build-fingerprint/v1`）
 
-- `version.json` 同时携带全局 `buildId`（16 位十六进制）与按页映射 `pages['<page>.html']`（各 16 位）。每个 HTML 的 `<html data-build-id>` 等于**本页** `pages` 指纹：只改 `download.html` 不会触发其他 6 页的更新。`releases.html` 通过内嵌其余各页 `livePages` 映射在浏览器端用纯 JS 同步 SHA-256 实时复算全局 `buildId`（与 `version.json.buildId` 完全一致，避免本页哈希自引用循环）。
+- `version.json` 同时携带全局 `buildId`（16 位十六进制）与按页映射 `pages['<page>.html']`（各 16 位）。每个 HTML 的 `<html data-build-id>` 等于**本页** `pages` 指纹：只改 `download.html` 不会触发其他 7 页的更新。`releases.html` 通过内嵌其余各页 `livePages` 映射在浏览器端用纯 JS 同步 SHA-256 实时复算全局 `buildId`（与 `version.json.buildId` 完全一致，避免本页哈希自引用循环）。
 - 守卫逻辑：后台请求 `version.json?_t=<ts>`（`cache: 'no-store'`）→ 本页指纹一致则静默不动；不一致则后台静默预取该页 HTML 与新引用资源存入浏览器 HTTP 缓存 → 下次正常导航/刷新直接读缓存换新，**绝不打断当前页面状态、不弹窗、不篡改地址栏**（含 `<base>`、`?sharecode=`、`#hash` 场景）。
 - 手动更新：设置页版本面板出现新版本就绪状态与「立即启用新版本」按钮；主题、语言等个人偏好跨刷新与深度清理均保留，模型权重缓存（`webllm*`）不受深度清理误伤。
 
@@ -37,10 +38,10 @@
 
 **不要直接编辑 `dist/` 下的生成文件。** 修改以下源码后执行 `python3 tool/build.py` 原子重建 `dist/`：
 
-- `src/partials/`：`sprite.html`（共享 SVG 图标与手绘图形符号）、`header.html`（顶栏 6 直链 + `web.X` 徽标链接 + 移动抽屉）、`footer.html`（7 页字节一致静态标记 + 运行时增强 `#shortHash` 溯源链接）。
-- `src/pages/`：`pages.json`（7 页路由/标题/bundle 配置）与 `<name>.body.html`（各页主体内容）。
+- `src/partials/`：`sprite.html`（共享 SVG 图标与手绘图形符号）、`header.html`（顶栏 7 直链 + `web.X` 徽标链接 + 移动抽屉）、`footer.html`（8 页字节一致静态标记 + 运行时增强 `#shortHash` 溯源链接）。
+- `src/pages/`：`pages.json`（8 页路由/标题/bundle 配置）与 `<name>.body.html`（各页主体内容）。
 - `src/data/web_releases.json`：双轨版本账本与真实历史构建哈希档案（`webSeq` 显式存储以保证 `build.py` 字节可复现，**不在构建时隐式自增**）。
-- `src/modules/`、`src/styles/`：按业务解耦的 JS 模块与样式（含 `src/modules/releases/logic.mjs` 零 DOM 纯检索/SHA-256/统计引擎与 `releases-page.js` 控制器）；构建器负责 ESM 确定性打包、手书字体子集化并内嵌进共享 CSS、SVG 驼峰属性还原、V8 语法检查、死链/嵌套 `<a>`/ID 唯一/脚本解耦断言、内容哈希命名 `assets/` 与按页 `buildId` 计算。
+- `src/modules/`、`src/styles/`：按业务解耦的 JS 模块与样式（含 `src/modules/releases/logic.mjs` 零 DOM 纯检索/SHA-256/统计引擎与 `releases-page.js` 控制器；插件市场为 `src/modules/market/logic.mjs` + `sample-plugins.mjs` + `market-page.js`，全部动态 DOM 仅 createElement/textContent 零 innerHTML）；构建器负责 ESM 确定性打包、手书字体子集化并内嵌进共享 CSS、SVG 驼峰属性还原、V8 语法检查、死链/嵌套 `<a>`/ID 唯一/脚本解耦断言、内容哈希命名 `assets/` 与按页 `buildId` 计算。
 - `src/template.html` 与 `tool/legacy/make_pages.py` 为最初从单页抽取的遗留参考（已归档并加防误执行退出），正常迭代**绝不运行**它覆盖手工维护的 partials。
 
 ### 每次网页迭代的标准发布流程
@@ -78,8 +79,8 @@ python3 tool/build.py                                                     # 原�
 
 ## 测试与交付
 
-- `python3 tool/run_all.py --workers 2 --full`：一键运行纯逻辑 `<1s` 三线（单测 `tool/unit/*.test.mjs` / 6 组静态守卫 G1–G7 与 19 个变异自测 / 10 域确定性种子混沌模糊）→ 多进程并行浏览器 E2E（含 Markdown/KV 专项 `e2e_pg_md_math_kv_sota.py`、双轨版本与哈希检索专属 `e2e_releases_changelog.py`）与多页功能/指纹守卫回归 → 分片多进程全尺寸压测 → `--full` 时追加真实非 Mock WebLLM（SwiftShader 软件 WebGPU）隔离验证车道。详见 `tool/README.md` 与 `TEST_REPORT.md`。
-- `python3 tool/package_zip.py --zip <名字>.zip --release-dir <临时目录>`：确定性打包（Zip 根直接含 7 个 HTML、`assets/`、`version.json`、`README.md` 等），自动做 CRC + SHA256 清单核对 + 全新临时目录解压后在完全断网 `file://` 下遍历 7 页 × 4 尺寸、实测跨页点击与离线 `releases.html` 历史哈希反查。
+- `python3 tool/run_all.py --workers 2 --full`：一键运行纯逻辑 `<1s` 三线（单测 `tool/unit/*.test.mjs` / 6 组静态守卫 G1–G7 与 19 个变异自测 / 10 域确定性种子混沌模糊）→ 多进程并行浏览器 E2E（含 Markdown/KV 专项 `e2e_pg_md_math_kv_sota.py`、双轨版本与哈希检索专属 `e2e_releases_changelog.py`、插件市场全流程 `e2e_market.py`）与多页功能/指纹守卫回归 → 分片多进程全尺寸压测 → `--full` 时追加真实非 Mock WebLLM（SwiftShader 软件 WebGPU）隔离验证车道。详见 `tool/README.md` 与 `TEST_REPORT.md`。
+- `python3 tool/package_zip.py --zip <名字>.zip --release-dir <临时目录>`：确定性打包（Zip 根直接含 8 个 HTML、`assets/`、`version.json`、`README.md` 等），自动做 CRC + SHA256 清单核对 + 全新临时目录解压后在完全断网 `file://` 下遍历 8 页 × 4 尺寸、实测跨页点击与离线 `releases.html` 历史哈希反查。
 - `docs/`：测试方法论白皮书与 Kimi 前端逆向拆解报告（含原始证据）。
 - `audit/`：独立的审计核心（6 项静态守卫、31 项单元测试、双轨版本/发行元数据引擎、离线 SHA-256 校验），与 `tool/` 的完整测试体系互为补充；CI 见 `.github/workflows/audit-ci.yml`。
 - 跨平台说明：所有脚本默认按自身位置推导项目根目录，无需修改路径；在 Windows 上安装 `requirements.txt` 后，可用系统 Chrome 直接运行浏览器 E2E（`OLLAMAX_CHROMIUM` 可显式指定浏览器路径），真实 WebLLM 验证见 `tool/e2e/e2e_real_webllm.py`（Linux/SwiftShader 可行性车道）与 `tool/e2e/e2e_real_webllm_win.py`（Windows 真 GPU 有头 Chrome 车道，实测记录见 `docs/verification/real-webllm-windows.md`）。

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Multi-page fingerprint & anti-cache guard E2E (T1-T9 preserved + T10 per-page selective fingerprint isolation)."""
-import json, os, re, time, threading
+import json, os, re, sys, time, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib'))
 from e2e_base import CHROMIUM as BROWSER_PATH  # noqa: E402
 
-ROOT = os.environ.get('OLLAMAX_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get('OLLAMAX_ROOT') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DIST = os.path.join(ROOT, 'dist')
 _VJ0 = json.load(open(os.path.join(DIST, 'version.json'), encoding='utf-8'))
 TAG_A = _VJ0['tag']

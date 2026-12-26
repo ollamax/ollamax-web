@@ -25,7 +25,7 @@ import head_boot_guard
 
 from bs4 import BeautifulSoup
 
-EXPECTED_PAGES = {'index.html', 'playground.html', 'download.html', 'blueprint.html', 'brand.html', 'settings.html', 'releases.html'}
+EXPECTED_PAGES = {'index.html', 'playground.html', 'market.html', 'download.html', 'blueprint.html', 'brand.html', 'settings.html', 'releases.html'}
 
 
 def run_all_guards(site_dir=None):
@@ -71,7 +71,7 @@ def run_all_guards(site_dir=None):
     def g1():
         fails = []
         if set(html_files) != EXPECTED_PAGES:
-            fails.append(f'expected 7 multi-page HTML files {sorted(EXPECTED_PAGES)}, found {html_files}')
+            fails.append(f'expected {len(EXPECTED_PAGES)} multi-page HTML files {sorted(EXPECTED_PAGES)}, found {html_files}')
         metrics_pages = []
         navs, footers = [], []
         for f in html_files:

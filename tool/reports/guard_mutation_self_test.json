@@ -27,12 +27,12 @@
     {
       "mutation": "M3 legacy data-web-version attribute",
       "caught": true,
-      "sample_failure": "HTML data-web-version attrs ['1.2.3', 'v0.0.0.1-beta2-web.1'] invalid or != version.json webVersion (v0.0.0.1-beta2-web.1)"
+      "sample_failure": "HTML data-web-version attrs ['1.2.3', 'v0.0.0.1-beta2-web.2'] invalid or != version.json webVersion (v0.0.0.1-beta2-web.2)"
     },
     {
       "mutation": "M4 version.json pages[index.html] fingerprint mismatch",
       "caught": true,
-      "sample_failure": "HTML data-build-id (2af80b8fba7c0b44) != version.json pages[index.html] (0000000000000000)"
+      "sample_failure": "HTML data-build-id (a56140bd672b6cfe) != version.json pages[index.html] (0000000000000000)"
     },
     {
       "mutation": "M5 undefined CSS custom property reference",
@@ -87,7 +87,7 @@
     {
       "mutation": "M15 version.json webVersion inconsistent with webSeq",
       "caught": true,
-      "sample_failure": "webVersion (v0.0.0.1-beta2-web.99) != tag-webSeq (v0.0.0.1-beta2-web.1) or collapsed onto installer tag"
+      "sample_failure": "webVersion (v0.0.0.1-beta2-web.99) != tag-webSeq (v0.0.0.1-beta2-web.2) or collapsed onto installer tag"
     },
     {
       "mutation": "M16 version.json webSeq string type confusion",

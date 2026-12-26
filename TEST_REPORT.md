@@ -68,3 +68,10 @@
 | `sbom.cyclonedx.json` | 600,700 | `b70e0d8d1e008c03157e0f69bb8003db46e2ef1aaff27b69c51592dc8c417b20` | 三方一致 |
 
 备注：`OllamaxSetup.exe.sigstore.json`（8,769 B）与 `ollamax-harden.cyclonedx.json` 已随 Release 挂载，但未列入 `SHA256SUMS.txt`（本报告不做超出来源的签名验证声明，未在本机执行 cosign verify）。历史封存包 `ollamax-web1-dualtrack-changelog.zip` 与 `ollamax-multipage-sota-md-kv.zip` 的 SHA-256 已复核未发生一字节变化。
+
+## 7. v0.0.0.1-beta2-web.2 — 插件市场（Plugin Market）验证记录
+
+- 版本递增：`v0.0.0.1-beta2-web.1`（已上线 7 页构建 `buildId=12303e7340628b28`）以真实 7 页指纹封存；当前构建 `v0.0.0.1-beta2-web.2`，`globalBuildId=f1f874bfe8a372b0`，8 页（index / playground / market / download / blueprint / brand / settings / releases），独立 `market.*.js` 分包仅在 `market.html` 加载。
+- 纯逻辑快速层（`run_all.py --fast-only`）：静态守卫 6/6（~480 ms）、单元测试 168/168（5 进程并行分片，~0.85–0.94 s）、混沌 17,344/17,344（~0.6 s）。
+- 插件市场专项：`e2e_market.py` 64/64（11 卡片 3/5/3 分布、搜索/分类/只看已安装/排序/空状态、安装/刷新持久化/停用/启用/卸载、Token 估算器、JSON 诊断（含第 3 行第 8 列语法定位）、Markdown 大纲（围栏忽略/锚点去重）、提示词工坊、纸感主题跨页持久与还原、EN 零 CJK、暗色、320–2560px 11 尺寸零溢出、零外部请求、零 pageerror）。
+- 回归与发布：`e2e_download_prerelease` 22/22；`e2e_releases_changelog` 59/59；`test_v5_features` 47/47；`test_v5_guard` 28/28；守卫变异自测 37/37；`stress_test.py` 1,539/1,539。修复既有测试在 Windows 上的路径/权限/生日悖论抖动问题后，全量编排器可复现全绿。

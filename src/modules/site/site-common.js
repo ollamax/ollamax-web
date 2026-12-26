@@ -7,6 +7,25 @@
   var RETURN_KEY = 'ollamax-settings-return';
   var RESTORE_KEY = 'ollamax-restore-y';
 
+  /* 0. Site-wide plugin effects: paper-theme plugin repaints every page when enabled in browser-local state */
+  var PLUGIN_STORE_KEY = 'ollamax-plugins-v1';
+  function syncPluginTheme() {
+    var on = false;
+    try {
+      var raw = localStorage.getItem(PLUGIN_STORE_KEY);
+      if (raw) {
+        var st = JSON.parse(raw);
+        var entry = st && st.installed && st.installed['paper-theme'];
+        on = !!(entry && entry.enabled === true);
+      }
+    } catch (e) {}
+    if (on) root.setAttribute('data-plugin-theme', 'paper');
+    else root.removeAttribute('data-plugin-theme');
+  }
+  syncPluginTheme();
+  window.addEventListener('storage', function (e) {
+    if (!e || !e.key || e.key === PLUGIN_STORE_KEY) syncPluginTheme();
+  });
   function settingsUrl(extraQuery) {
     var u = new URL('settings.html', document.baseURI || location.href);
     if (extraQuery) u.search = extraQuery;
@@ -544,3 +563,4 @@
     }
   }
 })();
+

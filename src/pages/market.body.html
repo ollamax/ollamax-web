@@ -1,0 +1,130 @@
+<main id="top" class="mkt-main">
+<section class="mkt-hero" aria-labelledby="mktPageTitle">
+  <div class="container mkt-wrap">
+    <p class="mkt-eyebrow"><span class="mkt-dot" aria-hidden="true"></span><span data-zh="插件市场 · 万物皆插件" data-en="Plugin Market · Everything is a plugin">插件市场 · 万物皆插件</span></p>
+    <h1 id="mktPageTitle" data-zh="插件市场" data-en="Plugin Market">插件市场</h1>
+    <p class="mkt-lead" data-zh="从推理引擎到提示词、开发工具与主题，Ollamax 把每种能力都做成可安装、可停用、可卸载的插件。下面每一个「可运行示例」都会在浏览器沙箱里真实执行，安装状态只保存在本机，不经过任何服务器。" data-en="From inference engines to prompts, developer tools and themes, Ollamax turns every capability into an installable, toggleable, removable plugin. Every runnable sample below executes for real inside a browser sandbox, and install state stays on this device — never on a server.">从推理引擎到提示词、开发工具与主题，Ollamax 把每种能力都做成可安装、可停用、可卸载的插件。下面每一个「可运行示例」都会在浏览器沙箱里真实执行，安装状态只保存在本机，不经过任何服务器。</p>
+    <div class="mkt-hero-actions">
+      <a class="btn btn-amber btn-sm" href="#mktCatalog" data-zh="浏览全部插件" data-en="Browse catalog">浏览全部插件</a>
+      <a class="btn btn-outline btn-sm" href="#mktRunnerPanel" data-zh="打开试玩台" data-en="Open sandbox runner">打开试玩台</a>
+      <a class="btn btn-outline btn-sm" href="#mktSpec" data-zh="查看插件规范" data-en="Read the manifest spec">查看插件规范</a>
+    </div>
+    <div class="mkt-stats" id="mktStats" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="mkt-section" id="mktCatalog" aria-labelledby="mktCatalogHeading">
+  <div class="container mkt-wrap">
+    <div class="mkt-sec-head">
+      <h2 id="mktCatalogHeading" class="mkt-h2" data-zh="全部插件" data-en="All plugins">全部插件</h2>
+      <p class="mkt-sec-sub" data-zh="内置推理引擎开箱即用；示例插件点「安装插件」即可在这里真实运行；路线图插件诚实标注「规划中」，不提供虚假的安装按钮。" data-en="Built-in engines work out of the box. Press Install on any sample plugin to run it for real right here. Roadmap entries are honestly labelled and never get a fake install button.">内置推理引擎开箱即用；示例插件点「安装插件」即可在这里真实运行；路线图插件诚实标注「规划中」，不提供虚假的安装按钮。</p>
+    </div>
+
+    <div class="mkt-toolbar">
+      <div class="mkt-search-wrap">
+        <label for="mktSearch" class="mkt-sr-only" data-zh="搜索插件" data-en="Search plugins">搜索插件</label>
+        <input type="search" id="mktSearch" class="mkt-search" autocomplete="off" spellcheck="false" placeholder="搜索插件名称、功能或标签…" data-ph-zh="搜索插件名称、功能或标签…" data-ph-en="Search plugin name, feature or tag…" />
+      </div>
+      <label class="mkt-check" for="mktOnlyInstalled">
+        <input type="checkbox" id="mktOnlyInstalled" />
+        <span data-zh="只看已安装" data-en="Installed only">只看已安装</span>
+      </label>
+      <label class="mkt-sort-wrap" for="mktSort">
+        <span data-zh="排序" data-en="Sort">排序</span>
+        <select id="mktSort" class="mkt-select">
+          <option value="featured" data-zh="推荐" data-en="Featured">推荐</option>
+          <option value="name" data-zh="名称 A–Z" data-en="Name A–Z">名称 A–Z</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="mkt-chips" role="group" aria-label="按分类筛选" data-aria-zh="按分类筛选" data-aria-en="Filter by category">
+      <button type="button" class="mkt-chip is-active" data-mkt-cat="all" aria-pressed="true" data-zh="全部" data-en="All">全部</button>
+      <button type="button" class="mkt-chip" data-mkt-cat="engine" aria-pressed="false" data-zh="推理引擎" data-en="Engines">推理引擎</button>
+      <button type="button" class="mkt-chip" data-mkt-cat="prompt" aria-pressed="false" data-zh="提示词" data-en="Prompts">提示词</button>
+      <button type="button" class="mkt-chip" data-mkt-cat="tool" aria-pressed="false" data-zh="工具" data-en="Tools">工具</button>
+      <button type="button" class="mkt-chip" data-mkt-cat="theme" aria-pressed="false" data-zh="主题" data-en="Themes">主题</button>
+      <button type="button" class="mkt-chip" data-mkt-cat="agent" aria-pressed="false" data-zh="Agent" data-en="Agent">Agent</button>
+    </div>
+
+    <div class="mkt-grid" id="mktGrid" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="mkt-section mkt-runner-section" aria-labelledby="mktRunnerHeading">
+  <div class="container mkt-wrap">
+    <div class="mkt-runner-panel" id="mktRunnerPanel">
+      <div class="mkt-runner-head">
+        <div class="mkt-runner-title">
+          <p class="mkt-kicker" data-zh="实时运行 · 本地沙箱" data-en="Live run · local sandbox">实时运行 · 本地沙箱</p>
+          <h2 id="mktRunnerHeading" class="mkt-h2" data-zh="插件试玩台" data-en="Plugin sandbox runner">插件试玩台</h2>
+          <p id="mktRunnerSub" class="mkt-runner-sub" data-zh="安装任意示例插件后，它会在这里真实运行" data-en="Install any sample plugin and it really runs right here">安装任意示例插件后，它会在这里真实运行</p>
+        </div>
+        <span class="mkt-runner-tag mono" data-nolang>sandbox://browser</span>
+      </div>
+      <div class="mkt-runner-body" id="mktRunnerBody"></div>
+    </div>
+  </div>
+</section>
+
+<section class="mkt-section" id="mktMine" aria-labelledby="mktMineHeading">
+  <div class="container mkt-wrap">
+    <div class="mkt-sec-head mkt-sec-head-row">
+      <div>
+        <h2 id="mktMineHeading" class="mkt-h2" data-zh="我的插件" data-en="My plugins">我的插件</h2>
+        <p class="mkt-sec-sub" data-zh="随时启用、停用、卸载或重置。安装状态保存在这台设备的浏览器里，多个标签页之间同步，卸载后立即还原默认外观与行为。" data-en="Enable, disable, remove or reset anytime. Install state lives in this browser on this device, syncs across tabs, and removal restores default appearance and behaviour instantly.">随时启用、停用、卸载或重置。安装状态保存在这台设备的浏览器里，多个标签页之间同步，卸载后立即还原默认外观与行为。</p>
+      </div>
+      <button type="button" class="mkt-danger-btn" id="mktResetBtn" data-zh="重置所有示例插件" data-en="Reset all sample plugins">重置所有示例插件</button>
+    </div>
+    <div class="mkt-installed-list" id="mktInstalledList"></div>
+  </div>
+</section>
+
+<section class="mkt-section" id="mktSpec" aria-labelledby="mktSpecHeading">
+  <div class="container mkt-wrap">
+    <div class="mkt-sec-head">
+      <h2 id="mktSpecHeading" class="mkt-h2" data-zh="插件规范" data-en="Plugin manifest spec">插件规范</h2>
+      <p class="mkt-sec-sub" data-zh="一个插件就是一份 manifest 加一个 run(ctx) 入口。浏览器示例插件运行在无网络、零 HTML 注入的沙箱里；桌面端将沿用同一份清单，扩展到推理引擎、MCP 工具与 Agent。" data-en="A plugin is a manifest plus a single run(ctx) entry. Browser samples run in a network-free sandbox with zero HTML injection; the desktop build will reuse the same manifest for engines, MCP tools and agents.">一个插件就是一份 manifest 加一个 run(ctx) 入口。浏览器示例插件运行在无网络、零 HTML 注入的沙箱里；桌面端将沿用同一份清单，扩展到推理引擎、MCP 工具与 Agent。</p>
+    </div>
+    <div class="mkt-spec-grid">
+      <article class="mkt-spec-card">
+        <h3 data-zh="manifest 清单" data-en="manifest">manifest 清单</h3>
+        <pre class="mkt-spec-code mono" data-nolang>{
+  "schema": "ollamax-plugin-manifest/v1",
+  "id": "my-first-plugin",
+  "version": "1.0.0",
+  "status": "runnable",
+  "category": "tool",
+  "runtime": "browser-sandbox",
+  "permissions": ["none"],
+  "nameZh": "我的第一个插件",
+  "nameEn": "My First Plugin",
+  "entry": "run(ctx)"
+}</pre>
+        <button type="button" class="mkt-mini-btn" id="mktCopyManifest" data-zh="复制 manifest 模板" data-en="Copy manifest template">复制 manifest 模板</button>
+      </article>
+      <article class="mkt-spec-card">
+        <h3 data-zh="生命周期" data-en="Lifecycle">生命周期</h3>
+        <ol class="mkt-spec-list">
+          <li><span data-zh="声明：" data-en="Declare: ">声明：</span><code class="mono" data-nolang>manifest</code><span data-zh=" 写明 id、分类、权限与入口。" data-en=" carries id, category, permissions and entry."> 写明 id、分类、权限与入口。</span></li>
+          <li><span data-zh="安装：" data-en="Install: ">安装：</span><code class="mono" data-nolang>install</code><span data-zh=" 只写入本机浏览器状态，不上传任何数据。" data-en=" only writes local browser state — nothing is uploaded."> 只写入本机浏览器状态，不上传任何数据。</span></li>
+          <li><span data-zh="启用：" data-en="Enable: ">启用：</span><code class="mono" data-nolang>enable</code><span data-zh=" 立即挂载，主题类插件即时改变全站配色。" data-en=" mounts immediately; theme plugins repaint the whole site right away."> 立即挂载，主题类插件即时改变全站配色。</span></li>
+          <li><span data-zh="运行：" data-en="Run: ">运行：</span><code class="mono" data-nolang>run(ctx)</code><span data-zh=" 在沙箱内构建真实交互 UI，只允许 createElement / textContent。" data-en=" builds real interactive UI in the sandbox using createElement / textContent only."> 在沙箱内构建真实交互 UI，只允许 createElement / textContent。</span></li>
+          <li><span data-zh="释放：" data-en="Dispose: ">释放：</span><code class="mono" data-nolang>dispose</code><span data-zh=" / 停用 / 卸载会释放资源并还原默认状态。" data-en=" / disable / remove releases resources and restores defaults."> / 停用 / 卸载会释放资源并还原默认状态。</span></li>
+        </ol>
+      </article>
+      <article class="mkt-spec-card">
+        <h3 data-zh="权限模型与诚实路线图" data-en="Permissions &amp; honest roadmap">权限模型与诚实路线图</h3>
+        <ul class="mkt-spec-list">
+          <li><code class="mono" data-nolang>none</code><span data-zh="：不申请任何权限，纯本地计算。" data-en=": no permissions, pure local computation.">：不申请任何权限，纯本地计算。</span></li>
+          <li><code class="mono" data-nolang>clipboard</code><span data-zh="：仅在点击复制时按需写入剪贴板。" data-en=": writes to clipboard only when you press copy.">：仅在点击复制时按需写入剪贴板。</span></li>
+          <li><code class="mono" data-nolang>local-only</code><span data-zh="：只读写本机数据，不发起云端请求。" data-en=": reads and writes local data only, never calls the cloud.">：只读写本机数据，不发起云端请求。</span></li>
+        </ul>
+        <p class="mkt-spec-honest" data-zh="诚实说明：桌面端插件系统仍在开发中，MCP 工具桥、Skills 技能包与 Agent 编排目前只在本页标注为「规划中」；等桌面端真正落地后，这里会换成真实下载与安装按钮。" data-en="Honest note: the desktop plugin system is still in progress. MCP Bridge, Skill Packs and Agent Runtime stay marked Roadmap here until the desktop build ships — only then will real download and install buttons appear.">诚实说明：桌面端插件系统仍在开发中，MCP 工具桥、Skills 技能包与 Agent 编排目前只在本页标注为「规划中」；等桌面端真正落地后，这里会换成真实下载与安装按钮。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="mkt-toast" id="mktToast" role="status" aria-live="polite"></div>
+</main>
