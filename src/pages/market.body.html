@@ -1,33 +1,48 @@
 <main id="top" class="mkt-main">
 <section class="mkt-hero" aria-labelledby="mktPageTitle">
   <div class="container mkt-wrap">
-    <p class="mkt-eyebrow"><span class="mkt-dot" aria-hidden="true"></span><span data-zh="插件市场 · 万物皆插件" data-en="Plugin Market · Everything is a plugin">插件市场 · 万物皆插件</span></p>
+    <p class="mkt-eyebrow"><span class="mkt-dot" aria-hidden="true"></span><span data-zh="插件市场 · 魔搭 ModelScope 驱动" data-en="Plugin Market · Powered by ModelScope">插件市场 · 魔搭 ModelScope 驱动</span></p>
     <h1 id="mktPageTitle" data-zh="插件市场" data-en="Plugin Market">插件市场</h1>
-    <p class="mkt-lead" data-zh="从推理引擎到提示词、开发工具与主题，Ollamax 把每种能力都做成可安装、可停用、可卸载的插件。下面每一个「可运行示例」都会在浏览器沙箱里真实执行，安装状态只保存在本机，不经过任何服务器。" data-en="From inference engines to prompts, developer tools and themes, Ollamax turns every capability into an installable, toggleable, removable plugin. Every runnable sample below executes for real inside a browser sandbox, and install state stays on this device — never on a server.">从推理引擎到提示词、开发工具与主题，Ollamax 把每种能力都做成可安装、可停用、可卸载的插件。下面每一个「可运行示例」都会在浏览器沙箱里真实执行，安装状态只保存在本机，不经过任何服务器。</p>
+    <p class="mkt-lead" data-zh="这里的插件托管在魔搭 ModelScope 数据集，由社区用户上传与维护。Ollamax 官网负责浏览、下载校验与索引条目生成，Ollamax 桌面端读取同一份 index.json 使用插件——网页只是入口，不保存任何账号令牌。" data-en="Plugins here live in a ModelScope dataset, published and maintained by community authors. This site is the storefront: browse, download, verify hashes and generate index entries, while Ollamax Desktop consumes the same index.json. Nothing is stored on this website and no account token ever touches it.">这里的插件托管在魔搭 ModelScope 数据集，由社区用户上传与维护。Ollamax 官网负责浏览、下载校验与索引条目生成，Ollamax 桌面端读取同一份 index.json 使用插件——网页只是入口，不保存任何账号令牌。</p>
     <div class="mkt-hero-actions">
-      <a class="btn btn-amber btn-sm" href="#mktCatalog" data-zh="浏览全部插件" data-en="Browse catalog">浏览全部插件</a>
-      <a class="btn btn-outline btn-sm" href="#mktRunnerPanel" data-zh="打开试玩台" data-en="Open sandbox runner">打开试玩台</a>
-      <a class="btn btn-outline btn-sm" href="#mktSpec" data-zh="查看插件规范" data-en="Read the manifest spec">查看插件规范</a>
+      <a class="btn btn-amber btn-sm" href="#mktCatalog" data-zh="浏览全部插件" data-en="Browse plugins">浏览全部插件</a>
+      <a class="btn btn-outline btn-sm" href="#mktUpload" data-zh="上传我的插件" data-en="Publish a plugin">上传我的插件</a>
+      <a class="btn btn-outline btn-sm" href="#mktSpec" data-zh="查看插件规范" data-en="Read the spec">查看插件规范</a>
     </div>
     <div class="mkt-stats" id="mktStats" aria-live="polite"></div>
+    <div class="mkt-sync" id="mktSyncMeta">
+      <div class="mkt-sync-main">
+        <span class="mkt-sync-pill" data-zh="魔搭数据集" data-en="ModelScope dataset">魔搭数据集</span>
+        <a class="mkt-sync-link mono" id="mktDatasetLink" href="https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins" target="_blank" rel="noopener" data-nolang>jfjijiogkijijg/ollamax-plugins</a>
+        <span class="mkt-sync-meta"><span data-zh="索引修订" data-en="Index revision">索引修订</span> <code class="mono" id="mktRev" data-nolang>—</code></span>
+        <span class="mkt-sync-meta"><span data-zh="快照同步于" data-en="Snapshot synced">快照同步于</span> <span id="mktSyncedAt">—</span></span>
+      </div>
+      <div class="mkt-sync-actions">
+        <a class="mkt-sync-link" id="mktIndexLink" href="https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/resolve/master/index.json" target="_blank" rel="noopener" data-zh="原始 index.json" data-en="Raw index.json">原始 index.json</a>
+        <a class="mkt-sync-link" href="https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/files" target="_blank" rel="noopener" data-zh="数据集文件" data-en="Dataset files">数据集文件</a>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="mkt-section" id="mktCatalog" aria-labelledby="mktCatalogHeading">
   <div class="container mkt-wrap">
-    <div class="mkt-sec-head">
-      <h2 id="mktCatalogHeading" class="mkt-h2" data-zh="全部插件" data-en="All plugins">全部插件</h2>
-      <p class="mkt-sec-sub" data-zh="内置推理引擎开箱即用；示例插件点「安装插件」即可在这里真实运行；路线图插件诚实标注「规划中」，不提供虚假的安装按钮。" data-en="Built-in engines work out of the box. Press Install on any sample plugin to run it for real right here. Roadmap entries are honestly labelled and never get a fake install button.">内置推理引擎开箱即用；示例插件点「安装插件」即可在这里真实运行；路线图插件诚实标注「规划中」，不提供虚假的安装按钮。</p>
+    <div class="mkt-sec-head mkt-sec-head-row">
+      <div>
+        <h2 id="mktCatalogHeading" class="mkt-h2" data-zh="社区插件" data-en="Community plugins">社区插件</h2>
+        <p class="mkt-sec-sub" data-zh="索引快照来自魔搭数据集，包含插件包 SHA-256 与 Ollamax 版本范围。点开任意卡片可查看完整元数据、下载地址与校验指纹。" data-en="The index snapshot comes from the ModelScope dataset, including package SHA-256 digests and Ollamax version ranges. Open any card for full metadata, download URL and verification fingerprint.">索引快照来自魔搭数据集，包含插件包 SHA-256 与 Ollamax 版本范围。点开任意卡片可查看完整元数据、下载地址与校验指纹。</p>
+      </div>
+      <p class="mkt-result-count" id="mktResultCount" aria-live="polite"></p>
     </div>
 
     <div class="mkt-toolbar">
       <div class="mkt-search-wrap">
         <label for="mktSearch" class="mkt-sr-only" data-zh="搜索插件" data-en="Search plugins">搜索插件</label>
-        <input type="search" id="mktSearch" class="mkt-search" autocomplete="off" spellcheck="false" placeholder="搜索插件名称、功能或标签…" data-ph-zh="搜索插件名称、功能或标签…" data-ph-en="Search plugin name, feature or tag…" />
+        <input type="search" id="mktSearch" class="mkt-search" autocomplete="off" spellcheck="false" placeholder="搜索插件名称、ID、作者或能力…" data-ph-zh="搜索插件名称、ID、作者或能力…" data-ph-en="Search plugin name, ID, author or capability…" />
       </div>
-      <label class="mkt-check" for="mktOnlyInstalled">
-        <input type="checkbox" id="mktOnlyInstalled" />
-        <span data-zh="只看已安装" data-en="Installed only">只看已安装</span>
+      <label class="mkt-check" for="mktOnlyFeatured">
+        <input type="checkbox" id="mktOnlyFeatured" />
+        <span data-zh="只看精选" data-en="Featured only">只看精选</span>
       </label>
       <label class="mkt-sort-wrap" for="mktSort">
         <span data-zh="排序" data-en="Sort">排序</span>
@@ -38,93 +53,163 @@
       </label>
     </div>
 
-    <div class="mkt-chips" role="group" aria-label="按分类筛选" data-aria-zh="按分类筛选" data-aria-en="Filter by category">
-      <button type="button" class="mkt-chip is-active" data-mkt-cat="all" aria-pressed="true" data-zh="全部" data-en="All">全部</button>
-      <button type="button" class="mkt-chip" data-mkt-cat="engine" aria-pressed="false" data-zh="推理引擎" data-en="Engines">推理引擎</button>
-      <button type="button" class="mkt-chip" data-mkt-cat="prompt" aria-pressed="false" data-zh="提示词" data-en="Prompts">提示词</button>
-      <button type="button" class="mkt-chip" data-mkt-cat="tool" aria-pressed="false" data-zh="工具" data-en="Tools">工具</button>
-      <button type="button" class="mkt-chip" data-mkt-cat="theme" aria-pressed="false" data-zh="主题" data-en="Themes">主题</button>
-      <button type="button" class="mkt-chip" data-mkt-cat="agent" aria-pressed="false" data-zh="Agent" data-en="Agent">Agent</button>
-    </div>
-
+    <div class="mkt-chips" id="mktChips" role="group" aria-label="按分类筛选" data-aria-zh="按分类筛选" data-aria-en="Filter by category"></div>
     <div class="mkt-grid" id="mktGrid" aria-live="polite"></div>
   </div>
 </section>
 
-<section class="mkt-section mkt-runner-section" aria-labelledby="mktRunnerHeading">
+<section class="mkt-section" id="mktUpload" aria-labelledby="mktUploadHeading">
   <div class="container mkt-wrap">
-    <div class="mkt-runner-panel" id="mktRunnerPanel">
-      <div class="mkt-runner-head">
-        <div class="mkt-runner-title">
-          <p class="mkt-kicker" data-zh="实时运行 · 本地沙箱" data-en="Live run · local sandbox">实时运行 · 本地沙箱</p>
-          <h2 id="mktRunnerHeading" class="mkt-h2" data-zh="插件试玩台" data-en="Plugin sandbox runner">插件试玩台</h2>
-          <p id="mktRunnerSub" class="mkt-runner-sub" data-zh="安装任意示例插件后，它会在这里真实运行" data-en="Install any sample plugin and it really runs right here">安装任意示例插件后，它会在这里真实运行</p>
-        </div>
-        <span class="mkt-runner-tag mono" data-nolang>sandbox://browser</span>
-      </div>
-      <div class="mkt-runner-body" id="mktRunnerBody"></div>
+    <div class="mkt-sec-head">
+      <p class="mkt-kicker" data-zh="发布者工作台 · 浏览器本地校验" data-en="Publisher studio · local browser validation">发布者工作台 · 浏览器本地校验</p>
+      <h2 id="mktUploadHeading" class="mkt-h2" data-zh="上传并发布你的插件" data-en="Publish your plugin">上传并发布你的插件</h2>
+      <p class="mkt-sec-sub" data-zh="先在浏览器本地校验 ollamax.plugin.json 与 .7z 插件包，自动计算 SHA-256 并生成可直接写入 index.json 的标准条目。确认无误后，由你本人把插件包与 index.json 上传到魔搭数据集即可。" data-en="Validate ollamax.plugin.json and your .7z package locally in the browser, compute SHA-256 automatically and generate a standard entry ready for index.json. When it looks right, upload the package and index.json to the ModelScope dataset yourself.">先在浏览器本地校验 ollamax.plugin.json 与 .7z 插件包，自动计算 SHA-256 并生成可直接写入 index.json 的标准条目。确认无误后，由你本人把插件包与 index.json 上传到魔搭数据集即可。</p>
     </div>
+
+    <div class="mkt-upload-grid">
+      <article class="mkt-upload-card">
+        <div class="mkt-upload-field">
+          <label class="mkt-upload-label" for="mktManifestFile"><span class="mkt-upload-step mono" data-nolang>01</span><span data-zh="选择插件清单 ollamax.plugin.json" data-en="Choose manifest ollamax.plugin.json">选择插件清单 ollamax.plugin.json</span></label>
+          <input type="file" id="mktManifestFile" class="mkt-file" accept=".json,application/json" />
+          <p class="mkt-upload-help" data-zh="字段与 Ollamax 桌面端清单规范一致；文件只在你的浏览器里读取，不会上传。" data-en="Fields follow the Ollamax Desktop manifest contract; the file is read only inside your browser and never uploaded.">字段与 Ollamax 桌面端清单规范一致；文件只在你的浏览器里读取，不会上传。</p>
+        </div>
+        <div class="mkt-upload-field">
+          <label class="mkt-upload-label" for="mktPackFile"><span class="mkt-upload-step mono" data-nolang>02</span><span data-zh="选择插件包 .7z" data-en="Choose the .7z plugin package">选择插件包 .7z</span></label>
+          <input type="file" id="mktPackFile" class="mkt-file" accept=".7z,application/x-7z-compressed" />
+          <p class="mkt-upload-help" data-zh="应通过 ollamax-market pack 生成；浏览器会计算它的 SHA-256 指纹用于桌面端下载校验。" data-en="Generated with ollamax-market pack; the browser computes its SHA-256 fingerprint for desktop download verification.">应通过 ollamax-market pack 生成；浏览器会计算它的 SHA-256 指纹用于桌面端下载校验。</p>
+        </div>
+        <p class="mkt-upload-privacy" data-zh="本地校验：不上传文件、不读取或保存魔搭 Token。真正发布时，请前往魔搭数据集上传 .7z 与更新后的 index.json。" data-en="Local-only validation: files are never uploaded and ModelScope tokens are never read or stored. To publish for real, upload the .7z and updated index.json to the ModelScope dataset.">本地校验：不上传文件、不读取或保存魔搭 Token。真正发布时，请前往魔搭数据集上传 .7z 与更新后的 index.json。</p>
+        <div class="mkt-status-line" id="mktUploadStatus" aria-live="polite" data-zh="请选择清单文件与 .7z 插件包开始校验。" data-en="Choose a manifest file and a .7z package to start validation.">请选择清单文件与 .7z 插件包开始校验。</div>
+        <div class="mkt-upload-actions">
+          <button type="button" class="mkt-btn-primary" id="mktDownloadEntryBtn" disabled data-zh="下载 index-entry.json" data-en="Download index-entry.json">下载 index-entry.json</button>
+          <button type="button" class="mkt-btn-mini" id="mktCopyEntryBtn" disabled data-zh="复制索引条目" data-en="Copy index entry">复制索引条目</button>
+          <button type="button" class="mkt-btn-mini" id="mktCopyStepsBtn" data-zh="复制发布步骤" data-en="Copy publish steps">复制发布步骤</button>
+          <a class="mkt-btn-mini is-accent" href="https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/files" target="_blank" rel="noopener" data-zh="打开魔搭数据集上传" data-en="Open ModelScope dataset">打开魔搭数据集上传</a>
+        </div>
+      </article>
+
+      <article class="mkt-upload-preview" id="mktUploadPreview">
+        <div class="mkt-preview-head">
+          <h3 data-zh="索引条目预览" data-en="Index entry preview">索引条目预览</h3>
+          <span class="mkt-preview-tag mono" data-nolang>format 1</span>
+        </div>
+        <p class="mkt-preview-hint" id="mktUploadHint" data-zh="通过校验后，这里会显示可直接并入 index.json 的条目。" data-en="Once validation passes, the entry ready to merge into index.json appears here.">通过校验后，这里会显示可直接并入 index.json 的条目。</p>
+        <div class="mkt-upload-summary" id="mktUploadSummary" hidden></div>
+        <pre class="mkt-spec-code mono" id="mktUploadEntry" data-nolang hidden></pre>
+      </article>
+    </div>
+
+    <ol class="mkt-upload-steps">
+      <li><span data-zh="编写符合规范的 " data-en="Write a compliant ">编写符合规范的 </span><code class="mono" data-nolang>ollamax.plugin.json</code><span data-zh="，把包内资源放进同一目录。" data-en=" and place packaged resources in the same directory.">，把包内资源放进同一目录。</span></li>
+      <li><span data-zh="打包并生成校验值：" data-en="Pack and generate the digest: ">打包并生成校验值：</span><code class="mono" data-nolang>ollamax-market pack --dir &lt;dir&gt; --out packages/&lt;id&gt;-&lt;version&gt;.7z</code></li>
+      <li><span data-zh="把 " data-en="Upload the ">把 </span><code class="mono" data-nolang>packages/&lt;file&gt;.7z</code><span data-zh=" 与更新后的 " data-en=" and updated "> 与更新后的 </span><code class="mono" data-nolang>index.json</code><span data-zh=" 上传到魔搭数据集。" data-en=" to the ModelScope dataset."> 上传到魔搭数据集。</span></li>
+      <li><span data-zh="官网索引快照会自动同步；下次构建后，新插件即出现在本页并可供 Ollamax 桌面端读取。" data-en="The website snapshot syncs automatically; after the next build the plugin appears here for Ollamax Desktop.">官网索引快照会自动同步；下次构建后，新插件即出现在本页并可供 Ollamax 桌面端读取。</span></li>
+    </ol>
   </div>
 </section>
 
-<section class="mkt-section" id="mktMine" aria-labelledby="mktMineHeading">
+<section class="mkt-section" id="mktDesktop" aria-labelledby="mktDesktopHeading">
   <div class="container mkt-wrap">
-    <div class="mkt-sec-head mkt-sec-head-row">
-      <div>
-        <h2 id="mktMineHeading" class="mkt-h2" data-zh="我的插件" data-en="My plugins">我的插件</h2>
-        <p class="mkt-sec-sub" data-zh="随时启用、停用、卸载或重置。安装状态保存在这台设备的浏览器里，多个标签页之间同步，卸载后立即还原默认外观与行为。" data-en="Enable, disable, remove or reset anytime. Install state lives in this browser on this device, syncs across tabs, and removal restores default appearance and behaviour instantly.">随时启用、停用、卸载或重置。安装状态保存在这台设备的浏览器里，多个标签页之间同步，卸载后立即还原默认外观与行为。</p>
-      </div>
-      <button type="button" class="mkt-danger-btn" id="mktResetBtn" data-zh="重置所有示例插件" data-en="Reset all sample plugins">重置所有示例插件</button>
+    <div class="mkt-sec-head">
+      <h2 id="mktDesktopHeading" class="mkt-h2" data-zh="从网页到 Ollamax 桌面端" data-en="From the web to Ollamax Desktop">从网页到 Ollamax 桌面端</h2>
+      <p class="mkt-sec-sub" data-zh="网页端不做假安装：它负责把插件的元数据、下载地址与 SHA-256 校验完整交到桌面端手里。" data-en="No fake install buttons here: the website hands complete plugin metadata, download URLs and SHA-256 verification over to the desktop app.">网页端不做假安装：它负责把插件的元数据、下载地址与 SHA-256 校验完整交到桌面端手里。</p>
     </div>
-    <div class="mkt-installed-list" id="mktInstalledList"></div>
+    <div class="mkt-flow-grid">
+      <article class="mkt-flow-card">
+        <span class="mkt-flow-num mono" data-nolang>01</span>
+        <h3 data-zh="魔搭托管" data-en="Hosted on ModelScope">魔搭托管</h3>
+        <p data-zh="数据集里只有公开可审计的 index.json 与 packages/*.7z，插件包由作者本人上传，官网不代办、不托管任何 Token。" data-en="The dataset holds only public, auditable index.json and packages/*.7z files. Authors upload packages themselves; this site never handles tokens.">数据集里只有公开可审计的 index.json 与 packages/*.7z，插件包由作者本人上传，官网不代办、不托管任何 Token。</p>
+      </article>
+      <article class="mkt-flow-card">
+        <span class="mkt-flow-num mono" data-nolang>02</span>
+        <h3 data-zh="同一份索引" data-en="One shared index">同一份索引</h3>
+        <p data-zh="网页内置快照与桌面端读取相同 format 1 索引：插件 ID、版本、能力、来源 URL 与 SHA-256 完全一致。" data-en="The embedded snapshot and Ollamax Desktop read the same format-1 index: plugin ID, version, capabilities, source URL and SHA-256 all match.">网页内置快照与桌面端读取相同 format 1 索引：插件 ID、版本、能力、来源 URL 与 SHA-256 完全一致。</p>
+      </article>
+      <article class="mkt-flow-card">
+        <span class="mkt-flow-num mono" data-nolang>03</span>
+        <h3 data-zh="桌面端安装" data-en="Desktop installation">桌面端安装</h3>
+        <p data-zh="Ollamax 桌面端按清单中的能力与权限模型加载插件。桌面端市场入口正在接入这份索引；本页先提供真实可用的浏览、下载、校验与条目生成。" data-en="Ollamax Desktop loads plugins using the capability and permission model declared in their manifests. Its storefront entry is being wired to this index; this page already provides real browsing, downloads, verification and entry generation.">Ollamax 桌面端按清单中的能力与权限模型加载插件。桌面端市场入口正在接入这份索引；本页先提供真实可用的浏览、下载、校验与条目生成。</p>
+      </article>
+    </div>
+    <div class="mkt-honest-strip">
+      <p data-zh="诚实说明：本页不会伪造「一键安装到桌面端」按钮，也不会在浏览器里假装执行 .7z 插件。桌面端就绪后，它会直接读取这里生成的标准索引与插件包。" data-en="Honest note: this page never fakes a one-click desktop install or pretends to execute a .7z plugin in the browser. Once the desktop storefront is ready, it reads the very index and packages generated here.">诚实说明：本页不会伪造「一键安装到桌面端」按钮，也不会在浏览器里假装执行 .7z 插件。桌面端就绪后，它会直接读取这里生成的标准索引与插件包。</p>
+      <div class="mkt-honest-actions">
+        <a class="mkt-mini-btn" href="download.html" data-zh="下载 Ollamax 桌面端" data-en="Download Ollamax Desktop">下载 Ollamax 桌面端</a>
+        <a class="mkt-mini-btn" href="https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins" target="_blank" rel="noopener" data-zh="查看魔搭数据集" data-en="View ModelScope dataset">查看魔搭数据集</a>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="mkt-section" id="mktSpec" aria-labelledby="mktSpecHeading">
   <div class="container mkt-wrap">
     <div class="mkt-sec-head">
-      <h2 id="mktSpecHeading" class="mkt-h2" data-zh="插件规范" data-en="Plugin manifest spec">插件规范</h2>
-      <p class="mkt-sec-sub" data-zh="一个插件就是一份 manifest 加一个 run(ctx) 入口。浏览器示例插件运行在无网络、零 HTML 注入的沙箱里；桌面端将沿用同一份清单，扩展到推理引擎、MCP 工具与 Agent。" data-en="A plugin is a manifest plus a single run(ctx) entry. Browser samples run in a network-free sandbox with zero HTML injection; the desktop build will reuse the same manifest for engines, MCP tools and agents.">一个插件就是一份 manifest 加一个 run(ctx) 入口。浏览器示例插件运行在无网络、零 HTML 注入的沙箱里；桌面端将沿用同一份清单，扩展到推理引擎、MCP 工具与 Agent。</p>
+      <h2 id="mktSpecHeading" class="mkt-h2" data-zh="清单与索引规范" data-en="Manifest &amp; index spec">清单与索引规范</h2>
+      <p class="mkt-sec-sub" data-zh="一个插件就是根目录下的 ollamax.plugin.json 加资源文件；市场索引是一份 format 1 的 index.json，版本来源指向魔搭 HTTPS 地址并锁定 SHA-256。" data-en="A plugin is an ollamax.plugin.json manifest plus resource files at the package root. The market index is a format-1 index.json whose version sources point at ModelScope HTTPS URLs with pinned SHA-256 digests.">一个插件就是根目录下的 ollamax.plugin.json 加资源文件；市场索引是一份 format 1 的 index.json，版本来源指向魔搭 HTTPS 地址并锁定 SHA-256。</p>
     </div>
     <div class="mkt-spec-grid">
       <article class="mkt-spec-card">
-        <h3 data-zh="manifest 清单" data-en="manifest">manifest 清单</h3>
-        <pre class="mkt-spec-code mono" data-nolang>{
-  "schema": "ollamax-plugin-manifest/v1",
-  "id": "my-first-plugin",
-  "version": "1.0.0",
-  "status": "runnable",
-  "category": "tool",
-  "runtime": "browser-sandbox",
-  "permissions": ["none"],
-  "nameZh": "我的第一个插件",
-  "nameEn": "My First Plugin",
-  "entry": "run(ctx)"
+        <h3 data-zh="插件清单 ollamax.plugin.json" data-en="Plugin manifest ollamax.plugin.json">插件清单 ollamax.plugin.json</h3>
+        <pre class="mkt-spec-code mono" id="mktManifestTemplate" data-nolang>{
+  "id": "ollamax/calculator",
+  "name": "计算器",
+  "version": "0.1.0",
+  "description": "Deterministic math and unit conversion tool running out-of-process with no network access.",
+  "capabilities": ["tool"],
+  "entry": "bin/calc",
+  "engines": { "ollamax": "&gt;=0.0.0.1 &lt;1.0.0" },
+  "license": "MIT",
+  "homepage": "https://github.com/ollamax/ollamax",
+  "author": "Ollamax"
 }</pre>
-        <button type="button" class="mkt-mini-btn" id="mktCopyManifest" data-zh="复制 manifest 模板" data-en="Copy manifest template">复制 manifest 模板</button>
+        <button type="button" class="mkt-mini-btn" id="mktCopyManifest" data-zh="复制清单模板" data-en="Copy manifest template">复制清单模板</button>
       </article>
       <article class="mkt-spec-card">
-        <h3 data-zh="生命周期" data-en="Lifecycle">生命周期</h3>
-        <ol class="mkt-spec-list">
-          <li><span data-zh="声明：" data-en="Declare: ">声明：</span><code class="mono" data-nolang>manifest</code><span data-zh=" 写明 id、分类、权限与入口。" data-en=" carries id, category, permissions and entry."> 写明 id、分类、权限与入口。</span></li>
-          <li><span data-zh="安装：" data-en="Install: ">安装：</span><code class="mono" data-nolang>install</code><span data-zh=" 只写入本机浏览器状态，不上传任何数据。" data-en=" only writes local browser state — nothing is uploaded."> 只写入本机浏览器状态，不上传任何数据。</span></li>
-          <li><span data-zh="启用：" data-en="Enable: ">启用：</span><code class="mono" data-nolang>enable</code><span data-zh=" 立即挂载，主题类插件即时改变全站配色。" data-en=" mounts immediately; theme plugins repaint the whole site right away."> 立即挂载，主题类插件即时改变全站配色。</span></li>
-          <li><span data-zh="运行：" data-en="Run: ">运行：</span><code class="mono" data-nolang>run(ctx)</code><span data-zh=" 在沙箱内构建真实交互 UI，只允许 createElement / textContent。" data-en=" builds real interactive UI in the sandbox using createElement / textContent only."> 在沙箱内构建真实交互 UI，只允许 createElement / textContent。</span></li>
-          <li><span data-zh="释放：" data-en="Dispose: ">释放：</span><code class="mono" data-nolang>dispose</code><span data-zh=" / 停用 / 卸载会释放资源并还原默认状态。" data-en=" / disable / remove releases resources and restores defaults."> / 停用 / 卸载会释放资源并还原默认状态。</span></li>
-        </ol>
+        <h3 data-zh="市场索引 index.json · format 1" data-en="Market index index.json · format 1">市场索引 index.json · format 1</h3>
+        <pre class="mkt-spec-code mono" data-nolang>{
+  "format": 1,
+  "metadata": {
+    "categories": { "tool": { "title": { "zh": "工具", "en": "Tools" } } }
+  },
+  "plugins": [{
+    "name": "ollamax/calculator",
+    "metadata": { "category": "tool" },
+    "versions": [{
+      "version": "0.1.0",
+      "publishTimestamp": 1798281792,
+      "source": {
+        "type": "https",
+        "url": "https://www.modelscope.cn/.../packages/ollamax-calculator-0.1.0.7z",
+        "sha256": "e7c7b5bc77b3d50bd28bf82908b5cf792c4435208f9c32c71e7c01db788d02e1"
+      },
+      "engines": { "ollamax": "*" }
+    }]
+  }]
+}</pre>
       </article>
       <article class="mkt-spec-card">
-        <h3 data-zh="权限模型与诚实路线图" data-en="Permissions &amp; honest roadmap">权限模型与诚实路线图</h3>
+        <h3 data-zh="能力、权限与诚实边界" data-en="Capabilities, permissions &amp; honest boundaries">能力、权限与诚实边界</h3>
         <ul class="mkt-spec-list">
-          <li><code class="mono" data-nolang>none</code><span data-zh="：不申请任何权限，纯本地计算。" data-en=": no permissions, pure local computation.">：不申请任何权限，纯本地计算。</span></li>
-          <li><code class="mono" data-nolang>clipboard</code><span data-zh="：仅在点击复制时按需写入剪贴板。" data-en=": writes to clipboard only when you press copy.">：仅在点击复制时按需写入剪贴板。</span></li>
-          <li><code class="mono" data-nolang>local-only</code><span data-zh="：只读写本机数据，不发起云端请求。" data-en=": reads and writes local data only, never calls the cloud.">：只读写本机数据，不发起云端请求。</span></li>
+          <li><span data-zh="能力：(" data-en="Capabilities: ">能力：</span><code class="mono" data-nolang>tool</code> <code class="mono" data-nolang>skill</code> <code class="mono" data-nolang>mcp</code> <code class="mono" data-nolang>sandbox</code> <code class="mono" data-nolang>engine</code> <code class="mono" data-nolang>ui</code><span data-zh="）" data-en=")">）</span></li>
+          <li><span data-zh="权限：(" data-en="Permissions: ">权限：</span><code class="mono" data-nolang>net:loopback</code> <code class="mono" data-nolang>net:outbound</code> <code class="mono" data-nolang>fs:readonly</code> <code class="mono" data-nolang>fs:workspace-write</code> <code class="mono" data-nolang>process:spawn</code><span data-zh="）" data-en=")">）</span></li>
+          <li><span data-zh="入口 entry 必须是干净的相对路径；版本号采用 3 段或 4 段 SemVer；未知字段会在上传校验时给出警告。" data-en="entry must be a clean relative path; versions use 3- or 4-part SemVer; unknown fields emit warnings during upload validation.">入口 entry 必须是干净的相对路径；版本号采用 3 段或 4 段 SemVer；未知字段会在上传校验时给出警告。</span></li>
         </ul>
-        <p class="mkt-spec-honest" data-zh="诚实说明：桌面端插件系统仍在开发中，MCP 工具桥、Skills 技能包与 Agent 编排目前只在本页标注为「规划中」；等桌面端真正落地后，这里会换成真实下载与安装按钮。" data-en="Honest note: the desktop plugin system is still in progress. MCP Bridge, Skill Packs and Agent Runtime stay marked Roadmap here until the desktop build ships — only then will real download and install buttons appear.">诚实说明：桌面端插件系统仍在开发中，MCP 工具桥、Skills 技能包与 Agent 编排目前只在本页标注为「规划中」；等桌面端真正落地后，这里会换成真实下载与安装按钮。</p>
+        <p class="mkt-spec-honest" data-zh="清单里的权限只是作者声明，最终是否授予由 Ollamax 桌面端在安装与运行时决定。网页端只做静态校验与元数据生成，绝不执行插件代码。" data-en="Permissions in a manifest are author declarations; Ollamax Desktop decides what to grant at install and run time. This website performs static validation and metadata generation only and never executes plugin code.">清单里的权限只是作者声明，最终是否授予由 Ollamax 桌面端在安装与运行时决定。网页端只做静态校验与元数据生成，绝不执行插件代码。</p>
       </article>
     </div>
   </div>
 </section>
+
+<div class="mkt-modal" id="mktDetail" hidden>
+  <div class="mkt-modal-backdrop" id="mktDetailBackdrop"></div>
+  <div class="mkt-modal-card" role="dialog" aria-modal="true" aria-labelledby="mktDetailTitle" tabindex="-1">
+    <div class="mkt-modal-head">
+      <h2 id="mktDetailTitle" class="mkt-h2"></h2>
+      <button type="button" class="mkt-modal-close" id="mktDetailClose" aria-label="关闭详情" data-aria-zh="关闭详情" data-aria-en="Close details">×</button>
+    </div>
+    <div class="mkt-modal-body" id="mktDetailBody"></div>
+  </div>
+</div>
 
 <div class="mkt-toast" id="mktToast" role="status" aria-live="polite"></div>
 </main>

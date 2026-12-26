@@ -1,0 +1,320 @@
+{
+  "schema": "ollamax-market-snapshot/v1",
+  "dataset": "jfjijiogkijijg/ollamax-plugins",
+  "branch": "master",
+  "datasetUrl": "https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins",
+  "indexUrl": "https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/resolve/master/index.json",
+  "revision": "57d8c00fbf26fa2297139af85a29b414a666958f",
+  "revisionShort": "57d8c00f",
+  "revisionTitle": "Initial Ollamax plugin marketplace: 7 plugins (2 UI demos + 5 blueprint samples) (batch 1/1)",
+  "committedAt": 1798281808,
+  "syncedAt": "2026-12-26T10:47:54Z",
+  "packages": {
+    "ollamax-calculator-0.1.0.7z": {
+      "size": 516,
+      "sha256": "e7c7b5bc77b3d50bd28bf82908b5cf792c4435208f9c32c71e7c01db788d02e1",
+      "isLfs": true
+    },
+    "ollamax-mcp-bridge-0.1.0.7z": {
+      "size": 500,
+      "sha256": "6cefc99aad1b515678d9c8bc5c82344b613af2db46d671146865c2db1bac2c4d",
+      "isLfs": true
+    },
+    "ollamax-skills-pack-0.1.0.7z": {
+      "size": 504,
+      "sha256": "6d780e83b3c5dcb58bd9cf06a0212f6e72caa86adaa610e204076e28f52f3f70",
+      "isLfs": true
+    },
+    "ollamax-syntax-lint-0.1.0.7z": {
+      "size": 536,
+      "sha256": "b72de81c45b1f8ac356cac815a3c65ba305d0ad62c967b26c0344a891e4ba0ee",
+      "isLfs": true
+    },
+    "ollamax-terminal-sandbox-0.1.0.7z": {
+      "size": 530,
+      "sha256": "4ae750c8fe91e929cf42a39f4c10aca7e7225cfdb4f8b76445324db52119fd42",
+      "isLfs": true
+    },
+    "ollamax-theme-amber-1.0.0.7z": {
+      "size": 647,
+      "sha256": "71b8ae7363a7726d5309329b28b0a8f775a1996b3e4b7e5bca4143c9ff95f490",
+      "isLfs": true
+    },
+    "ollamax-ui-demo-1.0.0.7z": {
+      "size": 2594,
+      "sha256": "6a6ccd98fa6d6740a86c0f7dbe11c7ec87b4520f9fce338fecbebe5f792a897d",
+      "isLfs": true
+    }
+  },
+  "index": {
+    "format": 1,
+    "title": {
+      "en": "Ollamax Plugins",
+      "zh": "Ollamax 插件商城"
+    },
+    "description": {
+      "en": "Community plugin marketplace hosted on a ModelScope dataset (index.json + packages/*.7z).",
+      "zh": "托管在魔搭数据集上的社区插件商城（index.json + packages/*.7z）。"
+    },
+    "metadata": {
+      "categories": {
+        "ui": {
+          "title": {
+            "en": "UI & Themes",
+            "zh": "界面与主题"
+          }
+        },
+        "tool": {
+          "title": {
+            "en": "Tools",
+            "zh": "工具"
+          }
+        },
+        "skill": {
+          "title": {
+            "en": "Skills",
+            "zh": "技能包"
+          }
+        },
+        "mcp": {
+          "title": {
+            "en": "MCP",
+            "zh": "MCP 连接器"
+          }
+        },
+        "sandbox": {
+          "title": {
+            "en": "Sandbox",
+            "zh": "沙盒"
+          }
+        }
+      },
+      "labels": {
+        "featured": {
+          "title": {
+            "en": "Featured",
+            "zh": "精选"
+          }
+        }
+      }
+    },
+    "plugins": [
+      {
+        "name": "ollamax/calculator",
+        "title": {
+          "en": "计算器",
+          "zh": "计算器"
+        },
+        "description": {
+          "en": "Deterministic math and unit conversion tool running out-of-process with no network access.",
+          "zh": "Deterministic math and unit conversion tool running out-of-process with no network access."
+        },
+        "author": "Ollamax",
+        "homepage": "https://github.com/ollamax/ollamax",
+        "metadata": {
+          "category": "tool"
+        },
+        "versions": [
+          {
+            "version": "0.1.0",
+            "publishTimestamp": 1798281792,
+            "source": {
+              "type": "https",
+              "url": "https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/resolve/master/packages/ollamax-calculator-0.1.0.7z",
+              "sha256": "e7c7b5bc77b3d50bd28bf82908b5cf792c4435208f9c32c71e7c01db788d02e1"
+            },
+            "engines": {
+              "ollamax": "*"
+            }
+          }
+        ]
+      },
+      {
+        "name": "ollamax/mcp-bridge",
+        "title": {
+          "en": "MCP 连接器",
+          "zh": "MCP 连接器"
+        },
+        "description": {
+          "en": "Bridges Model Context Protocol servers into Ollamax tool calls with explicit consent.",
+          "zh": "Bridges Model Context Protocol servers into Ollamax tool calls with explicit consent."
+        },
+        "author": "Ollamax",
+        "homepage": "https://github.com/ollamax/ollamax",
+        "metadata": {
+          "category": "mcp"
+        },
+        "versions": [
+          {
+            "version": "0.1.0",
+            "publishTimestamp": 1798281792,
+            "source": {
+              "type": "https",
+              "url": "https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/resolve/master/packages/ollamax-mcp-bridge-0.1.0.7z",
+              "sha256": "6cefc99aad1b515678d9c8bc5c82344b613af2db46d671146865c2db1bac2c4d"
+            },
+            "engines": {
+              "ollamax": "*"
+            }
+          }
+        ]
+      },
+      {
+        "name": "ollamax/skills-pack",
+        "title": {
+          "en": "Skills 技能包",
+          "zh": "Skills 技能包"
+        },
+        "description": {
+          "en": "Reusable task instruction packs loaded on demand into the model context.",
+          "zh": "Reusable task instruction packs loaded on demand into the model context."
+        },
+        "author": "Ollamax",
+        "homepage": "https://github.com/ollamax/ollamax",
+        "metadata": {
+          "category": "skill"
+        },
+        "versions": [
+          {
+            "version": "0.1.0",
+            "publishTimestamp": 1798281792,
+            "source": {
+              "type": "https",
+              "url": "https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/resolve/master/packages/ollamax-skills-pack-0.1.0.7z",
+              "sha256": "6d780e83b3c5dcb58bd9cf06a0212f6e72caa86adaa610e204076e28f52f3f70"
+            },
+            "engines": {
+              "ollamax": "*"
+            }
+          }
+        ]
+      },
+      {
+        "name": "ollamax/syntax-lint",
+        "title": {
+          "en": "语法校验",
+          "zh": "语法校验"
+        },
+        "description": {
+          "en": "Validates source code syntax for common languages without executing the program.",
+          "zh": "Validates source code syntax for common languages without executing the program."
+        },
+        "author": "Ollamax",
+        "homepage": "https://github.com/ollamax/ollamax",
+        "metadata": {
+          "category": "tool"
+        },
+        "versions": [
+          {
+            "version": "0.1.0",
+            "publishTimestamp": 1798281792,
+            "source": {
+              "type": "https",
+              "url": "https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/resolve/master/packages/ollamax-syntax-lint-0.1.0.7z",
+              "sha256": "b72de81c45b1f8ac356cac815a3c65ba305d0ad62c967b26c0344a891e4ba0ee"
+            },
+            "engines": {
+              "ollamax": "*"
+            }
+          }
+        ]
+      },
+      {
+        "name": "ollamax/terminal-sandbox",
+        "title": {
+          "en": "终端沙盒",
+          "zh": "终端沙盒"
+        },
+        "description": {
+          "en": "Executes shell commands inside a restricted workspace sandbox with an allowlisted profile.",
+          "zh": "Executes shell commands inside a restricted workspace sandbox with an allowlisted profile."
+        },
+        "author": "Ollamax",
+        "homepage": "https://github.com/ollamax/ollamax",
+        "metadata": {
+          "category": "sandbox"
+        },
+        "versions": [
+          {
+            "version": "0.1.0",
+            "publishTimestamp": 1798281792,
+            "source": {
+              "type": "https",
+              "url": "https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/resolve/master/packages/ollamax-terminal-sandbox-0.1.0.7z",
+              "sha256": "4ae750c8fe91e929cf42a39f4c10aca7e7225cfdb4f8b76445324db52119fd42"
+            },
+            "engines": {
+              "ollamax": "*"
+            }
+          }
+        ]
+      },
+      {
+        "name": "ollamax/theme-amber",
+        "title": {
+          "en": "琥珀主题 (Amber Theme)",
+          "zh": "琥珀主题 (Amber Theme)"
+        },
+        "description": {
+          "en": "Warm amber accents for text selection, focus rings and scrollbars. A stylesheet-only UI plugin.",
+          "zh": "Warm amber accents for text selection, focus rings and scrollbars. A stylesheet-only UI plugin."
+        },
+        "author": "Ollamax",
+        "homepage": "https://github.com/ollamax/ollamax",
+        "metadata": {
+          "category": "ui",
+          "labels": [
+            "featured"
+          ]
+        },
+        "versions": [
+          {
+            "version": "1.0.0",
+            "publishTimestamp": 1798281792,
+            "source": {
+              "type": "https",
+              "url": "https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/resolve/master/packages/ollamax-theme-amber-1.0.0.7z",
+              "sha256": "71b8ae7363a7726d5309329b28b0a8f775a1996b3e4b7e5bca4143c9ff95f490"
+            },
+            "engines": {
+              "ollamax": "*"
+            }
+          }
+        ]
+      },
+      {
+        "name": "ollamax/ui-demo",
+        "title": {
+          "en": "UI 演示插件",
+          "zh": "UI 演示插件"
+        },
+        "description": {
+          "en": "演示插件化界面：自定义设置分区、侧栏页面与样式注入，全部在沙箱 iframe 中运行。",
+          "zh": "演示插件化界面：自定义设置分区、侧栏页面与样式注入，全部在沙箱 iframe 中运行。"
+        },
+        "author": "Ollamax",
+        "homepage": "https://github.com/ollamax/ollamax",
+        "metadata": {
+          "category": "ui",
+          "labels": [
+            "featured"
+          ]
+        },
+        "versions": [
+          {
+            "version": "1.0.0",
+            "publishTimestamp": 1798281792,
+            "source": {
+              "type": "https",
+              "url": "https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/resolve/master/packages/ollamax-ui-demo-1.0.0.7z",
+              "sha256": "6a6ccd98fa6d6740a86c0f7dbe11c7ec87b4520f9fce338fecbebe5f792a897d"
+            },
+            "engines": {
+              "ollamax": "*"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

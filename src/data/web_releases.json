@@ -1,13 +1,72 @@
 {
   "schema": "ollamax-web-releases/v1",
   "installerBaseline": "v0.0.0.1-beta2",
-  "currentWebSeq": 2,
+  "currentWebSeq": 3,
   "numberingRule": {
     "format": "{installerTag}-web.{webSeq}",
     "noteZh": "客户端基线 v0.0.0.1-beta2 对应 GitHub 安装包 Release tag；同一客户端基线内网页每次迭代递增 -web.X，切换客户端基线时 -web.X 重置为 web.1 并将旧基线现役构建完整封存（旧编号版永久可按全名或哈希反查，裸写 web.X 优先命中当前基线）。哈希 buildId 由页面内容计算，精确定位每一次构建。",
     "noteEn": "Installer baseline v0.0.0.1-beta2 matches the GitHub installer Release tag. Within one baseline web iterations increment -web.X; switching baseline resets -web.X to web.1 and seals the previous live build intact. Bare web.X prefers the current baseline; hashes pinpoint exact builds."
   },
   "releases": [
+    {
+      "id": "web-3",
+      "kind": "release",
+      "baseline": "v0.0.0.1-beta2",
+      "lineageOrder": 4,
+      "webSeq": 3,
+      "version": "v0.0.0.1-beta2-web.3",
+      "shortVersion": "web.3",
+      "label": "v0.0.0.1-beta2-web.3",
+      "date": "2026-12-26",
+      "timeText": "2026-12-26 18:58",
+      "isMultiPage": true,
+      "isLiveBuild": true,
+      "title": {
+        "zh": "插件市场上线：接入魔搭 ModelScope，面向 Ollamax 桌面端的真实插件索引",
+        "en": "Plugin Market relaunch: real ModelScope-backed desktop plugin index"
+      },
+      "summary": {
+        "zh": "插件市场上线：接入魔搭 ModelScope，面向 Ollamax 桌面端的真实插件索引（v0.0.0.1-beta2 第 3 次网页迭代）",
+        "en": "Plugin Market relaunch: real ModelScope-backed desktop plugin index (v0.0.0.1-beta2 web iteration #3)"
+      },
+      "buildId": null,
+      "pages": null,
+      "zipFile": null,
+      "zipSha256": null,
+      "indexSha256": null,
+      "changes": [
+        {
+          "type": "feat",
+          "zh": "插件市场彻底重写为面向 Ollamax 桌面端的真实插件商城：构建期同步魔搭数据集 jfjijiogkijijg/ollamax-plugins 的 format 1 index.json 快照，展示 7 个真实插件、5 个分类、2 个精选与 5.7 KB 插件包，每张卡片直连魔搭 HTTPS 下载地址并锁定 SHA-256",
+          "en": "Rebuilt Plugin Market as a real storefront for Ollamax Desktop: build-time snapshot of the ModelScope dataset jfjijiogkijijg/ollamax-plugins format-1 index.json shows 7 real plugins, 5 categories, 2 featured and 5.7 KB of packages; every card links directly to the ModelScope HTTPS download with a pinned SHA-256"
+        },
+        {
+          "type": "feat",
+          "zh": "新增发布者本地校验工作台：浏览器内校验 ollamax.plugin.json（含 ui 能力与 contributes 字段）、拦截不安全插件包文件名、用 WebCrypto/纯 JS 回退计算 SHA-256、生成标准 index.json 条目并支持下载 index-entry.json、复制条目与发布步骤；全程不上传文件、不接触魔搭 Token",
+          "en": "Added a local publisher validation studio: validates ollamax.plugin.json in-browser (including ui capability and contributes), rejects unsafe package filenames, computes SHA-256 via WebCrypto with a pure-JS fallback, builds a standard index.json entry and supports downloading index-entry.json, copying the entry and publish steps; nothing is uploaded and no ModelScope token is touched"
+        },
+        {
+          "type": "feat",
+          "zh": "新增 tool/sync_market_index.py 同步/校验脚本与 GitHub Actions 定时工作流，每小时拉取魔搭索引并在内容变化时自动提交快照、触发 Pages 重新部署；支持 --check-only 与 --best-effort 幂等运行",
+          "en": "Added tool/sync_market_index.py and a scheduled GitHub Actions workflow that refreshes the ModelScope snapshot hourly, commits only real changes and dispatches the Pages deploy; idempotent with --check-only and --best-effort"
+        },
+        {
+          "type": "improve",
+          "zh": "目录体验升级：多关键词搜索、动态分类 chips 与计数、只看精选、推荐/名称排序、空态一键清除、详情弹层（完整 SHA-256/下载 URL/多版本、复制 ID/SHA/URL、Esc/遮罩/焦点归还）、中英文全量重渲染且英文模式零 CJK",
+          "en": "Catalog UX upgrade: multi-token search, dynamic category chips with counts, featured-only, recommendation/name sort, one-click clear empty state, detail modal (full SHA-256/download URL/versions, copy ID/SHA/URL, Esc/backdrop/focus restore), full EN rerender with zero CJK"
+        },
+        {
+          "type": "fix",
+          "zh": "移除旧版浏览器假沙箱插件市场与全站 paper-theme 演示逻辑，清理 11 个假插件/试玩台/localStorage 安装状态；网页明确只做展示、下载校验与条目生成，不伪造一键安装，也不再假装在浏览器里运行 .7z 插件",
+          "en": "Removed the old browser-sandbox demo market and site-wide paper-theme demo logic (11 fake plugins, runner, localStorage installs); the page now clearly limits itself to browsing, download verification and entry generation — no fake one-click install and no pretending to run .7z plugins in the browser"
+        },
+        {
+          "type": "improve",
+          "zh": "测试全面重写：18-market-logic 单测改用真实魔搭快照并新增 format 校验/本地化/过滤排序/清单校验/条目生成/SHA-256 NIST 向量；e2e_market 重写为 47 项全流程检查，覆盖真实下载链接、详情弹层、上传校验与真实哈希匹配、英文零 CJK、11 视口无溢出、深浅色与零外部请求",
+          "en": "Tests rewritten: 18-market-logic now covers real snapshot parsing, localization, filtering/sorting, manifest validation, entry building and SHA-256 NIST vectors; e2e_market rewritten to 47 end-to-end checks covering real download links, detail modal, upload validation with real hash matching, zero-CJK English, 11-viewport overflow audit, themes and zero external requests"
+        }
+      ]
+    },
     {
       "id": "web-2",
       "kind": "release",
@@ -20,7 +79,7 @@
       "date": "2026-12-26",
       "timeText": "2026-12-26 17:25",
       "isMultiPage": true,
-      "isLiveBuild": true,
+      "isLiveBuild": false,
       "title": {
         "zh": "上线插件市场：11 个插件、5 个真实可运行示例与完整插件管理",
         "en": "Plugin Market launch: 11 plugins, 5 runnable samples & full plugin management"
@@ -29,8 +88,17 @@
         "zh": "上线插件市场：11 个插件、5 个真实可运行示例与完整插件管理（v0.0.0.1-beta2 第 2 次网页迭代）",
         "en": "Plugin Market launch: 11 plugins, 5 runnable samples & full plugin management (v0.0.0.1-beta2 web iteration #2)"
       },
-      "buildId": null,
-      "pages": null,
+      "buildId": "cc0110fb73575565",
+      "pages": {
+        "index.html": "0459126f06142614",
+        "playground.html": "1a07d296a3b68803",
+        "market.html": "5e1feb839358d9b4",
+        "download.html": "5fa62b48eafe0218",
+        "blueprint.html": "e8a0a868ff862b2f",
+        "brand.html": "aba96a9e450723e1",
+        "settings.html": "a131755c59657173",
+        "releases.html": "ea358ab91d44dade"
+      },
       "zipFile": null,
       "zipSha256": null,
       "indexSha256": null,
@@ -65,7 +133,8 @@
           "zh": "测试与工程质量升级：新增 18-market-logic 纯逻辑单测（manifest 校验、hostile 状态清洗、筛选/统计、JSON 错误行列、Markdown 大纲、提示词模板）与 e2e_market 64 项全流程 E2E；全量单测改为 5 进程分片并行稳定压进 1 秒内，静态守卫/混沌/E2E 全部适配 8 页与独立 market 分包隔离",
           "en": "Testing & engineering: added 18-market-logic pure unit tests (manifest validation, hostile state normalization, filtering/stats, JSON error line/column, Markdown outline, prompt templates) and 64-check e2e_market; unit suite now runs 5 parallel shards under the 1-second budget; guards/chaos/E2E updated for 8 pages and isolated market bundle"
         }
-      ]
+      ],
+      "sealedAt": "2026-12-26 18:58"
     },
     {
       "id": "beta2-web-1",

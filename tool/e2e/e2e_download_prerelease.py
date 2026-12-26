@@ -57,6 +57,7 @@ def build_sim_pages():
             os.makedirs(os.path.join(tmpd, 'tool', 'lib'), exist_ok=True)
             shutil.copy2(os.path.join(ROOT, 'tool', 'build.py'), os.path.join(tmpd, 'tool', 'build.py'))
             shutil.copy2(os.path.join(ROOT, 'tool', 'release_meta.py'), os.path.join(tmpd, 'tool', 'release_meta.py'))
+            shutil.copy2(os.path.join(ROOT, 'tool', 'sync_market_index.py'), os.path.join(tmpd, 'tool', 'sync_market_index.py'))
             for fn in os.listdir(os.path.join(ROOT, 'tool', 'lib')):
                 if fn.endswith('.py'):
                     shutil.copy2(os.path.join(ROOT, 'tool', 'lib', fn), os.path.join(tmpd, 'tool', 'lib', fn))

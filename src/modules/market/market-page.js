@@ -1,61 +1,19 @@
-/* Ollamax Plugin Market page controller (ES5-style, createElement/textContent only, zero HTML injection) */
+/* Ollamax Plugin Market page controller — ModelScope-backed desktop plugin store.
+   ES5-style, createElement/textContent only, zero HTML injection, zero runtime network calls. */
 (function () {
   'use strict';
   var NS = window.OllamaxMarket;
-  var root = document.documentElement;
   var grid = document.getElementById('mktGrid');
   if (!NS || !grid) return;
 
-  var PLUGINS = NS.MARKET_PLUGINS || [];
-  var BY_ID = {};
-  PLUGINS.forEach(function (p) { BY_ID[p.id] = p; });
-  var STORE_KEY = NS.PLUGIN_STATE_KEY;
-  var PAPER_ID = 'paper-theme';
+  var root = document.documentElement;
 
+  function q(id) { return document.getElementById(id); }
   function currentLang() {
     if (window.OllamaxI18n && window.OllamaxI18n.lang) return window.OllamaxI18n.lang;
     return root.getAttribute('data-lang') === 'en' ? 'en' : 'zh';
   }
   function t(zh, en) { return currentLang() === 'zh' ? zh : en; }
-
-  function loadState() {
-    var raw = null;
-    try { raw = localStorage.getItem(STORE_KEY); } catch (e) {}
-    return NS.normalizePluginState(raw);
-  }
-  var state = loadState();
-  var ui = { query: '', category: 'all', onlyInstalled: false, sort: 'featured', activeId: null };
-  var resetArmed = false;
-  var resetTimer = null;
-  var toastTimer = null;
-  var mounted = null;
-
-  function persist() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
-    applyPaperTheme();
-  }
-
-  function isInstalled(p) {
-    if (!p) return false;
-    if (p.status === 'builtin') return true;
-    if (p.status === 'roadmap') return false;
-    return NS.isPluginInstalled(state, p.id);
-  }
-  function isEnabled(p) {
-    if (!p) return false;
-    if (p.status === 'builtin') return true;
-    if (p.status !== 'runnable') return false;
-    return NS.isPluginEnabled(state, p.id);
-  }
-  function isPaperOn() {
-    var p = BY_ID[PAPER_ID];
-    return !!(p && isInstalled(p) && isEnabled(p));
-  }
-  function applyPaperTheme() {
-    if (isPaperOn()) root.setAttribute('data-plugin-theme', 'paper');
-    else root.removeAttribute('data-plugin-theme');
-  }
-
   function h(tag, cls, text) {
     var el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -65,45 +23,19 @@
   function clear(node) {
     while (node && node.firstChild) node.removeChild(node.firstChild);
   }
+  function safeText(value) {
+    var s = value === undefined || value === null ? '' : String(value);
+    if (currentLang() === 'en' && NS.hasCJK(s)) return '—';
+    return s;
+  }
   function toast(msg) {
-    var el = document.getElementById('mktToast');
+    var el = q('mktToast');
     if (!el) return;
     el.textContent = msg;
     el.classList.add('is-on');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 2200);
+    toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 2400);
   }
-
-  /* ---------- labels ---------- */
-  function statusLabel(p) {
-    if (p.status === 'builtin') return t('内置', 'Built-in');
-    if (p.status === 'runnable') return t('可运行示例', 'Runnable sample');
-    return t('规划中', 'Roadmap');
-  }
-  function categoryLabel(cat) {
-    var m = {
-      engine: ['推理引擎', 'Engine'],
-      prompt: ['提示词', 'Prompt'],
-      tool: ['工具', 'Tool'],
-      theme: ['主题', 'Theme'],
-      agent: ['Agent', 'Agent']
-    };
-    var x = m[cat] || [cat, cat];
-    return t(x[0], x[1]);
-  }
-  function permLabel(p) {
-    var perms = p.permissions || [];
-    if (perms.indexOf('clipboard') >= 0) return t('权限：仅按需剪贴板', 'Permissions: clipboard on demand');
-    if (perms.indexOf('local-only') >= 0) return t('权限：仅本机数据', 'Permissions: local data only');
-    return t('权限：无额外权限', 'Permissions: none');
-  }
-  function runtimeLabel(p) {
-    if (p.status === 'roadmap') return t('桌面端规划', 'Desktop roadmap');
-    if (p.status === 'builtin') return t('内置引擎', 'Built-in engine');
-    return t('浏览器沙箱', 'Browser sandbox');
-  }
-
-  /* ---------- copy ---------- */
   function legacyCopy(text) {
     var ta = document.createElement('textarea');
     ta.value = text;
@@ -117,10 +49,8 @@
     document.body.removeChild(ta);
     return ok;
   }
-  function copyText(text) {
-    var done = function (ok) {
-      toast(ok ? t('已复制到剪贴板', 'Copied to clipboard') : t('复制失败，请手动选择文本复制', 'Copy failed — select the text and copy manually'));
-    };
+  function copyText(text, okZh, okEn) {
+    function done(ok) { toast(ok ? t(okZh, okEn) : t('复制失败，请手动选择文本', 'Copy failed — select the text manually')); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
     } else {
@@ -128,435 +58,643 @@
     }
   }
 
-  /* ---------- plugin actions ---------- */
-  function installPlugin(id, opts) {
-    var p = BY_ID[id];
-    if (!p || p.status !== 'runnable') return false;
-    state = NS.installPlugin(state, id, Date.now());
-    persist();
-    renderStats();
-    if (!opts || opts.toast !== false) toast(t('已安装并启用 · 状态仅保存在本机', 'Installed and enabled · stored locally only'));
-    return true;
+  /* ---------- Snapshot state ---------- */
+  var dataEl = q('marketIndexData');
+  var parsed = { ok: false, snapshot: null, errors: ['snapshot data missing'] };
+  try {
+    parsed = NS.parseSnapshot(dataEl ? dataEl.textContent : '');
+  } catch (e) {
+    parsed = { ok: false, snapshot: null, errors: [String(e && e.message || e)] };
   }
-  function uninstallPlugin(id) {
-    var p = BY_ID[id];
-    if (!p || p.status !== 'runnable') return false;
-    state = NS.uninstallPlugin(state, id);
-    if (ui.activeId === id) ui.activeId = null;
-    persist();
-    renderStats();
-    renderCatalog();
-    renderInstalled();
-    renderRunner();
-    toast(t('已卸载并恢复默认', 'Uninstalled and restored defaults'));
-    return true;
-  }
-  function setEnabled(id, on) {
-    var p = BY_ID[id];
-    if (!p || p.status !== 'runnable' || !isInstalled(p)) return false;
-    state = NS.setPluginEnabled(state, id, !!on);
-    persist();
-    renderStats();
-    renderCatalog();
-    renderInstalled();
-    renderRunner();
-    toast(on ? t('已启用', 'Enabled') : t('已停用', 'Disabled'));
-    return true;
-  }
-  function togglePaperTheme() {
-    if (isPaperOn()) {
-      setEnabled(PAPER_ID, false);
-    } else {
-      if (!isInstalled(BY_ID[PAPER_ID])) installPlugin(PAPER_ID, { toast: false });
-      setEnabled(PAPER_ID, true);
+  var snapshot = parsed.ok ? parsed.snapshot : null;
+  var index = snapshot ? snapshot.index : {};
+  var plugins = snapshot ? NS.safeIndexPlugins(snapshot) : [];
+  var state = { query: '', category: 'all', onlyFeatured: false, sort: 'featured', selected: null };
+  var upload = {
+    manifestFile: null, manifest: null, manifestErrors: [], manifestWarnings: [],
+    manifestSyntaxError: '', manifestReadError: false,
+    packFile: null, sha256: '', entry: null, entryError: '', hashError: false,
+    busy: false, seq: 0
+  };
+  var toastTimer = null;
+  var lastFocused = null;
+
+  /* ---------- Shared helpers ---------- */
+  function findPlugin(name) {
+    for (var i = 0; i < plugins.length; i++) {
+      if (plugins[i].name === name) return plugins[i];
     }
+    return null;
   }
-  function openRunner(id) {
-    var p = BY_ID[id];
-    if (!p || p.status !== 'runnable' || !isInstalled(p)) return;
-    ui.activeId = id;
-    renderRunner();
-    var panel = document.getElementById('mktRunnerPanel');
-    if (panel && panel.scrollIntoView) {
-      try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { panel.scrollIntoView(false); }
-    }
+  function clearFilters() {
+    state.query = '';
+    state.category = 'all';
+    state.onlyFeatured = false;
+    state.sort = 'featured';
+    var s = q('mktSearch'); if (s) s.value = '';
+    var f = q('mktOnlyFeatured'); if (f) f.checked = false;
+    var so = q('mktSort'); if (so) so.value = 'featured';
+    renderChips();
+    renderGrid();
   }
 
-  /* ---------- render: stats ---------- */
+  /* ---------- Hero stats & sync meta ---------- */
   function renderStats() {
-    var host = document.getElementById('mktStats');
-    if (!host) return;
-    var s = NS.summarizeCatalog(PLUGINS, state);
+    var box = q('mktStats');
+    if (!box) return;
+    clear(box);
+    var sum = NS.summarizeMarket(snapshot);
     var cells = [
-      ['total', String(s.total), t('插件总数', 'Total plugins')],
-      ['installed', String(s.installed), t('已安装', 'Installed')],
-      ['runnable', String(s.runnable), t('可运行示例', 'Runnable samples')],
-      ['enabled', String(s.enabled), t('已启用', 'Enabled')]
+      ['total', String(sum.total), t('插件总数', 'Plugins')],
+      ['categories', String(sum.categories), t('分类', 'Categories')],
+      ['featured', String(sum.featured), t('精选', 'Featured')],
+      ['size', NS.formatBytes(sum.totalBytes), t('插件包总大小', 'Package size')]
     ];
-    clear(host);
-    cells.forEach(function (c) {
+    for (var i = 0; i < cells.length; i++) {
       var cell = h('div', 'mkt-stat-cell');
-      cell.setAttribute('data-mkt-stat', c[0]);
-      cell.appendChild(h('strong', 'mkt-stat-num', c[1]));
-      cell.appendChild(h('span', 'mkt-stat-lbl', c[2]));
-      host.appendChild(cell);
-    });
+      cell.setAttribute('data-mkt-stat', cells[i][0]);
+      cell.appendChild(h('span', 'mkt-stat-num', cells[i][1]));
+      cell.appendChild(h('span', 'mkt-stat-lbl', cells[i][2]));
+      box.appendChild(cell);
+    }
+  }
+  function renderSyncMeta() {
+    var rev = q('mktRev');
+    if (rev) rev.textContent = snapshot && snapshot.revisionShort ? snapshot.revisionShort : '—';
+    var at = q('mktSyncedAt');
+    if (at) {
+      var iso = snapshot && snapshot.syncedAt ? String(snapshot.syncedAt) : '';
+      at.textContent = iso ? iso.replace('T', ' ').replace('Z', ' UTC') : '—';
+    }
+    var ds = q('mktDatasetLink'); if (ds) ds.setAttribute('href', NS.MARKET_DATASET_URL);
+    var ix = q('mktIndexLink'); if (ix) ix.setAttribute('href', NS.MARKET_RAW_INDEX_URL);
   }
 
-  /* ---------- render: catalog cards ---------- */
-  function actionButton(label, cls, onClick, disabled) {
-    var b = h('button', cls, label);
-    b.type = 'button';
-    if (disabled) b.disabled = true;
-    else b.addEventListener('click', onClick);
-    return b;
+  /* ---------- Category chips ---------- */
+  function categoryChipLabel(id) {
+    if (id === 'all') return t('全部', 'All');
+    return NS.categoryLabel(index, id, currentLang());
+  }
+  function renderChips() {
+    var box = q('mktChips');
+    if (!box) return;
+    clear(box);
+    var cats = snapshot ? NS.listCategories(snapshot) : [];
+    var allBtn = h('button', 'mkt-chip' + (state.category === 'all' ? ' is-active' : ''));
+    allBtn.type = 'button';
+    allBtn.setAttribute('data-mkt-cat', 'all');
+    allBtn.setAttribute('aria-pressed', state.category === 'all' ? 'true' : 'false');
+    allBtn.textContent = categoryChipLabel('all') + ' ' + plugins.length;
+    allBtn.addEventListener('click', function () { state.category = 'all'; renderChips(); renderGrid(); });
+    box.appendChild(allBtn);
+    for (var i = 0; i < cats.length; i++) {
+      (function (c) {
+        var on = state.category === c.id;
+        var b = h('button', 'mkt-chip' + (on ? ' is-active' : ''));
+        b.type = 'button';
+        b.setAttribute('data-mkt-cat', c.id);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.textContent = categoryChipLabel(c.id) + ' ' + c.count;
+        b.addEventListener('click', function () {
+          state.category = c.id;
+          renderChips();
+          renderGrid();
+        });
+        box.appendChild(b);
+      })(cats[i]);
+    }
   }
 
-  function buildCard(p) {
-    var card = h('article', 'mkt-card accent-' + (p.accent || 'amber'));
-    card.setAttribute('data-plugin-id', p.id);
-    card.setAttribute('data-status', p.status);
-    card.setAttribute('data-category', p.category);
+  /* ---------- Catalog grid ---------- */
+  function renderResultCount(count) {
+    var el = q('mktResultCount');
+    if (!el) return;
+    if (count === plugins.length) {
+      el.textContent = t('共 ' + plugins.length + ' 个插件', plugins.length + (plugins.length === 1 ? ' plugin' : ' plugins'));
+    } else {
+      el.textContent = t('筛选出 ' + count + ' / ' + plugins.length + ' 个插件', 'Showing ' + count + ' of ' + plugins.length + ' plugins');
+    }
+  }
+  function renderEmpty(title, desc) {
+    var box = h('div', 'mkt-empty');
+    box.appendChild(h('p', 'mkt-empty-title', title));
+    box.appendChild(h('p', 'mkt-empty-desc', desc));
+    var btn = h('button', 'mkt-mini-btn', t('清除筛选', 'Clear filters'));
+    btn.type = 'button';
+    btn.addEventListener('click', clearFilters);
+    box.appendChild(btn);
+    grid.appendChild(box);
+  }
+  function buildCard(p, lang) {
+    var cat = NS.pluginCategory(p);
+    var latest = NS.latestVersion(p);
+    var info = NS.packageInfoForVersion(snapshot, latest);
+    var card = h('article', 'mkt-card accent-' + NS.categoryAccent(cat));
+    card.setAttribute('data-plugin-id', p.name);
+    card.setAttribute('data-category', cat);
 
     var top = h('div', 'mkt-card-top');
-    var icon = h('span', 'mkt-card-icon mono', p.icon || 'PL');
+    var icon = h('div', 'mkt-card-icon mono', NS.categoryIcon(cat));
     icon.setAttribute('aria-hidden', 'true');
+    icon.setAttribute('data-nolang', '');
     top.appendChild(icon);
     var badges = h('div', 'mkt-card-badges');
-    badges.appendChild(h('span', 'mkt-badge mkt-badge-status is-' + p.status, statusLabel(p)));
-    badges.appendChild(h('span', 'mkt-badge mkt-badge-cat', categoryLabel(p.category)));
+    if (NS.isFeaturedPlugin(p)) {
+      badges.appendChild(h('span', 'mkt-badge mkt-badge-featured', t('精选', 'Featured')));
+    }
+    badges.appendChild(h('span', 'mkt-badge mkt-badge-cat', NS.categoryLabel(index, cat, lang)));
     top.appendChild(badges);
     card.appendChild(top);
 
-    card.appendChild(h('h3', 'mkt-card-name', t(p.nameZh, p.nameEn)));
-    card.appendChild(h('p', 'mkt-card-desc', t(p.descZh, p.descEn)));
-
-    if (p.status === 'roadmap' && (p.noteZh || p.noteEn)) {
-      card.appendChild(h('p', 'mkt-card-note', t(p.noteZh, p.noteEn)));
-    }
+    card.appendChild(h('h3', 'mkt-card-name', NS.pluginDisplayTitle(p, lang)));
+    var idEl = h('p', 'mkt-card-id mono', p.name);
+    idEl.setAttribute('data-nolang', '');
+    card.appendChild(idEl);
+    var desc = NS.pluginDisplayDescription(p, lang);
+    card.appendChild(h('p', 'mkt-card-desc', desc || t('暂无描述', 'No description yet')));
 
     var tags = h('div', 'mkt-card-tags');
-    (p.tags || []).forEach(function (tag) {
-      tags.appendChild(h('span', 'mkt-tag', t(tag.zh, tag.en)));
-    });
+    if (latest) tags.appendChild(h('span', 'mkt-tag mono', 'v' + latest.version));
+    if (cat) tags.appendChild(h('span', 'mkt-tag', NS.categoryLabel(index, cat, lang)));
+    if (info.size > 0) tags.appendChild(h('span', 'mkt-tag', NS.formatBytes(info.size)));
     card.appendChild(tags);
 
     var meta = h('div', 'mkt-card-meta');
-    meta.appendChild(h('span', 'mkt-card-runtime', runtimeLabel(p)));
-    meta.appendChild(h('span', 'mkt-card-ver mono', 'v' + p.version));
+    meta.appendChild(h('span', 'mkt-card-author', p.author ? safeText(p.author) : t('社区作者', 'Community author')));
+    meta.appendChild(h('span', 'mkt-card-date mono', latest ? NS.formatUnixDate(latest.publishTimestamp) : '—'));
     card.appendChild(meta);
 
     var foot = h('div', 'mkt-card-foot');
-    foot.appendChild(h('span', 'mkt-card-perm', permLabel(p)));
-    var acts = h('div', 'mkt-card-actions');
-
-    if (p.status === 'builtin') {
-      var a = h('a', 'mkt-btn-primary mkt-btn-link', t(p.linkZh || '打开试玩页', p.linkEn || 'Open playground') + ' ↗');
-      a.href = p.href || 'playground.html';
-      acts.appendChild(a);
-    } else if (p.status === 'roadmap') {
-      acts.appendChild(actionButton(t('规划中 · 暂未开放', 'Roadmap · not yet open'), 'mkt-btn-disabled', null, true));
-    } else if (!isInstalled(p)) {
-      acts.appendChild(actionButton(t('安装插件', 'Install'), 'mkt-btn-primary', function () {
-        installPlugin(p.id);
-        ui.activeId = p.id;
-        renderCatalog();
-        renderInstalled();
-        renderRunner();
-        var panel = document.getElementById('mktRunnerPanel');
-        if (panel && panel.scrollIntoView) { try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }
-      }));
+    var actions = h('div', 'mkt-card-actions');
+    var dlUrl = latest && latest.source ? NS.sanitizeHttpsUrl(latest.source.url) : '';
+    if (dlUrl) {
+      var a = h('a', 'mkt-btn-primary', t('下载 .7z', 'Download .7z'));
+      a.setAttribute('href', dlUrl);
+      a.setAttribute('target', '_blank');
+      a.setAttribute('rel', 'noopener');
+      actions.appendChild(a);
     } else {
-      var runCls = ui.activeId === p.id ? 'mkt-btn-primary is-running' : 'mkt-btn-primary';
-      acts.appendChild(actionButton(ui.activeId === p.id ? t('运行中', 'Running') : t('运行', 'Run'), runCls, function () {
-        openRunner(p.id);
-        renderCatalog();
-      }));
-      acts.appendChild(actionButton(t('卸载', 'Remove'), 'mkt-btn-mini', function () { uninstallPlugin(p.id); }));
+      var disabled = h('span', 'mkt-btn-disabled', t('暂无下载地址', 'No download URL'));
+      actions.appendChild(disabled);
     }
-    foot.appendChild(acts);
+    var detailBtn = h('button', 'mkt-btn-mini', t('详情', 'Details'));
+    detailBtn.type = 'button';
+    detailBtn.setAttribute('data-mkt-detail', p.name);
+    detailBtn.addEventListener('click', function () { openDetail(p.name); });
+    actions.appendChild(detailBtn);
+    foot.appendChild(actions);
     card.appendChild(foot);
     return card;
   }
-
-  function renderCatalog() {
+  function renderGrid() {
     if (!grid) return;
-    var installedIds = NS.listInstalledIds(state);
-    var filtered = NS.filterCatalog(PLUGINS, {
-      query: ui.query,
-      category: ui.category,
-      onlyInstalled: ui.onlyInstalled,
-      installedIds: installedIds,
-      sort: ui.sort,
-      lang: currentLang()
-    });
     clear(grid);
-    if (!filtered.length) {
-      var empty = h('div', 'mkt-empty');
-      empty.setAttribute('data-mkt-empty', 'true');
-      empty.appendChild(h('p', 'mkt-empty-title', t('没有匹配的插件', 'No matching plugins')));
-      empty.appendChild(h('p', 'mkt-empty-desc', t('换个关键词或切回「全部」，也可以清空搜索与筛选。', 'Try another keyword or switch back to All, or clear the filters.')));
-      var clearBtn = actionButton(t('清空筛选', 'Clear filters'), 'mkt-mini-btn', function () {
-        ui.query = ''; ui.category = 'all'; ui.onlyInstalled = false; ui.sort = 'featured';
-        var s = document.getElementById('mktSearch'); if (s) s.value = '';
-        var c = document.getElementById('mktOnlyInstalled'); if (c) c.checked = false;
-        var so = document.getElementById('mktSort'); if (so) so.value = 'featured';
-        syncFilterControls();
-        renderCatalog();
-      });
-      empty.appendChild(clearBtn);
-      grid.appendChild(empty);
+    if (!parsed.ok || !snapshot) {
+      renderResultCount(0);
+      renderEmpty(t('索引快照不可用', 'Index snapshot unavailable'), (parsed.errors || []).join('；') || t('请稍后重试。', 'Please try again later.'));
       return;
     }
-    filtered.forEach(function (p) { grid.appendChild(buildCard(p)); });
+    var list = NS.filterPlugins(plugins, state);
+    renderResultCount(list.length);
+    if (!list.length) {
+      renderEmpty(t('没有找到匹配的插件', 'No plugins match'), t('试试更换关键词，或清除分类与精选筛选。', 'Try another keyword or clear the category and featured filters.'));
+      return;
+    }
+    var lang = currentLang();
+    for (var i = 0; i < list.length; i++) grid.appendChild(buildCard(list[i], lang));
   }
 
-  /* ---------- render: my plugins ---------- */
-  function buildManagedRow(p) {
-    var row = h('div', 'mkt-inst-row');
-    row.setAttribute('data-mkt-installed', p.id);
-    var icon = h('span', 'mkt-inst-icon mono', p.icon || 'PL');
-    icon.setAttribute('aria-hidden', 'true');
-    row.appendChild(icon);
-    var info = h('div', 'mkt-inst-info');
-    info.appendChild(h('strong', 'mkt-inst-name', t(p.nameZh, p.nameEn)));
-    var sub = p.status === 'builtin'
-      ? t('内置引擎 · 始终启用', 'Built-in engine · always on')
-      : (isEnabled(p) ? t('已启用 · 状态保存在本机', 'Enabled · stored locally') : t('已停用', 'Disabled'));
-    info.appendChild(h('span', 'mkt-inst-sub', sub));
-    row.appendChild(info);
-    var acts = h('div', 'mkt-inst-actions');
-    if (p.status === 'builtin') {
-      var a = h('a', 'mkt-btn-mini mkt-btn-link', t('打开 ↗', 'Open ↗'));
-      a.href = p.href || 'playground.html';
-      acts.appendChild(a);
-    } else {
-      var on = isEnabled(p);
-      var tgl = actionButton(on ? t('停用', 'Disable') : t('启用', 'Enable'), 'mkt-mini-btn' + (on ? '' : ' is-accent'), function () { setEnabled(p.id, !on); });
-      tgl.setAttribute('aria-pressed', on ? 'true' : 'false');
-      acts.appendChild(tgl);
-      acts.appendChild(actionButton(t('卸载', 'Remove'), 'mkt-btn-mini is-danger', function () { uninstallPlugin(p.id); }));
-    }
-    row.appendChild(acts);
+  /* ---------- Detail modal ---------- */
+  function detailRow(labelZh, labelEn, value, mono) {
+    var row = h('div', 'mkt-detail-row');
+    row.appendChild(h('span', 'mkt-detail-label', t(labelZh, labelEn)));
+    var v = h('span', 'mkt-detail-value' + (mono ? ' mono' : ''), value);
+    if (mono) v.setAttribute('data-nolang', '');
+    row.appendChild(v);
     return row;
   }
-
-  function renderInstalled() {
-    var host = document.getElementById('mktInstalledList');
-    if (!host) return;
-    clear(host);
-    var anyRunnable = false;
-    PLUGINS.forEach(function (p) {
-      if (p.status === 'builtin') { host.appendChild(buildManagedRow(p)); return; }
-      if (p.status === 'runnable' && isInstalled(p)) { anyRunnable = true; host.appendChild(buildManagedRow(p)); }
+  function copyBtn(labelZh, labelEn, text) {
+    var b = h('button', 'mkt-btn-mini', t(labelZh, labelEn));
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      copyText(text, '已复制到剪贴板', 'Copied to clipboard');
     });
-    if (!anyRunnable) {
-      var empty = h('p', 'mkt-inst-empty', t('还没有安装示例插件。在上方目录点「安装插件」，安装状态会保存在这台设备的浏览器里，卸载后可立即还原。', 'No sample plugins installed yet. Press Install above — install state is kept in this browser on this device and fully restored on removal.'));
-      host.appendChild(empty);
-    }
+    return b;
   }
-
-  /* ---------- render: runner ---------- */
-  function disposeRunner() {
-    if (mounted && typeof mounted === 'function') {
-      try { mounted(); } catch (e) {}
-    }
-    mounted = null;
-  }
-
-  function createCtx() {
-    return {
-      lang: currentLang(),
-      t: t,
-      h: h,
-      copy: copyText,
-      isPaperThemeOn: isPaperOn,
-      togglePaperTheme: togglePaperTheme
-    };
-  }
-
-  function renderRunner() {
-    var body = document.getElementById('mktRunnerBody');
-    var titleEl = document.getElementById('mktRunnerHeading');
-    var subEl = document.getElementById('mktRunnerSub');
-    if (!body) return;
-    disposeRunner();
+  function renderDetail() {
+    var modal = q('mktDetail');
+    var body = q('mktDetailBody');
+    var titleEl = q('mktDetailTitle');
+    if (!modal || !body || !titleEl) return;
+    var p = state.selected ? findPlugin(state.selected) : null;
+    if (!p) { closeDetail(); return; }
+    var lang = currentLang();
+    titleEl.textContent = NS.pluginDisplayTitle(p, lang);
     clear(body);
-    var p = ui.activeId ? BY_ID[ui.activeId] : null;
-    if (titleEl) titleEl.textContent = p ? t(p.nameZh, p.nameEn) : t('插件试玩台', 'Plugin sandbox runner');
-    if (subEl) {
-      subEl.textContent = p
-        ? t('浏览器沙箱 · 本地运行 · 零上传', 'Browser sandbox · runs locally · zero upload')
-        : t('安装任意示例插件后，它会在这里真实运行', 'Install any sample plugin and it really runs right here');
+    var desc = NS.pluginDisplayDescription(p, lang);
+    body.appendChild(h('p', 'mkt-detail-desc', desc || t('暂无描述', 'No description yet')));
+
+    var latest = NS.latestVersion(p);
+    var info = NS.packageInfoForVersion(snapshot, latest);
+    var cat = NS.pluginCategory(p);
+    var dlUrl = latest && latest.source ? NS.sanitizeHttpsUrl(latest.source.url) : '';
+    var sha = info.sha256 || '';
+    var gridEl = h('div', 'mkt-detail-grid');
+    gridEl.appendChild(detailRow('插件 ID', 'Plugin ID', p.name, true));
+    gridEl.appendChild(detailRow('分类', 'Category', NS.categoryLabel(index, cat, lang), false));
+    gridEl.appendChild(detailRow('最新版本', 'Latest version', latest ? latest.version : '—', true));
+    gridEl.appendChild(detailRow('作者', 'Author', p.author ? safeText(p.author) : '—', false));
+    gridEl.appendChild(detailRow('Ollamax 版本范围', 'Ollamax range', latest && latest.engines ? latest.engines.ollamax : '—', true));
+    gridEl.appendChild(detailRow('发布时间', 'Published', latest ? NS.formatUnixDate(latest.publishTimestamp) : '—', true));
+    gridEl.appendChild(detailRow('插件包', 'Package', info.filename || '—', true));
+    gridEl.appendChild(detailRow('插件包大小', 'Package size', NS.formatBytes(info.size), false));
+    var labels = NS.pluginLabels(p);
+    var labelText = labels.length ? labels.map(function (x) { return NS.labelLabel(index, x, lang); }).join(', ') : '—';
+    gridEl.appendChild(detailRow('标签', 'Labels', labelText, false));
+    body.appendChild(gridEl);
+
+    var shaBlock = h('div', 'mkt-detail-block');
+    shaBlock.appendChild(h('span', 'mkt-detail-label', t('SHA-256 校验值', 'SHA-256 digest')));
+    var shaCode = h('code', 'mkt-detail-code mono', sha || '—');
+    shaCode.setAttribute('data-nolang', '');
+    shaBlock.appendChild(shaCode);
+    body.appendChild(shaBlock);
+
+    var urlBlock = h('div', 'mkt-detail-block');
+    urlBlock.appendChild(h('span', 'mkt-detail-label', t('下载地址', 'Download URL')));
+    var urlCode = h('code', 'mkt-detail-code mono', dlUrl || '—');
+    urlCode.setAttribute('data-nolang', '');
+    urlBlock.appendChild(urlCode);
+    body.appendChild(urlBlock);
+
+    var actions = h('div', 'mkt-detail-actions');
+    if (dlUrl) {
+      var a = h('a', 'mkt-btn-primary', t('下载 .7z 插件包', 'Download .7z package'));
+      a.setAttribute('href', dlUrl);
+      a.setAttribute('target', '_blank');
+      a.setAttribute('rel', 'noopener');
+      actions.appendChild(a);
     }
-    if (!p) {
-      var ph = h('div', 'mkt-runner-placeholder');
-      ph.appendChild(h('p', 'mkt-runner-ph-title', t('从上方目录选一个示例插件', 'Pick a sample plugin from the catalog above')));
-      ph.appendChild(h('p', 'mkt-runner-ph-desc', t('安装后会立即启用并在这里运行；每个插件都由真实逻辑驱动，可在「我的插件」里随时停用、卸载或重置。', 'Installing enables it and runs it here. Each one is driven by real logic and can be disabled, removed or reset under My plugins.')));
-      body.appendChild(ph);
+    actions.appendChild(copyBtn('复制插件 ID', 'Copy plugin ID', p.name));
+    if (sha) actions.appendChild(copyBtn('复制 SHA-256', 'Copy SHA-256', sha));
+    if (dlUrl) actions.appendChild(copyBtn('复制下载地址', 'Copy download URL', dlUrl));
+    body.appendChild(actions);
+
+    var versions = NS.sortedVersions(p);
+    if (versions.length > 1) {
+      var vh = h('h3', 'mkt-detail-subhead', t('全部版本', 'All versions'));
+      body.appendChild(vh);
+      var ul = h('ul', 'mkt-detail-versions');
+      for (var i = 0; i < versions.length; i++) {
+        (function (ver) {
+          var vi = NS.packageInfoForVersion(snapshot, ver);
+          var li = h('li', 'mkt-detail-version');
+          var meta = h('span', 'mkt-detail-version-meta mono', 'v' + ver.version + ' · ' + NS.formatUnixDate(ver.publishTimestamp) + ' · ' + NS.shortHash(vi.sha256));
+          meta.setAttribute('data-nolang', '');
+          li.appendChild(meta);
+          var vurl = ver.source ? NS.sanitizeHttpsUrl(ver.source.url) : '';
+          if (vurl) {
+            var va = h('a', 'mkt-btn-mini', t('下载', 'Download'));
+            va.setAttribute('href', vurl);
+            va.setAttribute('target', '_blank');
+            va.setAttribute('rel', 'noopener');
+            li.appendChild(va);
+          }
+          ul.appendChild(li);
+        })(versions[i]);
+      }
+      body.appendChild(ul);
+    }
+  }
+  function openDetail(name) {
+    if (!findPlugin(name)) return;
+    state.selected = name;
+    lastFocused = document.activeElement;
+    var modal = q('mktDetail');
+    if (!modal) return;
+    renderDetail();
+    modal.hidden = false;
+    root.classList.add('mkt-modal-open');
+    var close = q('mktDetailClose');
+    if (close && close.focus) close.focus();
+  }
+  function closeDetail() {
+    state.selected = null;
+    var modal = q('mktDetail');
+    if (modal) modal.hidden = true;
+    root.classList.remove('mkt-modal-open');
+    if (lastFocused && lastFocused.focus) {
+      try { lastFocused.focus(); } catch (e) {}
+    }
+    lastFocused = null;
+  }
+
+  /* ---------- Upload validator / index entry builder ---------- */
+  function readTextFile(file) {
+    if (file.text) return file.text();
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result || '')); };
+      r.onerror = function () { reject(new Error('read failed')); };
+      r.readAsText(file);
+    });
+  }
+  function sha256File(file, cb) {
+    var called = false;
+    function done(err, hex) { if (called) return; called = true; cb(err, hex); }
+    function fallback() {
+      var r = new FileReader();
+      r.onload = function () {
+        try { done(null, NS.sha256Hex(new Uint8Array(r.result))); } catch (e) { done(e); }
+      };
+      r.onerror = function () { done(new Error('read failed')); };
+      r.readAsArrayBuffer(file);
+    }
+    if (window.crypto && window.crypto.subtle && file.arrayBuffer) {
+      file.arrayBuffer().then(function (buf) {
+        return window.crypto.subtle.digest('SHA-256', buf);
+      }).then(function (digest) {
+        var bytes = new Uint8Array(digest);
+        var hex = '';
+        for (var i = 0; i < bytes.length; i++) hex += ('0' + bytes[i].toString(16)).slice(-2);
+        done(null, hex);
+      }, function () { fallback(); });
+    } else {
+      fallback();
+    }
+  }
+  function packNameInvalid() {
+    return !!(upload.packFile && !NS.PACKAGE_FILENAME_PATTERN.test(upload.packFile.name));
+  }
+  function uploadStatusModel() {
+    if (upload.busy) return { cls: 'is-warn', text: t('正在本地计算 SHA-256…', 'Computing SHA-256 locally…') };
+    if (upload.manifestReadError) return { cls: 'is-err', text: t('无法读取清单文件。', 'Could not read the manifest file.') };
+    if (upload.manifestSyntaxError) return { cls: 'is-err', text: t('清单不是合法 JSON：', 'Manifest is not valid JSON: ') + upload.manifestSyntaxError };
+    if (upload.manifestErrors && upload.manifestErrors.length) {
+      return { cls: 'is-err', text: t('清单校验未通过：', 'Manifest validation failed: ') + upload.manifestErrors.join(currentLang() === 'zh' ? '；' : '; ') };
+    }
+    if (packNameInvalid()) {
+      return { cls: 'is-err', text: t('插件包文件名必须是小写安全字符，并匹配 <id>-<version>.7z，例如 ollamax-calculator-0.1.0.7z。', 'Package filename must use lowercase safe characters and match <id>-<version>.7z, e.g. ollamax-calculator-0.1.0.7z.') };
+    }
+    if (upload.hashError) return { cls: 'is-err', text: t('计算 SHA-256 失败，请重新选择插件包。', 'Could not compute SHA-256 — please choose the package again.') };
+    if (upload.entryError) return { cls: 'is-err', text: t('生成索引条目失败：', 'Could not build the index entry: ') + upload.entryError };
+    if (upload.manifest && !upload.packFile) {
+      return { cls: 'is-ok', text: t('清单校验通过：', 'Manifest valid: ') + upload.manifest.id + ' · v' + upload.manifest.version + t('。请继续选择 .7z 插件包。', '. Now choose the .7z package.') };
+    }
+    if (upload.manifest && upload.packFile && upload.entry) {
+      var v = upload.entry.versions[0];
+      var warnN = upload.manifestWarnings ? upload.manifestWarnings.length : 0;
+      var warnTxt = warnN ? (currentLang() === 'zh' ? '（含 ' + warnN + ' 条提醒）' : ' (' + warnN + (warnN === 1 ? ' warning)' : ' warnings)')) : '';
+      return { cls: 'is-ok', text: t('校验通过：', 'Validation passed: ') + upload.entry.name + ' · v' + v.version + ' · SHA-256 ' + NS.shortHash(v.source.sha256) + warnTxt };
+    }
+    if (!upload.manifestFile && upload.packFile) {
+      return { cls: 'is-warn', text: t('已选择插件包 ' + upload.packFile.name + '，请继续选择 ollamax.plugin.json 清单。', 'Package selected: ' + upload.packFile.name + '. Now choose the ollamax.plugin.json manifest.') };
+    }
+    return { cls: '', text: t('请选择清单文件与 .7z 插件包开始校验。', 'Choose a manifest file and a .7z package to start validation.') };
+  }
+  function renderUploadSummary() {
+    var box = q('mktUploadSummary');
+    var pre = q('mktUploadEntry');
+    var hint = q('mktUploadHint');
+    var entry = upload.entry;
+    if (!entry) {
+      if (box) { clear(box); box.hidden = true; }
+      if (pre) { pre.textContent = ''; pre.hidden = true; }
+      if (hint) hint.hidden = false;
       return;
     }
-    if (p.status !== 'runnable') {
-      body.appendChild(h('p', 'mkt-runner-note', t('该插件仍在路线图中，暂不可运行。', 'This plugin is still on the roadmap and cannot run yet.')));
+    if (hint) hint.hidden = true;
+    if (pre) {
+      pre.textContent = NS.formatIndexEntry(entry);
+      pre.hidden = false;
+    }
+    if (!box) return;
+    clear(box);
+    var v = entry.versions[0];
+    var filename = NS.packageFilenameFromUrl(v.source.url);
+    var size = upload.packFile ? upload.packFile.size : 0;
+    var rows = [
+      [t('插件 ID', 'Plugin ID'), entry.name, true],
+      [t('版本', 'Version'), v.version, true],
+      [t('分类', 'Category'), NS.categoryLabel(index, entry.metadata.category, currentLang()), false],
+      [t('插件包', 'Package'), filename, true],
+      [t('插件包大小', 'Package size'), NS.formatBytes(size), false],
+      [t('SHA-256', 'SHA-256'), NS.shortHash(v.source.sha256), true]
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      var row = h('div', 'mkt-upload-sum-row');
+      row.appendChild(h('span', 'mkt-upload-sum-label', rows[i][0]));
+      var val = h('span', 'mkt-upload-sum-value' + (rows[i][2] ? ' mono' : ''), rows[i][1]);
+      if (rows[i][2]) val.setAttribute('data-nolang', '');
+      row.appendChild(val);
+      box.appendChild(row);
+    }
+    if (upload.manifestWarnings && upload.manifestWarnings.length) {
+      var wr = h('div', 'mkt-upload-sum-row is-warn');
+      wr.appendChild(h('span', 'mkt-upload-sum-label', t('提醒', 'Warnings')));
+      wr.appendChild(h('span', 'mkt-upload-sum-value', upload.manifestWarnings.join('; ')));
+      box.appendChild(wr);
+    }
+    box.hidden = false;
+  }
+  function renderUpload() {
+    var statusEl = q('mktUploadStatus');
+    if (statusEl) {
+      var model = uploadStatusModel();
+      statusEl.textContent = model.text;
+      statusEl.className = 'mkt-status-line' + (model.cls ? ' ' + model.cls : '');
+    }
+    var dl = q('mktDownloadEntryBtn');
+    var cp = q('mktCopyEntryBtn');
+    if (dl) dl.disabled = !upload.entry;
+    if (cp) cp.disabled = !upload.entry;
+    renderUploadSummary();
+  }
+  function tryStartHash(seq) {
+    if (seq !== upload.seq) return;
+    if (!upload.manifest || (upload.manifestErrors && upload.manifestErrors.length) || !upload.packFile || packNameInvalid()) {
+      renderUpload();
       return;
     }
-    if (!isInstalled(p) || !isEnabled(p)) {
-      var msg = h('div', 'mkt-runner-placeholder');
-      msg.appendChild(h('p', 'mkt-runner-ph-title', t('插件尚未启用', 'Plugin is not enabled')));
-      var btn = actionButton(t('安装并运行', 'Install and run'), 'mkt-btn-primary', function () {
-        if (!isInstalled(p)) installPlugin(p.id, { toast: false });
-        if (!isEnabled(p)) state = NS.setPluginEnabled(state, p.id, true);
-        persist();
-        renderCatalog(); renderInstalled(); renderRunner();
-      });
-      msg.appendChild(btn);
-      body.appendChild(msg);
-      return;
-    }
-    var mount = h('div', 'mkt-runner-mount');
-    mount.setAttribute('data-runner-plugin', p.id);
-    body.appendChild(mount);
-    var ctx = createCtx();
-    try {
-      var out = p.run(ctx);
-      if (out) mount.appendChild(out);
-      if (typeof ctx.__dispose === 'function') mounted = ctx.__dispose;
-    } catch (err) {
-      var errBox = h('p', 'mkt-status-line is-err', t('插件运行出错：', 'Plugin error: ') + String(err && err.message || err));
-      mount.appendChild(errBox);
-    }
-  }
-
-  /* ---------- render: filter states ---------- */
-  function syncFilterControls() {
-    var chips = document.querySelectorAll('[data-mkt-cat]');
-    Array.prototype.forEach.call(chips, function (chip) {
-      var on = chip.getAttribute('data-mkt-cat') === ui.category;
-      chip.classList.toggle('is-active', on);
-      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    var only = document.getElementById('mktOnlyInstalled');
-    if (only) only.checked = ui.onlyInstalled;
-  }
-
-  function syncResetBtn() {
-    var btn = document.getElementById('mktResetBtn');
-    if (!btn) return;
-    btn.textContent = resetArmed ? t('再点一次确认重置', 'Click again to confirm reset') : t('重置所有示例插件', 'Reset all sample plugins');
-    btn.classList.toggle('is-armed', resetArmed);
-  }
-
-  function renderAll() {
-    applyPaperTheme();
-    renderStats();
-    renderCatalog();
-    renderInstalled();
-    renderRunner();
-    syncFilterControls();
-    syncResetBtn();
-  }
-
-  /* ---------- static controls wiring ---------- */
-  var search = document.getElementById('mktSearch');
-  if (search) {
-    search.addEventListener('input', function () {
-      ui.query = search.value || '';
-      renderCatalog();
-    });
-  }
-  var sortSel = document.getElementById('mktSort');
-  if (sortSel) {
-    sortSel.addEventListener('change', function () {
-      ui.sort = sortSel.value === 'name' ? 'name' : 'featured';
-      renderCatalog();
-    });
-  }
-  var onlyInstalled = document.getElementById('mktOnlyInstalled');
-  if (onlyInstalled) {
-    onlyInstalled.addEventListener('change', function () {
-      ui.onlyInstalled = !!onlyInstalled.checked;
-      renderCatalog();
-    });
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-mkt-cat]'), function (chip) {
-    chip.addEventListener('click', function () {
-      ui.category = chip.getAttribute('data-mkt-cat') || 'all';
-      syncFilterControls();
-      renderCatalog();
-    });
-  });
-  var resetBtn = document.getElementById('mktResetBtn');
-  if (resetBtn) {
-    resetBtn.addEventListener('click', function () {
-      if (!resetArmed) {
-        resetArmed = true;
-        syncResetBtn();
-        if (resetTimer) clearTimeout(resetTimer);
-        resetTimer = setTimeout(function () { resetArmed = false; syncResetBtn(); }, 3200);
+    upload.busy = true;
+    upload.hashError = false;
+    upload.entry = null;
+    upload.entryError = '';
+    renderUpload();
+    sha256File(upload.packFile, function (err, hex) {
+      if (seq !== upload.seq) return;
+      upload.busy = false;
+      if (err) {
+        upload.hashError = true;
+        renderUpload();
         return;
       }
-      resetArmed = false;
-      if (resetTimer) clearTimeout(resetTimer);
-      state = NS.emptyPluginState();
-      ui.activeId = null;
-      persist();
-      renderAll();
-      toast(t('已清空所有示例插件安装状态', 'All sample plugin state cleared'));
+      upload.sha256 = hex;
+      try {
+        upload.entry = NS.buildIndexEntry(upload.manifest, {
+          filename: upload.packFile.name,
+          sha256: hex
+        });
+        upload.entryError = '';
+      } catch (e) {
+        upload.entry = null;
+        upload.entryError = String(e && e.message || e);
+      }
+      renderUpload();
     });
   }
-  var copyManifestBtn = document.getElementById('mktCopyManifest');
-  if (copyManifestBtn) {
-    copyManifestBtn.addEventListener('click', function () {
-      copyText(typeof NS.MANIFEST_TEMPLATE === 'string' ? NS.MANIFEST_TEMPLATE : '{}');
-    });
-  }
-
-  /* ---------- cross-tab + language sync ---------- */
-  window.addEventListener('storage', function (e) {
-    if (e && e.key && e.key !== STORE_KEY) return;
-    state = loadState();
-    renderAll();
-  });
-  document.addEventListener('ollamax:langchange', function () {
-    var toastEl = document.getElementById('mktToast');
-    if (toastEl) { toastEl.classList.remove('is-on'); toastEl.textContent = ''; }
-    resetArmed = false;
-    if (resetTimer) clearTimeout(resetTimer);
-    renderAll();
-  });
-
-  /* ---------- public API (kept separate from bundled module namespace) ---------- */
-  window.OllamaxMarketApp = {
-    getState: function () { return JSON.parse(JSON.stringify(state)); },
-    getUi: function () {
-      return { query: ui.query, category: ui.category, onlyInstalled: ui.onlyInstalled, sort: ui.sort, activeId: ui.activeId };
-    },
-    getCatalog: function () {
-      return PLUGINS.map(function (p) {
-        return { id: p.id, status: p.status, category: p.category, installed: isInstalled(p), enabled: isEnabled(p) };
-      });
-    },
-    isPaperThemeOn: isPaperOn,
-    install: function (id) { var ok = installPlugin(id, { toast: false }); if (ok) renderAll(); return ok; },
-    uninstall: uninstallPlugin,
-    setEnabled: setEnabled,
-    togglePaperTheme: togglePaperTheme,
-    runPlugin: function (id) {
-      if (!isInstalled(BY_ID[id]) || !isEnabled(BY_ID[id])) return false;
-      ui.activeId = id;
-      renderRunner();
-      renderCatalog();
-      return true;
-    },
-    reset: function () {
-      state = NS.emptyPluginState();
-      ui.activeId = null;
-      persist();
-      renderAll();
-      return true;
+  function onUploadInputsChanged() {
+    var mf = q('mktManifestFile') ? (q('mktManifestFile').files && q('mktManifestFile').files[0]) || null : null;
+    var pf = q('mktPackFile') ? (q('mktPackFile').files && q('mktPackFile').files[0]) || null : null;
+    upload.seq++;
+    var seq = upload.seq;
+    upload.manifestFile = mf;
+    upload.packFile = pf;
+    upload.manifest = null;
+    upload.manifestErrors = [];
+    upload.manifestWarnings = [];
+    upload.manifestSyntaxError = '';
+    upload.manifestReadError = false;
+    upload.sha256 = '';
+    upload.entry = null;
+    upload.entryError = '';
+    upload.hashError = false;
+    upload.busy = false;
+    if (!mf) {
+      renderUpload();
+      return;
     }
+    renderUpload();
+    readTextFile(mf).then(function (text) {
+      if (seq !== upload.seq) return;
+      var manifest;
+      try {
+        manifest = JSON.parse(text);
+      } catch (e) {
+        upload.manifestSyntaxError = String(e && e.message || e);
+        renderUpload();
+        return;
+      }
+      var result = NS.validateManifest(manifest);
+      upload.manifest = manifest;
+      upload.manifestErrors = result.errors || [];
+      upload.manifestWarnings = result.warnings || [];
+      tryStartHash(seq);
+    }, function () {
+      if (seq !== upload.seq) return;
+      upload.manifestReadError = true;
+      renderUpload();
+    });
+  }
+  function downloadEntry() {
+    if (!upload.entry) return;
+    var text = NS.formatIndexEntry(upload.entry);
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'index-entry.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    toast(t('已下载 index-entry.json', 'Downloaded index-entry.json'));
+  }
+  function publishStepsText() {
+    var entryText = upload.entry ? NS.formatIndexEntry(upload.entry).trim() : '<生成的 index 条目>';
+    if (currentLang() === 'zh') {
+      return [
+        'Ollamax 插件发布步骤',
+        '1. 准备 ollamax.plugin.json 与插件资源目录。',
+        '2. 运行：ollamax-market pack --dir <dir> --out packages/<id>-<version>.7z',
+        '3. 把下方条目并入魔搭数据集 index.json 的 plugins 数组：',
+        entryText,
+        '4. 在魔搭数据集上传插件包与 index.json：',
+        '   https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/files'
+      ].join('\n');
+    }
+    return [
+      'Ollamax plugin publishing steps',
+      '1. Prepare ollamax.plugin.json and your plugin resource directory.',
+      '2. Run: ollamax-market pack --dir <dir> --out packages/<id>-<version>.7z',
+      '3. Merge the entry below into the plugins array of the ModelScope index.json:',
+      entryText,
+      '4. Upload the package and index.json to the ModelScope dataset:',
+      '   https://www.modelscope.cn/datasets/jfjijiogkijijg/ollamax-plugins/files'
+    ].join('\n');
+  }
+
+  /* ---------- Wiring ---------- */
+  function renderAll() {
+    renderStats();
+    renderSyncMeta();
+    renderChips();
+    renderGrid();
+    if (state.selected) renderDetail();
+    renderUpload();
+  }
+  function bind() {
+    var search = q('mktSearch');
+    if (search) search.addEventListener('input', function () { state.query = search.value || ''; renderGrid(); });
+    var feat = q('mktOnlyFeatured');
+    if (feat) feat.addEventListener('change', function () { state.onlyFeatured = !!feat.checked; renderGrid(); });
+    var sort = q('mktSort');
+    if (sort) sort.addEventListener('change', function () { state.sort = sort.value || 'featured'; renderGrid(); });
+    var mf = q('mktManifestFile');
+    if (mf) mf.addEventListener('change', onUploadInputsChanged);
+    var pf = q('mktPackFile');
+    if (pf) pf.addEventListener('change', onUploadInputsChanged);
+    var dl = q('mktDownloadEntryBtn');
+    if (dl) dl.addEventListener('click', downloadEntry);
+    var cpEntry = q('mktCopyEntryBtn');
+    if (cpEntry) cpEntry.addEventListener('click', function () {
+      if (upload.entry) copyText(NS.formatIndexEntry(upload.entry), '索引条目已复制', 'Index entry copied');
+    });
+    var cpSteps = q('mktCopyStepsBtn');
+    if (cpSteps) cpSteps.addEventListener('click', function () {
+      copyText(publishStepsText(), '发布步骤已复制', 'Publish steps copied');
+    });
+    var cpManifest = q('mktCopyManifest');
+    if (cpManifest) cpManifest.addEventListener('click', function () {
+      var pre = q('mktManifestTemplate');
+      copyText(pre ? pre.textContent : '', '清单模板已复制', 'Manifest template copied');
+    });
+    var closeBtn = q('mktDetailClose');
+    if (closeBtn) closeBtn.addEventListener('click', closeDetail);
+    var backdrop = q('mktDetailBackdrop');
+    if (backdrop) backdrop.addEventListener('click', closeDetail);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && state.selected) closeDetail();
+    });
+    document.addEventListener('ollamax:langchange', function () {
+      var te = q('mktToast');
+      if (te) { te.classList.remove('is-on'); te.textContent = ''; }
+      renderAll();
+    });
+  }
+
+  window.OllamaxMarketApp = {
+    getState: function () {
+      return { query: state.query, category: state.category, onlyFeatured: state.onlyFeatured, sort: state.sort, selected: state.selected };
+    },
+    getUi: function () { return this.getState(); },
+    getSnapshot: function () { return snapshot; },
+    getPlugins: function () { return plugins; },
+    getCatalog: function () { return plugins; },
+    getFiltered: function () { return snapshot ? NS.filterPlugins(plugins, state) : []; },
+    getUploadEntry: function () { return upload.entry; },
+    getUploadState: function () {
+      return {
+        manifestLoaded: !!upload.manifestFile, manifestValid: !!upload.manifest && upload.manifestErrors.length === 0,
+        packLoaded: !!upload.packFile, busy: upload.busy, entry: upload.entry,
+        sha256: upload.sha256, errors: upload.manifestErrors.slice(), syntaxError: upload.manifestSyntaxError
+      };
+    },
+    openDetail: openDetail,
+    closeDetail: closeDetail,
+    clearFilters: clearFilters
   };
 
-  applyPaperTheme();
+  bind();
   renderAll();
 })();

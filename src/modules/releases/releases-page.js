@@ -238,7 +238,7 @@
       return el('p', 'rl-latest-note', t('✓ 这是当前最新的网页编号版本。如需确认自己是否正在运行它，请比对上方本页指纹。', '✓ Latest numbered web release. Compare the page fingerprint above to verify you are running it.'));
     }
     var box = el('div', 'rl-newer-box');
-    var newerListPreview = nf.newerVersions.slice(0, 3).join(', ') + (nf.newerCount > 3 ? '…' : '');
+    var newerListPreview = nf.newerVersions.slice().reverse().slice(0, 3).join(', ') + (nf.newerCount > 3 ? '…' : '');
     var headTxt = t(
       '在此构建之后，已有 ' + nf.newerCount + ' 个更新的网页版本（' + newerListPreview + '），累计 ' + nf.totalChanges + ' 项变更，其中修复/性能改进共 ' + nf.fixOrPerfCount + ' 项。',
       'Since this build, ' + nf.newerCount + ' newer web version(s) shipped (' + newerListPreview + ') with ' + nf.totalChanges + ' total changes, including ' + nf.fixOrPerfCount + ' fix/performance improvements.'
@@ -246,11 +246,12 @@
     box.appendChild(el('p', 'rl-newer-title', headTxt));
 
     if (nf.fixItems.length) {
+      var orderedFixes = nf.fixItems.slice().reverse();
       var showAll = !!expandedNewer[entry.id];
-      var limit = showAll ? nf.fixItems.length : Math.min(3, nf.fixItems.length);
+      var limit = showAll ? orderedFixes.length : Math.min(3, orderedFixes.length);
       var ul = el('ul', 'rl-newer-list');
       for (var i = 0; i < limit; i++) {
-        var it = nf.fixItems[i];
+        var it = orderedFixes[i];
         var li = el('li');
         li.appendChild(el('span', 'rl-newer-ver mono', '[' + it.version + ']'));
         li.appendChild(el('span', 'rl-newer-ver-txt', isEn() ? it.en : it.zh));

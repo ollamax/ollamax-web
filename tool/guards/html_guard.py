@@ -12,7 +12,7 @@ DEFAULT_SITE = os.path.join(ROOT, 'dist')
 PAGE_LANDMARKS = {
     'index.html': ['stage', 'wbWindow', 'faq', 'heroTitle', 'homeCommitList'],
     'playground.html': ['playground', 'pgLoadBtn', 'pgInput'],
-    'market.html': ['mktGrid', 'mktRunnerBody', 'mktSearch', 'mktInstalledList', 'mktSpec', 'mktMine', 'mktToast', 'mktResetBtn'],
+    'market.html': ['mktGrid', 'mktSearch', 'mktUpload', 'mktManifestFile', 'mktPackFile', 'mktSpec', 'mktSyncMeta', 'mktDetail', 'mktToast'],
     'download.html': ['download', 'hashToggle', 'hashBody'],
     'blueprint.html': ['engine', 'agent', 'blueprint', 'commits', 'commitList'],
     'brand.html': ['manifesto', 'origin'],

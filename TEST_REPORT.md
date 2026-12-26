@@ -75,3 +75,13 @@
 - 纯逻辑快速层（`run_all.py --fast-only`）：静态守卫 6/6（~480 ms）、单元测试 168/168（5 进程并行分片，~0.85–0.94 s）、混沌 17,344/17,344（~0.6 s）。
 - 插件市场专项：`e2e_market.py` 64/64（11 卡片 3/5/3 分布、搜索/分类/只看已安装/排序/空状态、安装/刷新持久化/停用/启用/卸载、Token 估算器、JSON 诊断（含第 3 行第 8 列语法定位）、Markdown 大纲（围栏忽略/锚点去重）、提示词工坊、纸感主题跨页持久与还原、EN 零 CJK、暗色、320–2560px 11 尺寸零溢出、零外部请求、零 pageerror）。
 - 回归与发布：`e2e_download_prerelease` 22/22；`e2e_releases_changelog` 59/59；`test_v5_features` 47/47；`test_v5_guard` 28/28；守卫变异自测 37/37；`stress_test.py` 1,539/1,539。修复既有测试在 Windows 上的路径/权限/生日悖论抖动问题后，全量编排器可复现全绿。
+## 8. v0.0.0.1-beta2-web.3 — 插件市场接入魔搭 ModelScope 验证记录
+
+- 版本递增：线上 `v0.0.0.1-beta2-web.2` 以真实线上指纹 `buildId=cc0110fb73575565` 封存；当前构建 `v0.0.0.1-beta2-web.3`，`globalBuildId=57144236e4b6eba3`，8 页（market 页 `data-build-id=869053639a1d80bc`）。`src/data/web_releases.json` 已记录 6 条中英文变更项。
+- 数据源：魔搭数据集 `jfjijiogkijijg/ollamax-plugins`，快照修订 `57d8c00f`（7 插件 / 5 分类 / 2 精选 / 7 个 `.7z` 共 5.7 KB）；`tool/sync_market_index.py --check-only src/data/market_index.json` 通过；新增 `.github/workflows/sync-market.yml` 每小时同步，有差异才提交并 `gh workflow run pages.yml` 触发部署。
+- 页面改造：移除旧版 11 个浏览器假插件沙箱与全站 paper-theme localStorage 演示；新页面只做真实展示、直连魔搭 HTTPS 下载、详情弹层、本地发布者校验（校验 `ollamax.plugin.json`、WebCrypto/纯 JS SHA-256、生成并下载 `index-entry.json`、复制发布步骤），零上传、零运行时外部请求。
+- 页面体验修复：卡片去除与底部作者行重复的作者标签；更新日志「此构建之后」摘要改为优先展示最新 3 个版本与最新修复列表（避免 web.3 发布后旧构建卡片摘要遗漏最新版本）。
+- 纯逻辑快速层（`tool/run_all.py --fast-only`）：单元测试 166/166（5 分片并行，wall≈0.89 s）、静态守卫 6/6（wall≈0.78 s）、混沌 17,344/17,344，三项均 <1s 且全绿。
+- 专项 E2E：`e2e_market.py` 47/47（真实下载链接、搜索/分类/精选/排序/空态、详情弹层与复制、EN 零 CJK、上传校验与真实 SHA-256 匹配、`index-entry.json` 下载、UI/contributes 清单、未知字段提醒、11 视口无溢出、深浅色、零外部请求/零 pageerror）；`e2e_download_prerelease.py` 22/22；`e2e_releases_changelog.py` 59/59。
+- 全量编排：`tool/run_all.py --workers 2` 的 17 条浏览器车道中 15 条直接通过、压测 1,539/1,539 通过；首跑暴露的 2 条测试契约过时（模拟构建目录未复制新增的 `sync_market_index.py`；旧构建摘要只取最早 3 个版本）均已修复并复跑通过。
+- 离线整站包：`ollamax-web-beta2-web3.zip`（6,170,868 B），CRC/SHA-256 与解压后断网 `file://` 8 页 × 4 尺寸及跨页点击验收通过（`tool/package_zip.py` 返回 0）。

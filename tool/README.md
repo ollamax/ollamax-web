@@ -37,7 +37,7 @@ python3 tool/package_zip.py --zip ollamax-web-multipage.zip --release-dir .build
 ## 纯逻辑与浏览器测试分层
 
 ```bash
-# 单元测试（Node 22 原生 test runner，<1s）：run_all.py 自动拆为 5 个并行进程分片（168 项，含 18-market-logic）
+# 单元测试（Node 22 原生 test runner，<1s）：run_all.py 自动拆为 5 个并行进程分片（166 项，含 18-market-logic）
 node --test --test-concurrency=32 tool/unit/*.test.mjs
 
 # 种子化混沌与差分模糊测试（6,040 次试验，<1s）
@@ -51,8 +51,12 @@ python3 tool/regression/test_v5_guard.py      # T1~T10：同指纹零预取/静�
 python3 tool/regression/stress_test.py
 python3 tool/regression/stress_test.py --only=manifesto --shard=0/2 --tag=man0
 
-# 插件市场 E2E（11 卡片/搜索/筛选/安装持久化/5 个示例真实运行/纸感主题全站/EN 零 CJK/11 尺寸无溢出）
+# 插件市场 E2E（真实魔搭快照 7 插件 / 搜索筛选排序 / 详情弹层 / 上传校验与真实 SHA-256 条目 / EN 零 CJK / 11 尺寸无溢出 / 零外部请求）
 python3 tool/e2e/e2e_market.py
+
+# 魔搭插件索引同步/校验（构建期快照 src/data/market_index.json；--best-effort 供定时工作流容错）
+python3 tool/sync_market_index.py --out src/data/market_index.json
+python3 tool/sync_market_index.py --check-only src/data/market_index.json
 
 # Playground E2E（全部在 playground.html 独立页运行）
 python3 tool/e2e/e2e_pg_lifecycle.py

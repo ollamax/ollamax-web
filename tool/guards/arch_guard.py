@@ -78,15 +78,15 @@ def _source_invariants(root_dir):
         for bad_api in ('innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write'):
             if bad_api in rel_clean:
                 failures.append(f'releases-page.js uses HTML string injection API {bad_api} — DOM must use createElement/textContent')
-    for mkt_rel in ('src/modules/market/market-page.js', 'src/modules/market/sample-plugins.mjs'):
+    for mkt_rel in ('src/modules/market/market-page.js',):
         mkt_path = os.path.join(root_dir, mkt_rel)
         if os.path.isfile(mkt_path):
             mkt_clean = re.sub(r'/\*[\s\S]*?\*/|//[^\n]*', '', open(mkt_path, encoding='utf-8').read())
             for bad_api in ('innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write'):
                 if bad_api in mkt_clean:
                     failures.append(f'{os.path.basename(mkt_rel)} uses HTML string injection API {bad_api} — DOM must use createElement/textContent')
-            if mkt_rel.endswith('market-page.js') and ('localStorage.clear()' in mkt_clean or 'sessionStorage.clear()' in mkt_clean):
-                failures.append('market-page.js clears browser storage (would wipe theme/i18n/plugin state!)')
+            if mkt_rel.endswith('market-page.js') and ('fetch(' in mkt_clean or 'XMLHttpRequest' in mkt_clean):
+                failures.append('market-page.js performs runtime network requests — the ModelScope snapshot must be embedded at build time (CORS-safe, offline-safe)')
     if re.search(r'\beval\s*\(', ctrl_clean) or 'new Function(' in ctrl_clean:
         failures.append('controller.js uses eval( or new Function(')
 
@@ -161,5 +161,25 @@ def check(html_text, root_dir, soup=None, site_root=None, skip_source=False):
         failures.append(f'{pf} loads market bundle {mkt_bundles} — page bundles must stay decoupled!')
     if pf == 'market.html' and not mkt_bundles:
         failures.append('market.html does not load its market bundle')
+    if pf == 'market.html':
+        snap_el = soup.find('script', id='marketIndexData', attrs={'type': 'application/json'})
+        if snap_el is None:
+            failures.append('market.html missing embedded #marketIndexData snapshot')
+        else:
+            import json as _json
+            try:
+                snap = _json.loads(snap_el.get_text())
+            except Exception as exc:  # noqa: BLE001
+                failures.append(f'marketIndexData is invalid JSON: {exc}')
+            else:
+                if snap.get('schema') != 'ollamax-market-snapshot/v1':
+                    failures.append('marketIndexData has unexpected snapshot schema')
+                if snap.get('dataset') != 'jfjijiogkijijg/ollamax-plugins':
+                    failures.append('marketIndexData points at unexpected dataset')
+                idx = snap.get('index') or {}
+                if idx.get('format') != 1 or not isinstance(idx.get('plugins'), list) or not idx.get('plugins'):
+                    failures.append('marketIndexData index must be format 1 with at least one plugin')
+                if not isinstance(snap.get('packages'), dict) or not snap.get('packages'):
+                    failures.append('marketIndexData packages metadata missing')
 
     return failures, {'scripts_scanned_for_eval': len(codes_to_scan), 'page_file': pf}

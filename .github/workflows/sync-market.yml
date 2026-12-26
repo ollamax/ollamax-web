@@ -1,0 +1,44 @@
+name: Sync ModelScope Market Index
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-market-index
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Refresh embedded ModelScope snapshot
+        run: python3 tool/sync_market_index.py --out src/data/market_index.json --best-effort
+
+      - name: Commit changed snapshot and dispatch Pages deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- src/data/market_index.json; then
+            echo "Market snapshot already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/market_index.json
+          git commit -m "chore(market): sync ModelScope index snapshot"
+          git push
+          # Commits pushed with GITHUB_TOKEN do not trigger push workflows;
+          # workflow_dispatch is the documented exception, so dispatch Pages explicitly.
+          gh workflow run pages.yml --ref main

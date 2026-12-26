@@ -1,529 +1,556 @@
 /**
- * Ollamax Plugin Market — pure manifest, state, filtering & sample-plugin logic.
- * Zero DOM, zero storage, zero dynamic import: runs identically in Node tests and browser bundle.
+ * Ollamax Plugin Market — pure model for the ModelScope-backed desktop plugin store.
+ *
+ * Zero DOM, zero storage, zero dynamic import: runs identically in Node tests and the browser bundle.
+ * The market index follows Ollamax Desktop's format-1 contract (`index.json` + `packages/*.7z`).
  */
 
-export const PLUGIN_STATE_KEY = 'ollamax-plugins-v1';
-export const PLUGIN_SCHEMA = 'ollamax-plugin-manifest/v1';
-export const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]{1,40}$/;
-export const PLUGIN_CATEGORIES = ['engine', 'prompt', 'tool', 'theme', 'agent'];
-export const PLUGIN_PERMISSIONS = ['none', 'clipboard', 'local-only'];
+export const MARKET_SNAPSHOT_SCHEMA = 'ollamax-market-snapshot/v1';
+export const MARKET_INDEX_FORMAT = 1;
+export const MARKET_DATASET = 'jfjijiogkijijg/ollamax-plugins';
+export const MARKET_BRANCH = 'master';
+export const MARKET_DATASET_URL = 'https://www.modelscope.cn/datasets/' + MARKET_DATASET;
+export const MARKET_FILES_URL = MARKET_DATASET_URL + '/files';
+export const MARKET_RAW_INDEX_URL = 'https://www.modelscope.cn/datasets/' + MARKET_DATASET + '/resolve/' + MARKET_BRANCH + '/index.json';
+export const MARKET_PACK_BASE_URL = 'https://www.modelscope.cn/datasets/' + MARKET_DATASET + '/resolve/' + MARKET_BRANCH + '/packages/';
 
-const PLUGIN_STATUSES = ['builtin', 'runnable', 'roadmap'];
-const PLUGIN_SORTS = ['featured', 'name'];
+export const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,62}(?:\/[a-z0-9][a-z0-9-]{0,62})?$/;
+export const PLUGIN_VERSION_PATTERN = /^\d+\.\d+\.\d+(?:\.\d+)?$/;
+export const PACKAGE_FILENAME_PATTERN = /^[a-z0-9][a-z0-9._-]*\.7z$/;
+export const SHA256_PATTERN = /^[0-9a-f]{64}$/;
+
+export const PLUGIN_CAPABILITIES = ['tool', 'skill', 'mcp', 'sandbox', 'engine', 'ui'];
+export const PLUGIN_PERMISSIONS = ['net:loopback', 'net:outbound', 'fs:readonly', 'fs:workspace-write', 'process:spawn'];
+export const KNOWN_MANIFEST_FIELDS = [
+  'id', 'name', 'version', 'description', 'capabilities', 'permissions', 'entry',
+  'engines', 'license', 'homepage', 'author', 'contributes'
+];
+
+export const MARKET_SORTS = ['featured', 'name'];
+
+/* Known upstream plugins whose en/zh metadata is incomplete. Unknown plugins stay untouched
+   (English mode falls back to the ASCII plugin id when an upstream title still contains CJK). */
+export const PLUGIN_L10N_OVERRIDES = {
+  'ollamax/calculator': {
+    title: { zh: '计算器', en: 'Calculator' },
+    description: {
+      zh: '确定性数学计算与单位换算工具，独立进程运行，不访问网络。',
+      en: 'Deterministic math and unit conversion tool running out-of-process with no network access.'
+    }
+  },
+  'ollamax/mcp-bridge': {
+    title: { zh: 'MCP 连接器', en: 'MCP Bridge' },
+    description: {
+      zh: '将 Model Context Protocol 服务器桥接为 Ollamax 工具调用，每次调用都需明确授权。',
+      en: 'Bridges Model Context Protocol servers into Ollamax tool calls with explicit consent.'
+    }
+  },
+  'ollamax/skills-pack': {
+    title: { zh: 'Skills 技能包', en: 'Skills Pack' },
+    description: {
+      zh: '按需加载进模型上下文、可复用的任务指令包。',
+      en: 'Reusable task instruction packs loaded on demand into the model context.'
+    }
+  },
+  'ollamax/syntax-lint': {
+    title: { zh: '语法校验', en: 'Syntax Lint' },
+    description: {
+      zh: '校验常见编程语言的源码语法，不执行程序本身。',
+      en: 'Validates source code syntax for common languages without executing the program.'
+    }
+  },
+  'ollamax/terminal-sandbox': {
+    title: { zh: '终端沙盒', en: 'Terminal Sandbox' },
+    description: {
+      zh: '在受限工作区沙盒中执行 shell 命令，仅开放白名单能力。',
+      en: 'Executes shell commands inside a restricted workspace sandbox with an allowlisted profile.'
+    }
+  },
+  'ollamax/theme-amber': {
+    title: { zh: '琥珀主题', en: 'Amber Theme' },
+    description: {
+      zh: '为文本选区、焦点环与滚动条添加温暖琥珀色点缀，纯样式 UI 插件。',
+      en: 'Warm amber accents for text selection, focus rings and scrollbars. A stylesheet-only UI plugin.'
+    }
+  },
+  'ollamax/ui-demo': {
+    title: { zh: 'UI 演示插件', en: 'UI Demo Plugin' },
+    description: {
+      zh: '演示插件化界面：自定义设置分区、侧栏页面与样式注入，全部在沙箱 iframe 中运行。',
+      en: 'Demonstrates pluggable UI: custom settings sections, sidebar pages and style injection, isolated in sandboxed iframes.'
+    }
+  }
+};
+
+var CATEGORY_ICONS = {
+  tool: 'TOOL', skill: 'SKILL', mcp: 'MCP', sandbox: 'SBOX', engine: 'ENG', ui: 'UI'
+};
+var CATEGORY_ACCENTS = {
+  tool: 'amber', skill: 'blue', mcp: 'green', sandbox: 'rose', engine: 'amber', ui: 'violet'
+};
+var CATEGORY_FALLBACK_LABELS = {
+  tool: { zh: '工具', en: 'Tools' },
+  skill: { zh: '技能包', en: 'Skills' },
+  mcp: { zh: 'MCP 连接器', en: 'MCP' },
+  sandbox: { zh: '沙盒', en: 'Sandbox' },
+  engine: { zh: '推理引擎', en: 'Engines' },
+  ui: { zh: '界面与主题', en: 'UI & Themes' }
+};
+var LABEL_FALLBACK_LABELS = {
+  featured: { zh: '精选', en: 'Featured' }
+};
 
 function isPlainObject(v) {
   return !!v && typeof v === 'object' && !Array.isArray(v);
 }
-
-function safeHas(obj, key) {
+function hasOwn(obj, key) {
   return Object.prototype.hasOwnProperty.call(obj, key);
 }
-
-function isSafePluginId(id) {
-  var s = String(id == null ? '' : id);
-  return PLUGIN_ID_PATTERN.test(s) && s !== 'constructor' && s !== 'prototype' && s !== '__proto__';
+function trimmed(v) {
+  return typeof v === 'string' ? v.trim() : '';
 }
-
-export function normalizePluginState(raw) {
-  var src = raw;
-  if (typeof src === 'string') {
-    try { src = JSON.parse(src); } catch (e) { src = null; }
+export function hasCJK(s) {
+  return /[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/.test(String(s == null ? '' : s));
+}
+function localizedRaw(obj, lang) {
+  if (!isPlainObject(obj)) return '';
+  var primary = trimmed(lang === 'zh' ? obj.zh : obj.en);
+  var secondary = trimmed(lang === 'zh' ? obj.en : obj.zh);
+  var chosen = primary;
+  if (lang === 'en' && hasCJK(chosen)) chosen = '';
+  if (!chosen) chosen = secondary;
+  if (lang === 'en' && hasCJK(chosen)) chosen = '';
+  return chosen;
+}
+function overrideFor(name) {
+  return hasOwn(PLUGIN_L10N_OVERRIDES, name) ? PLUGIN_L10N_OVERRIDES[name] : null;
+}
+export function pluginDisplayTitle(plugin, lang) {
+  var p = isPlainObject(plugin) ? plugin : {};
+  var name = trimmed(p.name);
+  var ov = overrideFor(name);
+  if (ov && ov.title) {
+    var t = trimmed(lang === 'zh' ? ov.title.zh : ov.title.en);
+    if (t) return t;
   }
-  var out = { version: 1, installed: {} };
-  if (!isPlainObject(src) || !isPlainObject(src.installed)) return out;
-  var ids = Object.keys(src.installed);
-  for (var i = 0; i < ids.length; i++) {
-    var id = ids[i];
-    if (!isSafePluginId(id)) continue;
-    var entry = src.installed[id];
-    if (!isPlainObject(entry)) continue;
-    var at = Number(entry.installedAt);
-    out.installed[id] = {
-      enabled: entry.enabled === true,
-      installedAt: isFinite(at) && at > 0 ? Math.floor(at) : 0
-    };
+  var picked = localizedRaw(p.title, lang);
+  if (picked) return picked;
+  if (lang === 'en') return name || 'plugin';
+  return name || '插件';
+}
+export function pluginDisplayDescription(plugin, lang) {
+  var p = isPlainObject(plugin) ? plugin : {};
+  var name = trimmed(p.name);
+  var ov = overrideFor(name);
+  if (ov && ov.description) {
+    var o = trimmed(lang === 'zh' ? ov.description.zh : ov.description.en);
+    if (o) return o;
   }
-  return out;
+  return localizedRaw(p.description, lang);
 }
-
-export function emptyPluginState() {
-  return { version: 1, installed: {} };
+export function categoryLabel(index, category, lang) {
+  var meta = isPlainObject(index) && isPlainObject(index.metadata) ? index.metadata : {};
+  var cats = isPlainObject(meta.categories) ? meta.categories : {};
+  var entry = hasOwn(cats, category) ? cats[category] : null;
+  var picked = entry && isPlainObject(entry) ? localizedRaw(entry.title, lang) : '';
+  if (picked) return picked;
+  var fb = hasOwn(CATEGORY_FALLBACK_LABELS, category) ? CATEGORY_FALLBACK_LABELS[category] : null;
+  if (fb) return fb[lang === 'zh' ? 'zh' : 'en'];
+  return category || (lang === 'zh' ? '其他' : 'Other');
 }
-
-export function isPluginInstalled(state, id) {
-  var st = normalizePluginState(state);
-  return isSafePluginId(id) && safeHas(st.installed, id);
+export function labelLabel(index, label, lang) {
+  var meta = isPlainObject(index) && isPlainObject(index.metadata) ? index.metadata : {};
+  var labels = isPlainObject(meta.labels) ? meta.labels : {};
+  var entry = hasOwn(labels, label) ? labels[label] : null;
+  var picked = entry && isPlainObject(entry) ? localizedRaw(entry.title, lang) : '';
+  if (picked) return picked;
+  var fb = hasOwn(LABEL_FALLBACK_LABELS, label) ? LABEL_FALLBACK_LABELS[label] : null;
+  if (fb) return fb[lang === 'zh' ? 'zh' : 'en'];
+  return label || '';
 }
-
-export function isPluginEnabled(state, id) {
-  var st = normalizePluginState(state);
-  return isSafePluginId(id) && safeHas(st.installed, id) && st.installed[id].enabled === true;
+export function categoryIcon(category) {
+  return hasOwn(CATEGORY_ICONS, category) ? CATEGORY_ICONS[category] : 'PLUG';
 }
-
-export function installPlugin(state, id, nowMs) {
-  var st = normalizePluginState(state);
-  if (!isSafePluginId(id)) return st;
-  var prev = safeHas(st.installed, id) ? st.installed[id] : null;
-  var at = Number(nowMs);
-  st.installed[id] = {
-    enabled: true,
-    installedAt: prev && prev.installedAt ? prev.installedAt : (isFinite(at) && at > 0 ? Math.floor(at) : 0)
+export function categoryAccent(category) {
+  return hasOwn(CATEGORY_ACCENTS, category) ? CATEGORY_ACCENTS[category] : 'amber';
+}
+export function pluginCategory(plugin) {
+  var meta = isPlainObject(plugin) && isPlainObject(plugin.metadata) ? plugin.metadata : {};
+  return trimmed(meta.category);
+}
+export function pluginLabels(plugin) {
+  var meta = isPlainObject(plugin) && isPlainObject(plugin.metadata) ? plugin.metadata : {};
+  return Array.isArray(meta.labels) ? meta.labels.filter(function (x) { return typeof x === 'string'; }) : [];
+}
+export function isFeaturedPlugin(plugin) {
+  return pluginLabels(plugin).indexOf('featured') >= 0;
+}
+export function sortedVersions(plugin) {
+  var versions = isPlainObject(plugin) && Array.isArray(plugin.versions) ? plugin.versions.slice() : [];
+  return versions.filter(isPlainObject).sort(function (a, b) {
+    var ta = Number(a.publishTimestamp) || 0;
+    var tb = Number(b.publishTimestamp) || 0;
+    if (tb !== ta) return tb - ta;
+    return String(b.version || '').localeCompare(String(a.version || ''));
+  });
+}
+export function latestVersion(plugin) {
+  var list = sortedVersions(plugin);
+  return list.length ? list[0] : null;
+}
+export function packageFilenameFromUrl(url) {
+  var s = typeof url === 'string' ? url : '';
+  var m = /\/packages\/([^/?#]+)$/.exec(s);
+  return m ? m[1] : '';
+}
+export function packageInfoForVersion(snapshot, version) {
+  var packages = isPlainObject(snapshot) && isPlainObject(snapshot.packages) ? snapshot.packages : {};
+  var fn = version && isPlainObject(version.source) ? packageFilenameFromUrl(version.source.url) : '';
+  if (fn && hasOwn(packages, fn) && isPlainObject(packages[fn])) {
+    return { filename: fn, size: Number(packages[fn].size) || 0, sha256: trimmed(packages[fn].sha256).toLowerCase() };
+  }
+  return { filename: fn, size: 0, sha256: version && version.source ? trimmed(version.source.sha256).toLowerCase() : '' };
+}
+export function sanitizeHttpsUrl(url) {
+  var s = trimmed(url);
+  if (!/^https:\/\/[^\s<>"']+$/i.test(s)) return '';
+  if (/^https:\/\/javascript:/i.test(s)) return '';
+  return s;
+}
+export function safeIndexPlugins(snapshot) {
+  var idx = isPlainObject(snapshot) && isPlainObject(snapshot.index) ? snapshot.index : null;
+  if (!idx || !Array.isArray(idx.plugins)) return [];
+  return idx.plugins.filter(function (p) { return isPlainObject(p) && typeof p.name === 'string' && p.name; });
+}
+export function listCategories(snapshot) {
+  var idx = isPlainObject(snapshot) && isPlainObject(snapshot.index) ? snapshot.index : {};
+  var meta = isPlainObject(idx.metadata) ? idx.metadata : {};
+  var declared = isPlainObject(meta.categories) ? meta.categories : {};
+  var order = [];
+  var counts = {};
+  var keys = Object.keys(declared);
+  for (var i = 0; i < keys.length; i++) {
+    order.push(keys[i]);
+    counts[keys[i]] = 0;
+  }
+  var plugins = safeIndexPlugins(snapshot);
+  for (var j = 0; j < plugins.length; j++) {
+    var cat = pluginCategory(plugins[j]);
+    if (!cat) continue;
+    if (!hasOwn(counts, cat)) { order.push(cat); counts[cat] = 0; }
+    counts[cat]++;
+  }
+  return order.map(function (id) {
+    return { id: id, count: counts[id], label: categoryLabel(idx, id, 'zh'), labelEn: categoryLabel(idx, id, 'en') };
+  });
+}
+export function summarizeMarket(snapshot) {
+  var idx = isPlainObject(snapshot) && isPlainObject(snapshot.index) ? snapshot.index : {};
+  var plugins = safeIndexPlugins(snapshot);
+  var catSet = {};
+  var featured = 0;
+  var versions = 0;
+  for (var i = 0; i < plugins.length; i++) {
+    var cat = pluginCategory(plugins[i]);
+    if (cat) catSet[cat] = true;
+    if (isFeaturedPlugin(plugins[i])) featured++;
+    versions += Array.isArray(plugins[i].versions) ? plugins[i].versions.length : 0;
+  }
+  var packages = isPlainObject(snapshot) && isPlainObject(snapshot.packages) ? snapshot.packages : {};
+  var totalBytes = 0;
+  Object.keys(packages).forEach(function (k) {
+    var info = packages[k];
+    if (isPlainObject(info) && isFinite(Number(info.size))) totalBytes += Math.max(0, Number(info.size));
+  });
+  return {
+    total: plugins.length,
+    categories: Object.keys(catSet).length,
+    featured: featured,
+    versions: versions,
+    packages: Object.keys(packages).length,
+    totalBytes: totalBytes,
+    title: localizedRaw(idx.title, 'zh')
   };
-  return st;
 }
-
-export function uninstallPlugin(state, id) {
-  var st = normalizePluginState(state);
-  if (isSafePluginId(id) && safeHas(st.installed, id)) delete st.installed[id];
-  return st;
-}
-
-export function setPluginEnabled(state, id, enabled) {
-  var st = normalizePluginState(state);
-  if (!isSafePluginId(id) || !safeHas(st.installed, id)) return st;
-  st.installed[id] = { enabled: enabled === true, installedAt: st.installed[id].installedAt };
-  return st;
-}
-
-export function listInstalledIds(state) {
-  var st = normalizePluginState(state);
-  return Object.keys(st.installed).sort();
-}
-
-export function summarizeCatalog(items, state) {
-  var st = normalizePluginState(state);
-  var list = Array.isArray(items) ? items : [];
-  var out = { total: list.length, builtin: 0, runnable: 0, roadmap: 0, installed: 0, installedRunnable: 0, enabled: 0 };
-  for (var i = 0; i < list.length; i++) {
-    var it = list[i] || {};
-    if (it.status === 'builtin') { out.builtin++; out.installed++; out.enabled++; }
-    else if (it.status === 'runnable') {
-      out.runnable++;
-      if (safeHas(st.installed, it.id)) {
-        out.installed++;
-        out.installedRunnable++;
-        if (st.installed[it.id].enabled === true) out.enabled++;
-      }
-    } else if (it.status === 'roadmap') {
-      out.roadmap++;
-    }
+function pluginHaystack(plugin) {
+  var parts = [
+    plugin.name || '', localizedRaw(plugin.title, 'zh'), localizedRaw(plugin.title, 'en'),
+    localizedRaw(plugin.description, 'zh'), localizedRaw(plugin.description, 'en'),
+    plugin.author || '', pluginCategory(plugin), pluginLabels(plugin).join(' ')
+  ];
+  var versions = Array.isArray(plugin.versions) ? plugin.versions : [];
+  for (var i = 0; i < versions.length; i++) {
+    if (isPlainObject(versions[i])) parts.push(String(versions[i].version || ''));
   }
-  return out;
+  return parts.join(' ').toLowerCase();
 }
-
-function pluginHaystack(item) {
-  var tags = Array.isArray(item.tags) ? item.tags : [];
-  return [
-    item.id || '', item.nameZh || '', item.nameEn || '', item.descZh || '', item.descEn || '',
-    item.category || '', (tags || []).map(function (t) { return typeof t === 'string' ? t : ((t && (t.zh || '') + ' ' + (t && t.en || '')) || ''); }).join(' ')
-  ].join(' ').toLowerCase();
+export function sortPlugins(plugins, sort) {
+  var list = Array.isArray(plugins) ? plugins.slice() : [];
+  if (sort === 'name') {
+    list.sort(function (a, b) {
+      var an = String(a && a.name || '').toLowerCase();
+      var bn = String(b && b.name || '').toLowerCase();
+      return an < bn ? -1 : (an > bn ? 1 : 0);
+    });
+    return list;
+  }
+  var indexed = list.map(function (p, i) { return { p: p, i: i, f: isFeaturedPlugin(p) ? 0 : 1 }; });
+  indexed.sort(function (a, b) { return (a.f - b.f) || (a.i - b.i); });
+  return indexed.map(function (x) { return x.p; });
 }
-
-export function filterCatalog(items, opts) {
-  var list = Array.isArray(items) ? items.slice() : [];
-  var o = opts || {};
-  var q = String(o.query || '').trim().toLowerCase();
-  var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
-  var category = o.category && o.category !== 'all' ? String(o.category) : '';
-  var onlyInstalled = o.onlyInstalled === true;
-  var installedIds = Array.isArray(o.installedIds) ? o.installedIds : [];
-  var sort = PLUGIN_SORTS.indexOf(o.sort) >= 0 ? o.sort : 'featured';
-
-  list = list.filter(function (it) {
-    if (!it) return false;
-    if (category && it.category !== category) return false;
-    if (onlyInstalled && it.status !== 'builtin' && (it.status === 'roadmap' || installedIds.indexOf(it.id) < 0)) return false;
+export function filterPlugins(plugins, opts) {
+  var list = Array.isArray(plugins) ? plugins.slice() : [];
+  var o = isPlainObject(opts) ? opts : {};
+  var query = trimmed(String(o.query == null ? '' : o.query)).toLowerCase();
+  var tokens = query ? query.split(/\s+/).filter(Boolean) : [];
+  var category = trimmed(String(o.category == null ? 'all' : o.category)) || 'all';
+  var onlyFeatured = o.onlyFeatured === true;
+  var out = list.filter(function (p) {
+    if (!isPlainObject(p)) return false;
+    if (category !== 'all' && pluginCategory(p) !== category) return false;
+    if (onlyFeatured && !isFeaturedPlugin(p)) return false;
     if (tokens.length) {
-      var hay = pluginHaystack(it);
+      var hay = pluginHaystack(p);
       for (var i = 0; i < tokens.length; i++) {
         if (hay.indexOf(tokens[i]) < 0) return false;
       }
     }
     return true;
   });
-
-  if (sort === 'name') {
-    var en = o.lang === 'en';
-    list.sort(function (a, b) {
-      var an = String(en ? a.nameEn : a.nameZh || a.nameZh || '').toLowerCase();
-      var bn = String(en ? b.nameEn : b.nameZh || b.nameZh || '').toLowerCase();
-      return an.localeCompare(bn);
+  return sortPlugins(out, o.sort || 'featured');
+}
+export function formatBytes(bytes) {
+  var n = Number(bytes);
+  if (!isFinite(n) || n < 0) return '—';
+  if (n < 1024) return Math.round(n) + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1).replace(/\.0$/, '') + ' KB';
+  if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(1).replace(/\.0$/, '') + ' MB';
+  return (n / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+}
+export function formatUnixDate(ts) {
+  var n = Number(ts);
+  if (!isFinite(n) || n <= 0) return '—';
+  try {
+    return new Date(n * 1000).toISOString().slice(0, 10);
+  } catch (e) {
+    return '—';
+  }
+}
+export function shortHash(hash) {
+  var s = trimmed(hash).toLowerCase();
+  if (!s) return '—';
+  if (s.length <= 18) return s;
+  return s.slice(0, 12) + '…' + s.slice(-6);
+}
+export function packUrlForFilename(filename) {
+  var fn = trimmed(filename);
+  if (!PACKAGE_FILENAME_PATTERN.test(fn)) throw new Error('unsafe package filename: ' + fn);
+  return MARKET_PACK_BASE_URL + encodeURIComponent(fn);
+}
+export function validateManifest(manifest) {
+  var errors = [];
+  var warnings = [];
+  if (!isPlainObject(manifest)) {
+    return { ok: false, errors: ['manifest must be a JSON object'], warnings: warnings };
+  }
+  Object.keys(manifest).forEach(function (k) {
+    if (KNOWN_MANIFEST_FIELDS.indexOf(k) < 0) warnings.push('unknown field "' + k + '" — verify your Ollamax Desktop version accepts it');
+  });
+  var id = trimmed(manifest.id);
+  if (!id) errors.push('id is required');
+  else if (id.length > 128 || !PLUGIN_ID_PATTERN.test(id)) errors.push('id must be lowercase letters/digits/hyphens, optionally scope/name, max 128 chars');
+  var name = trimmed(manifest.name);
+  if (!name) errors.push('name is required');
+  else if (name.length > 128) errors.push('name must be at most 128 characters');
+  var version = trimmed(manifest.version);
+  if (!version) errors.push('version is required');
+  else if (!PLUGIN_VERSION_PATTERN.test(version)) errors.push('version must be a 3- or 4-part SemVer (e.g. 1.0.0 or 0.0.0.1)');
+  if (manifest.description !== undefined && typeof manifest.description !== 'string') errors.push('description must be a string when present');
+  if (!Array.isArray(manifest.capabilities) || !manifest.capabilities.length) {
+    errors.push('capabilities must declare at least one capability');
+  } else {
+    manifest.capabilities.forEach(function (c) {
+      if (PLUGIN_CAPABILITIES.indexOf(c) < 0) errors.push('unknown capability "' + String(c) + '"');
     });
   }
-  return list;
-}
-
-export function validatePluginManifest(m) {
-  var errors = [];
-  if (!isPlainObject(m)) return { ok: false, errors: ['manifest must be an object'] };
-  if (m.schema !== PLUGIN_SCHEMA) errors.push('schema must equal ' + PLUGIN_SCHEMA);
-  if (!PLUGIN_ID_PATTERN.test(String(m.id || ''))) errors.push('id must match ^[a-z0-9][a-z0-9-]{1,40}$');
-  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(String(m.version || ''))) errors.push('version must be semver-like x.y.z');
-  if (PLUGIN_STATUSES.indexOf(m.status) < 0) errors.push('status must be builtin | runnable | roadmap');
-  if (PLUGIN_CATEGORIES.indexOf(m.category) < 0) errors.push('category must be one of ' + PLUGIN_CATEGORIES.join(', '));
-  if (!m.nameZh || typeof m.nameZh !== 'string') errors.push('nameZh required');
-  if (!m.nameEn || typeof m.nameEn !== 'string') errors.push('nameEn required');
-  if (!m.descZh || typeof m.descZh !== 'string') errors.push('descZh required');
-  if (!m.descEn || typeof m.descEn !== 'string') errors.push('descEn required');
-  if (!Array.isArray(m.permissions) || !m.permissions.length) errors.push('permissions must be a non-empty array');
-  else {
-    for (var i = 0; i < m.permissions.length; i++) {
-      if (PLUGIN_PERMISSIONS.indexOf(m.permissions[i]) < 0) errors.push('unknown permission: ' + m.permissions[i]);
-    }
+  if (manifest.permissions !== undefined) {
+    if (!Array.isArray(manifest.permissions)) errors.push('permissions must be an array when present');
+    else manifest.permissions.forEach(function (p) {
+      if (PLUGIN_PERMISSIONS.indexOf(p) < 0) errors.push('unknown permission "' + String(p) + '"');
+    });
   }
-  if (m.status === 'runnable' && typeof m.run !== 'function') errors.push('runnable plugins must expose run(ctx)');
-  return { ok: errors.length === 0, errors: errors };
-}
-
-/* ---------------- Sample plugin pure helpers ---------------- */
-
-export function estimateTokens(input) {
-  var s = String(input == null ? '' : input);
-  var chars = 0;
-  var nonSpace = 0;
-  var cjk = 0;
-  var other = 0;
-  var latinWords = 0;
-  var inWord = false;
-  for (var i = 0; i < s.length; i++) {
-    var ch = s[i];
-    var code = s.charCodeAt(i);
-    if (/\s/.test(ch)) { inWord = false; continue; }
-    chars++;
-    nonSpace++;
-    if (code >= 0x2e80 && code <= 0x9fff || code >= 0xac00 && code <= 0xd7af) {
-      cjk++;
-      inWord = false;
-    } else {
-      other++;
-      if (/[A-Za-z0-9]/.test(ch)) {
-        if (!inWord) { latinWords++; inWord = true; }
-      } else {
-        inWord = false;
+  var entry = trimmed(manifest.entry);
+  if (!entry) errors.push('entry is required');
+  else if (entry.length > 256) errors.push('entry path is too long');
+  else if (entry.indexOf('\\') >= 0 || entry.charAt(0) === '/' || /^[a-zA-Z]:/.test(entry) || /^[a-z][a-z0-9+.-]*:/i.test(entry)) {
+    errors.push('entry must be a clean relative path');
+  } else {
+    var segs = entry.split('/');
+    for (var i = 0; i < segs.length; i++) {
+      if (!segs[i] || segs[i] === '.' || segs[i] === '..') {
+        errors.push('entry must not contain empty, "." or ".." path segments');
+        break;
       }
     }
   }
-  var approxTokens = cjk + Math.ceil(other / 4);
+  if (!isPlainObject(manifest.engines) || !trimmed(manifest.engines.ollamax)) {
+    errors.push('engines.ollamax is required (use "*" for any version)');
+  } else if (trimmed(manifest.engines.ollamax).length > 120) {
+    errors.push('engines.ollamax range is too long');
+  }
+  ['license', 'author'].forEach(function (k) {
+    if (manifest[k] !== undefined && typeof manifest[k] !== 'string') errors.push(k + ' must be a string when present');
+  });
+  if (manifest.homepage !== undefined) {
+    if (typeof manifest.homepage !== 'string') errors.push('homepage must be a URL string when present');
+    else if (trimmed(manifest.homepage) && !/^https?:\/\/\S+$/i.test(trimmed(manifest.homepage))) {
+      errors.push('homepage must start with http:// or https://');
+    }
+  }
+  if (manifest.contributes !== undefined && !isPlainObject(manifest.contributes)) {
+    errors.push('contributes must be an object when present');
+  }
+  return { ok: errors.length === 0, errors: errors, warnings: warnings };
+}
+export function buildIndexEntry(manifest, opts) {
+  var v = validateManifest(manifest);
+  if (!v.ok) throw new Error('invalid manifest: ' + v.errors.join('; '));
+  var o = isPlainObject(opts) ? opts : {};
+  var filename = trimmed(o.filename);
+  if (!PACKAGE_FILENAME_PATTERN.test(filename)) throw new Error('package filename must match packages/<id>-<version>.7z with lowercase safe characters');
+  var sha = trimmed(o.sha256).toLowerCase();
+  if (!SHA256_PATTERN.test(sha)) throw new Error('sha256 must be a 64-character hex digest');
+  var ts = Number(o.publishTimestamp);
+  if (!isFinite(ts) || ts <= 0) {
+    var nowSec = Number(o.nowSec);
+    ts = isFinite(nowSec) && nowSec > 0 ? Math.floor(nowSec) : Math.floor(Date.now() / 1000);
+  } else {
+    ts = Math.floor(ts);
+  }
+  var id = trimmed(manifest.id);
+  var ov = overrideFor(id);
+  var displayName = trimmed(manifest.name);
+  var desc = typeof manifest.description === 'string' ? manifest.description.trim() : '';
+  var titleZh = ov && ov.title ? ov.title.zh : (hasCJK(displayName) ? displayName : displayName);
+  var titleEn = ov && ov.title ? ov.title.en : displayName;
+  var descZh = ov && ov.description ? ov.description.zh : desc;
+  var descEn = ov && ov.description ? ov.description.en : desc;
+  var category = manifest.capabilities[0];
+  var labels = Array.isArray(o.labels) ? o.labels.filter(function (x) { return typeof x === 'string' && x; }) : [];
   return {
-    chars: s.length,
-    nonSpaceChars: nonSpace,
-    cjkChars: cjk,
-    latinWords: latinWords,
-    approxTokens: approxTokens,
-    heuristic: 'cjk*1 + ceil(otherChars/4)'
+    name: id,
+    title: { en: titleEn, zh: titleZh },
+    description: { en: descEn, zh: descZh },
+    author: trimmed(manifest.author) || '',
+    homepage: trimmed(manifest.homepage) || '',
+    metadata: { category: category, labels: labels },
+    versions: [
+      {
+        version: trimmed(manifest.version),
+        publishTimestamp: ts,
+        source: { type: 'https', url: packUrlForFilename(filename), sha256: sha },
+        engines: { ollamax: trimmed(manifest.engines.ollamax) }
+      }
+    ]
   };
 }
-
-function jsonStats(value) {
-  var keys = 0;
-  var arrays = 0;
-  var objects = 0;
-  var maxDepth = 0;
-  var stack = [{ v: value, d: 1 }];
-  while (stack.length) {
-    var cur = stack.pop();
-    var v = cur.v;
-    if (v === null || typeof v !== 'object') continue;
-    if (cur.d > maxDepth) maxDepth = cur.d;
-    if (Array.isArray(v)) {
-      arrays++;
-      for (var i = 0; i < v.length; i++) stack.push({ v: v[i], d: cur.d + 1 });
-    } else {
-      objects++;
-      var ks = Object.keys(v);
-      keys += ks.length;
-      for (var j = 0; j < ks.length; j++) stack.push({ v: v[ks[j]], d: cur.d + 1 });
+export function formatIndexEntry(entry) {
+  return JSON.stringify(entry, null, 2) + '\n';
+}
+export function parseSnapshot(raw) {
+  var src = raw;
+  var errors = [];
+  if (typeof src === 'string') {
+    try { src = JSON.parse(src); } catch (e) {
+      return { ok: false, snapshot: null, errors: ['snapshot is not valid JSON'] };
     }
   }
-  return { keys: keys, arrays: arrays, objects: objects, depth: maxDepth };
+  if (!isPlainObject(src)) return { ok: false, snapshot: null, errors: ['snapshot must be a JSON object'] };
+  if (src.schema !== MARKET_SNAPSHOT_SCHEMA) errors.push('unexpected snapshot schema: ' + String(src.schema));
+  if (src.dataset !== MARKET_DATASET) errors.push('unexpected dataset: ' + String(src.dataset));
+  var idx = src.index;
+  if (!isPlainObject(idx)) errors.push('snapshot.index missing');
+  else {
+    if (idx.format !== MARKET_INDEX_FORMAT) errors.push('unsupported index format: ' + String(idx.format));
+    if (!Array.isArray(idx.plugins)) errors.push('index.plugins must be an array');
+    if (!isPlainObject(idx.metadata) || !isPlainObject(idx.metadata.categories)) errors.push('index.metadata.categories missing');
+  }
+  return { ok: errors.length === 0, snapshot: errors.length === 0 ? src : null, errors: errors };
 }
 
-function lineColFromPosition(text, pos) {
-  var line = 1;
-  var col = 1;
-  var p = Math.max(0, Math.min(text.length, pos));
-  for (var i = 0; i < p; i++) {
-    if (text.charCodeAt(i) === 10) { line++; col = 1; } else { col++; }
+/* ---------- Pure JS SHA-256 fallback (used when crypto.subtle is unavailable, e.g. file://) ---------- */
+var SHA256_K = [
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+];
+function inputBytes(input) {
+  if (input instanceof Uint8Array) return input;
+  if (typeof ArrayBuffer !== 'undefined' && input instanceof ArrayBuffer) return new Uint8Array(input);
+  if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView && ArrayBuffer.isView(input)) {
+    return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
   }
-  return { line: line, column: col };
+  if (Array.isArray(input)) return new Uint8Array(input);
+  var s = String(input == null ? '' : input);
+  var out = [];
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i);
+    if (c < 0x80) out.push(c);
+    else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+    else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  return new Uint8Array(out);
 }
-
-function utf8ByteLength(str) {
-  var n = 0;
-  for (var i = 0; i < str.length; i++) {
-    var c = str.charCodeAt(i);
-    if (c < 0x80) n += 1;
-    else if (c < 0x800) n += 2;
-    else if (c >= 0xd800 && c <= 0xdbff) { n += 4; i++; }
-    else n += 3;
-  }
-  return n;
-}
-
-function locateJsonError(text) {
-  var i = 0, line = 1, col = 1, n = text.length;
-  function advance() {
-    if (text.charAt(i) === '\n') { line++; col = 1; } else { col++; }
-    i++;
-  }
-  function err(msg) { return { message: msg, line: line, column: col, index: i }; }
-  function skipWs() {
-    while (i < n && (text.charAt(i) === ' ' || text.charAt(i) === '\n' || text.charAt(i) === '\r' || text.charAt(i) === '\t')) advance();
-  }
-  function parseString() {
-    advance();
-    while (i < n) {
-      var c = text.charAt(i);
-      if (c === '"') { advance(); return null; }
-      if (c === '\\') {
-        advance();
-        if (i >= n) return err('Unterminated escape in string');
-        var e = text.charAt(i);
-        if ('"\\/bfnrt'.indexOf(e) >= 0) { advance(); }
-        else if (e === 'u') {
-          advance();
-          for (var k = 0; k < 4; k++) {
-            if (i >= n || !/[0-9a-fA-F]/.test(text.charAt(i))) return err('Invalid unicode escape in string');
-            advance();
-          }
-        } else return err('Invalid escape character in string');
-        continue;
-      }
-      if (c === '\n' || c === '\r') return err('Unterminated string');
-      advance();
+function rotr(x, n) { return ((x >>> n) | (x << (32 - n))) >>> 0; }
+export function sha256Hex(input) {
+  var bytes = inputBytes(input);
+  var len = bytes.length;
+  var paddedLen = ((len + 9 + 63) >> 6) << 6;
+  var buf = new Uint8Array(paddedLen);
+  buf.set(bytes);
+  buf[len] = 0x80;
+  var bitHi = Math.floor(len / 0x20000000) >>> 0;
+  var bitLo = (len << 3) >>> 0;
+  buf[paddedLen - 8] = (bitHi >>> 24) & 255;
+  buf[paddedLen - 7] = (bitHi >>> 16) & 255;
+  buf[paddedLen - 6] = (bitHi >>> 8) & 255;
+  buf[paddedLen - 5] = bitHi & 255;
+  buf[paddedLen - 4] = (bitLo >>> 24) & 255;
+  buf[paddedLen - 3] = (bitLo >>> 16) & 255;
+  buf[paddedLen - 2] = (bitLo >>> 8) & 255;
+  buf[paddedLen - 1] = bitLo & 255;
+  var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  var w = new Uint32Array(64);
+  for (var off = 0; off < paddedLen; off += 64) {
+    var i;
+    for (i = 0; i < 16; i++) {
+      w[i] = ((buf[off + i * 4] << 24) | (buf[off + i * 4 + 1] << 16) | (buf[off + i * 4 + 2] << 8) | buf[off + i * 4 + 3]) >>> 0;
     }
-    return err('Unterminated string');
-  }
-  function parseNumber() {
-    var m = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(text.slice(i));
-    if (!m) return err('Invalid number');
-    var len = m[0].length;
-    for (var k = 0; k < len; k++) advance();
-    return null;
-  }
-  function parseValue() {
-    skipWs();
-    if (i >= n) return err('Unexpected end of JSON input');
-    var c = text.charAt(i);
-    if (c === '{') return parseObject();
-    if (c === '[') return parseArray();
-    if (c === '"') return parseString();
-    if (c === '-' || (c >= '0' && c <= '9')) return parseNumber();
-    if (text.slice(i, i + 4) === 'true') { advance(); advance(); advance(); advance(); return null; }
-    if (text.slice(i, i + 5) === 'false') { advance(); advance(); advance(); advance(); advance(); return null; }
-    if (text.slice(i, i + 4) === 'null') { advance(); advance(); advance(); advance(); return null; }
-    return err("Unexpected token '" + c + "'");
-  }
-  function parseObject() {
-    advance();
-    skipWs();
-    if (i < n && text.charAt(i) === '}') { advance(); return null; }
-    while (true) {
-      skipWs();
-      if (i >= n) return err('Unexpected end of object');
-      if (text.charAt(i) !== '"') return err("Expected double-quoted property name");
-      var r = parseString();
-      if (r) return r;
-      skipWs();
-      if (text.charAt(i) !== ':') return err("Expected ':' after property name");
-      advance();
-      r = parseValue();
-      if (r) return r;
-      skipWs();
-      if (i >= n) return err('Unexpected end of object');
-      var sep = text.charAt(i);
-      if (sep === ',') { advance(); continue; }
-      if (sep === '}') { advance(); return null; }
-      return err("Expected ',' or '}' after property value");
+    for (i = 16; i < 64; i++) {
+      var s0 = (rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3)) >>> 0;
+      var s1 = (rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10)) >>> 0;
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
     }
-  }
-  function parseArray() {
-    advance();
-    skipWs();
-    if (i < n && text.charAt(i) === ']') { advance(); return null; }
-    while (true) {
-      var r = parseValue();
-      if (r) return r;
-      skipWs();
-      if (i >= n) return err('Unexpected end of array');
-      var sep = text.charAt(i);
-      if (sep === ',') { advance(); continue; }
-      if (sep === ']') { advance(); return null; }
-      return err("Expected ',' or ']' after array element");
+    var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (i = 0; i < 64; i++) {
+      var S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
+      var ch = ((e & f) ^ (~e & g)) >>> 0;
+      var temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+      var S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
+      var maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+      var temp2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + temp1) >>> 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
     }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
   }
-  skipWs();
-  if (i >= n) return err('Unexpected end of JSON input');
-  var res = parseValue();
-  if (res) return res;
-  skipWs();
-  if (i < n) return err('Unexpected non-whitespace character after JSON');
-  return null;
+  var hex = '';
+  for (var j = 0; j < 8; j++) hex += ('00000000' + H[j].toString(16)).slice(-8);
+  return hex;
 }
-
-export function analyzeJson(input) {
-  var text = String(input == null ? '' : input);
-  if (!text.trim()) return { ok: false, code: 'empty', error: null, stats: null, pretty: '', minified: '' };
-  try {
-    var parsed = JSON.parse(text);
-    var stats = jsonStats(parsed);
-    var pretty = JSON.stringify(parsed, null, 2);
-    var minified = JSON.stringify(parsed);
-    return {
-      ok: true,
-      code: 'ok',
-      error: null,
-      stats: {
-        bytes: utf8ByteLength(text),
-        chars: text.length,
-        keys: stats.keys,
-        arrays: stats.arrays,
-        objects: stats.objects,
-        depth: stats.depth
-      },
-      pretty: pretty,
-      minified: minified
-    };
-  } catch (e) {
-    var msg = String(e && e.message || 'JSON parse error');
-    var line = 0;
-    var column = 0;
-    var lm = /line (\d+) column (\d+)/i.exec(msg);
-    if (lm) { line = parseInt(lm[1], 10); column = parseInt(lm[2], 10); }
-    else {
-      var pm = /position (\d+)/i.exec(msg);
-      if (pm) {
-        var lc = lineColFromPosition(text, parseInt(pm[1], 10));
-        line = lc.line; column = lc.column;
-      }
-    }
-    if (!line) {
-      var loc = locateJsonError(text);
-      if (loc) { line = loc.line; column = loc.column; msg = loc.message; }
-    }
-    return { ok: false, code: 'syntax', error: { message: msg, line: line, column: column }, stats: null, pretty: '', minified: '' };
-  }
-}
-
-function markdownHeadingText(raw) {
-  return String(raw || '')
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[`*_~]/g, '')
-    .trim();
-}
-
-function markdownSlug(text) {
-  return String(text || '')
-    .toLowerCase()
-    .trim()
-    .replace(/[\s]+/g, '-')
-    .replace(/[^\p{L}\p{N}\-]/gu, '')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '') || 'section';
-}
-
-export function extractMarkdownOutline(input) {
-  var lines = String(input == null ? '' : input).split(/\r?\n/);
-  var items = [];
-  var seen = {};
-  var fence = null;
-  for (var i = 0; i < lines.length; i++) {
-    var line = lines[i];
-    var f = /^\s*(```+|~~~+)/.exec(line);
-    if (f) {
-      var ch = f[1][0];
-      if (!fence) fence = ch;
-      else if (fence === ch) fence = null;
-      continue;
-    }
-    if (fence) continue;
-    var hm = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
-    if (!hm) continue;
-    var text = markdownHeadingText(hm[2]);
-    if (!text) continue;
-    var base = markdownSlug(text);
-    var slug = base;
-    var n = 2;
-    while (seen[slug]) slug = base + '-' + (n++);
-    seen[slug] = true;
-    items.push({ level: hm[1].length, text: text, slug: slug, line: i + 1 });
-  }
-  return { count: items.length, items: items };
-}
-
-var PROMPT_KINDS = {
-  coding: {
-    zh: { role: '你是一位注重工程质量的资深软件工程师。', task: '请完成下面的开发任务，并解释关键取舍。' },
-    en: { role: 'You are a senior software engineer who cares about engineering quality.', task: 'Complete the development task below and explain the key trade-offs.' }
-  },
-  writing: {
-    zh: { role: '你是一位表达克制、结构清晰的中文写作者。', task: '请根据目标完成下面的写作任务。' },
-    en: { role: 'You are a concise, well-structured writer.', task: 'Complete the writing task below based on the goal.' }
-  },
-  analysis: {
-    zh: { role: '你是一位严谨的分析师，区分事实、假设与结论。', task: '请分析下面的问题，给出有依据的判断。' },
-    en: { role: 'You are a rigorous analyst who separates facts, assumptions and conclusions.', task: 'Analyze the question below and give an evidence-based judgment.' }
-  },
-  translation: {
-    zh: { role: '你是一位熟悉中英技术语境的专业译者。', task: '请翻译下面的内容，保持术语准确、语气自然。' },
-    en: { role: 'You are a professional translator fluent in technical Chinese and English.', task: 'Translate the content below with accurate terminology and natural tone.' }
-  }
-};
-
-var PROMPT_TONES = {
-  neutral: { zh: '中立、客观', en: 'neutral and objective' },
-  friendly: { zh: '友好、易懂', en: 'friendly and approachable' },
-  rigorous: { zh: '严谨、精确', en: 'rigorous and precise' },
-  concise: { zh: '简洁、直接', en: 'concise and direct' }
-};
-
-var PROMPT_FORMATS = {
-  markdown: { zh: 'Markdown 小标题 + 要点列表', en: 'Markdown headings + bullet points' },
-  bullets: { zh: '纯要点列表', en: 'plain bullet list' },
-  table: { zh: 'Markdown 对比表格', en: 'Markdown comparison table' },
-  json: { zh: '合法 JSON（字段清晰）', en: 'valid JSON with clear keys' },
-  plain: { zh: '纯文本段落', en: 'plain text paragraphs' }
-};
-
-export function buildPromptDraft(opts) {
-  var o = opts || {};
-  var kind = PROMPT_KINDS[o.kind] ? o.kind : 'writing';
-  var tone = PROMPT_TONES[o.tone] ? o.tone : 'neutral';
-  var fmt = PROMPT_FORMATS[o.format] ? o.format : 'markdown';
-  var lang = o.promptLang === 'en' ? 'en' : 'zh';
-  var outLang = o.outputLang === 'en' ? 'en' : 'zh';
-  var k = PROMPT_KINDS[kind][lang];
-  var goal = String(o.goal || '').trim();
-  var context = String(o.context || '').trim();
-  var constraints = String(o.constraints || '').trim();
-  var lines = [];
-  lines.push(lang === 'en' ? '# Role' : '# 角色');
-  lines.push(k.role);
-  lines.push('');
-  lines.push(lang === 'en' ? '# Task' : '# 任务');
-  lines.push(k.task);
-  lines.push(goal ? goal : (lang === 'en' ? '(describe the concrete goal here)' : '（在这里写清具体目标）'));
-  if (context) {
-    lines.push('');
-    lines.push(lang === 'en' ? '# Context' : '# 背景信息');
-    lines.push(context);
-  }
-  lines.push('');
-  lines.push(lang === 'en' ? '# Constraints' : '# 约束');
-  lines.push('- ' + (lang === 'en' ? 'Tone: ' : '语气：') + PROMPT_TONES[tone][lang]);
-  if (constraints) {
-    constraints.split(/\r?\n/).forEach(function (c) {
-      var t = c.trim();
-      if (t) lines.push('- ' + t);
-    });
-  }
-  lines.push('- ' + (lang === 'en' ? 'Do not fabricate facts; state uncertainty explicitly.' : '不要编造事实；不确定的地方请明确说明。'));
-  lines.push('');
-  lines.push(lang === 'en' ? '# Output format' : '# 输出格式');
-  lines.push('- ' + PROMPT_FORMATS[fmt][lang]);
-  lines.push('- ' + (lang === 'en' ? 'Respond in ' : '使用') + (outLang === 'en' ? 'English' : '简体中文') + (lang === 'en' ? '.' : '。'));
-  return lines.join('\n');
-}
-

@@ -235,7 +235,7 @@ describe('cross-baseline disambiguation & Python engine invariants', () => {
     assert.equal(bare.matches[0].entry.id, 'beta2-web-1');
     assert.equal(bare.matches[0].entry.baseline, catalogJson.installerBaseline);
     assert.ok(bare.matches.some((m) => m.entry.id === 'web-1'), 'older baseline web.1 stays searchable');
-    assert.equal(searchReleases(catalogJson, 'web.2').matches[0].entry.id, live.id);
+    assert.equal(searchReleases(catalogJson, 'web.' + catalogJson.currentWebSeq).matches[0].entry.id, live.id);
 
     const byB1Short = searchReleases(catalogJson, 'beta1-web.1');
     assert.equal(byB1Short.matches[0].entry.id, 'web-1');

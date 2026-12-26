@@ -11,6 +11,7 @@ Ollamax 官网的唯一源码仓库：多页静态站点（8 个 HTML，含独�
   - 发布状态同步：`python3 tool/release_meta.py`（安装包 SHA-256 / 大小 / SBOM 等）。
 - 安装包版本、大小、SHA-256 一律以 `ollamax/ollamax` GitHub Release 的 `SHA256SUMS.txt` 为准，同步进 `src/data/installer_meta.json`；不要凭记忆或本地文件猜数字。
 - 手书字体位于 `src/fonts/`（SIL OFL 1.1），构建时子集化并内嵌进共享 CSS。
+- 插件市场的数据源是魔搭数据集 `jfjijiogkijijg/ollamax-plugins`（format 1 `index.json` + `packages/*.7z`）：源码只读构建期快照 `src/data/market_index.json`，由 `tool/sync_market_index.py` 刷新（`.github/workflows/sync-market.yml` 每小时自动执行）。网页端只负责展示、下载校验与生成索引条目，不代办上传、不保存 Token、不伪造桌面端安装；**不要修改 `ollamax/ollamax` 桌面端仓库**。
 
 ## 验证
 

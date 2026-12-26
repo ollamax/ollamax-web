@@ -1,7 +1,7 @@
-# Ollamax 多页官网（网页版本 v0.0.0.1-beta2-web.2 · 安装包基线 v0.0.0.1-beta2）
+# Ollamax 多页官网（网页版本 v0.0.0.1-beta2-web.3 · 安装包基线 v0.0.0.1-beta2）
 
 本包为真正的多页面静态站点，采用**双轨版本号**：
-- **网页版本 `webVersion`**：`v0.0.0.1-beta2-web.2` —— 每次网页迭代递增 `-web.X`。
+- **网页版本 `webVersion`**：`v0.0.0.1-beta2-web.3` —— 每次网页迭代递增 `-web.X`。
 - **安装包基线 `tag` / `version`**：`v0.0.0.1-beta2` —— 对齐客户端 GitHub 安装包 Release tag（当前线上发布状态：已发布）。
 - 切换客户端基线：运行 `python3 tool/bump_web.py --installer-tag v0.0.0.1-betaX --item ...`（自动重置 `webSeq` 为 1 并封存上一构建）；发布核对 SHA256SUMS.txt 后运行 `python3 tool/release_meta.py --mark-published --installer-sha256 <64hex> --installer-size <bytes>` 再重新构建。
 
@@ -13,7 +13,7 @@
 ## 页面清单（8 个独立 HTML）
 - `index.html` — 首页（产品价值主张、工作台交互橱窗、三大能力入口、最新提交速览、FAQ）
 - `playground.html` — 在线试玩实验室（WebGPU + WebLLM Qwen3，默认魔搭权重源与国内加速源）
-- `market.html` — 插件市场（内置引擎、浏览器可运行示例插件、本机插件管理、全站纸感主题插件与 manifest 规范）
+- `market.html` — 插件市场（魔搭 ModelScope 索引快照、社区插件浏览/下载/详情、浏览器本地校验上传与标准 index.json 条目生成）
 - `download.html` — 下载与完整性校验（安装包、SHA-256、本机拖拽验真、SBOM）
 - `blueprint.html` — 技术蓝图、引擎与 Agent 架构、插件理念、main 实时提交动态
 - `brand.html` — 六张手绘手稿卡片画廊与名字由来（ollama + X）

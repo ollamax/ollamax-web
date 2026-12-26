@@ -11,7 +11,7 @@ Outputs a decoupled multi-page static site into dist/:
   assets/blueprint.<hash>.js      (commits logic + live main feed — ONLY on blueprint.html)
   assets/settings.<hash>.js       (standalone settings page controller — ONLY on settings.html)
   assets/releases.<hash>.js       (changelog & hash lookup controller — ONLY on releases.html)
-  assets/market.<hash>.js       (plugin market logic + sample plugins + controller — ONLY on market.html)
+  assets/market.<hash>.js       (ModelScope plugin market logic + controller — ONLY on market.html)
   version.json                    (per-page fingerprints `pages` map + global `buildId` + dual-track webVersion)
 
 Dual-track & fingerprint contract:
@@ -59,6 +59,8 @@ NODE_BIN = os.environ.get('OLLAMAX_NODE') or 'node'
 import copy as _copy
 sys.path.insert(0, ROOT)
 from tool.lib.web_version import validate_installer_meta, INSTALLER_BASELINE_RE  # noqa: E402
+sys.path.insert(0, HERE)
+from sync_market_index import validate_snapshot as validate_market_snapshot  # noqa: E402
 
 WEB_RELEASES_CATALOG = json.load(open(os.path.join(DATA, 'web_releases.json'), encoding='utf-8'))
 APP_VERSION = WEB_RELEASES_CATALOG['installerBaseline']
@@ -117,8 +119,6 @@ ANTI_FOUC_JS = (
     "var l=ls('ollamax-lang')||'system';"
     "var effL=l==='system'?(((navigator.languages&&navigator.languages[0])||navigator.language||'zh').toLowerCase().indexOf('zh')===0?'zh':'en'):l;"
     "root.setAttribute('lang',effL==='zh'?'zh-CN':'en');"
-    "var pp=false;try{var pr=JSON.parse(ls('ollamax-plugins-v1')||'null');pp=!!(pr&&pr.installed&&pr.installed['paper-theme']&&pr.installed['paper-theme'].enabled===true);}catch(e){}"
-    "if(pp)root.setAttribute('data-plugin-theme','paper');"
     "})();"
 )
 
@@ -203,6 +203,9 @@ def make_woff_b64(font_path, chars, label):
 def build():
     bundle = json.load(open(os.path.join(DATA, 'assets_bundle.json'), encoding='utf-8'))
     commits_snapshot = json.load(open(os.path.join(DATA, 'commits_snapshot.json'), encoding='utf-8'))
+    market_snapshot = json.load(open(os.path.join(DATA, 'market_index.json'), encoding='utf-8'))
+    _mkt_errs = validate_market_snapshot(market_snapshot)
+    assert not _mkt_errs, 'src/data/market_index.json invalid: ' + '; '.join(_mkt_errs[:8])
     pages_cfg = json.load(open(os.path.join(PAGES_DIR, 'pages.json'), encoding='utf-8'))
 
     BRAND_SVG = clean_brand_svg(bundle['brand_mark'])
@@ -241,10 +244,7 @@ def build():
     releases_page_js = read_text('modules/releases/releases-page.js')
     ns_rel = bundle_esm([os.path.join(SRC, 'modules/releases/logic.mjs')], 'OllamaxReleaseLogic', SRC)
     market_page_js = read_text('modules/market/market-page.js')
-    ns_mkt = bundle_esm([
-        os.path.join(SRC, 'modules/market/logic.mjs'),
-        os.path.join(SRC, 'modules/market/sample-plugins.mjs')
-    ], 'OllamaxMarket', SRC)
+    ns_mkt = bundle_esm([os.path.join(SRC, 'modules/market/logic.mjs')], 'OllamaxMarket', SRC)
 
     bundles = {
         'site': '\n;\n'.join([ns_i18n, ns_guard, i18n_js, app_js, site_common_js]),
@@ -285,6 +285,7 @@ def build():
     bodies = {cfg['file']: open(os.path.join(PAGES_DIR, cfg['body']), encoding='utf-8').read().strip() for cfg in pages_cfg}
 
     commits_snapshot_js = json.dumps(commits_snapshot, ensure_ascii=False).replace('</', '<\\/')
+    market_snapshot_js = json.dumps(market_snapshot, ensure_ascii=False).replace('</', '<\\/')
 
     hw_chars = set()
     all_static_text = []
@@ -437,6 +438,8 @@ def build():
             scripts_html.append(f'<script src="assets/{js_files[bname]}"></script>')
 
         snap_html = f'<script type="application/json" id="commitsSnapshot">{commits_snapshot_js}</script>\n' if cfg.get('hasCommitsSnapshot') else ''
+        if cfg.get('hasMarketSnapshot'):
+            snap_html += f'<script type="application/json" id="marketIndexData">{market_snapshot_js}</script>\n'
 
         html_doc = f'''<!doctype html>
 <html lang="zh-CN" class="no-js" data-theme="light" data-theme-mode="system" data-page="{slug}" data-page-file="{page_file}" data-build-id="__PAGE_BUILD_ID__" data-app-version="{APP_VERSION}" data-web-version="{WEB_VERSION}" data-web-seq="{WEB_SEQ}">
@@ -572,11 +575,12 @@ def build():
             assert 'releases' not in loaded_js, f'{page_file} must NOT load releases bundle!'
         if page_file == 'market.html':
             assert 'market' in loaded_js, 'market.html missing market bundle'
-            assert soup.select_one('#mktGrid') and soup.select_one('#mktRunnerBody') and soup.select_one('#mktSearch') and soup.select_one('#mktInstalledList') and soup.select_one('#mktSpec')
+            assert soup.select_one('#mktGrid') and soup.select_one('#mktSearch') and soup.select_one('#mktUpload') and soup.select_one('#mktSpec') and soup.select_one('#mktDetail') and soup.select_one('#mktSyncMeta')
+            assert soup.select_one('#marketIndexData'), 'market.html missing embedded ModelScope index snapshot'
             assert len(soup.select('main h1')) == 1, 'market.html must have exactly one main h1'
-            assert len(soup.select('[data-mkt-cat]')) == 6, 'market.html category chips missing'
             assert len(soup.select('.mkt-spec-card')) == 3, 'market.html spec cards missing'
-            assert soup.select_one('#mktResetBtn') and soup.select_one('#mktCopyManifest') and soup.select_one('#mktToast')
+            assert soup.select_one('#mktManifestFile') and soup.select_one('#mktPackFile') and soup.select_one('#mktCopyManifest') and soup.select_one('#mktToast')
+            assert not soup.select_one('#mktRunnerBody'), 'legacy browser sandbox runner must be removed from market.html'
         else:
             assert 'market' not in loaded_js, f'{page_file} must NOT load market bundle!'
 
@@ -705,7 +709,7 @@ def build():
 ## 页面清单（8 个独立 HTML）
 - `index.html` — 首页（产品价值主张、工作台交互橱窗、三大能力入口、最新提交速览、FAQ）
 - `playground.html` — 在线试玩实验室（WebGPU + WebLLM Qwen3，默认魔搭权重源与国内加速源）
-- `market.html` — 插件市场（内置引擎、浏览器可运行示例插件、本机插件管理、全站纸感主题插件与 manifest 规范）
+- `market.html` — 插件市场（魔搭 ModelScope 索引快照、社区插件浏览/下载/详情、浏览器本地校验上传与标准 index.json 条目生成）
 - `download.html` — 下载与完整性校验（安装包、SHA-256、本机拖拽验真、SBOM）
 - `blueprint.html` — 技术蓝图、引擎与 Agent 架构、插件理念、main 实时提交动态
 - `brand.html` — 六张手绘手稿卡片画廊与名字由来（ollama + X）

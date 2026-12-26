@@ -3,32 +3,32 @@
   "app": "ollamax",
   "version": "0.0.0.1-beta2",
   "tag": "v0.0.0.1-beta2",
-  "webVersion": "v0.0.0.1-beta2-web.2",
-  "webSeq": 2,
+  "webVersion": "v0.0.0.1-beta2-web.3",
+  "webSeq": 3,
   "installerVersion": "0.0.0.1-beta2",
-  "buildId": "f1f874bfe8a372b0",
+  "buildId": "57144236e4b6eba3",
   "pages": {
-    "index.html": "a56140bd672b6cfe",
-    "playground.html": "1689aa04c1ce272c",
-    "market.html": "49edea076c057f87",
-    "download.html": "d84fe7360bb36838",
-    "blueprint.html": "a20b752848cd0684",
-    "brand.html": "04bed5592e292e38",
-    "settings.html": "2815dc2eac91be57",
-    "releases.html": "523d99d0d89d54c3"
+    "index.html": "d15465300c73c64d",
+    "playground.html": "91e046338daba3e4",
+    "market.html": "869053639a1d80bc",
+    "download.html": "53caa8b04955f9b8",
+    "blueprint.html": "76b5af4695e0ca59",
+    "brand.html": "b17c5c0e822602ed",
+    "settings.html": "a98de622e310211c",
+    "releases.html": "1decef68fa266c6a"
   },
   "assets": {
-    "css": "assets/site.3f3e5d017a.css",
+    "css": "assets/site.c64dfec58f.css",
     "js": {
-      "site": "assets/site.0c91a79332.js",
+      "site": "assets/site.588b10323f.js",
       "playground": "assets/playground.585920396b.js",
       "blueprint": "assets/blueprint.c5315cbfb5.js",
       "settings": "assets/settings.77bcd74f08.js",
-      "releases": "assets/releases.3e9ceca982.js",
-      "market": "assets/market.69d1d1f18e.js"
+      "releases": "assets/releases.3233838497.js",
+      "market": "assets/market.de4d2de464.js"
     }
   },
-  "builtAt": "2026-12-26T09:39:41+00:00",
+  "builtAt": "2026-12-26T11:07:47+00:00",
   "productInstaller": "v0.0.0.1-beta2",
   "installerReleasePublished": true,
   "installerSha256": "72f2f9bfc57f86c1cc17e6b864debea6dc510611f70d83aec581f961b746b5d2",
