@@ -1,0 +1,500 @@
+{
+  "schema": "ollamax-web-releases/v1",
+  "installerBaseline": "v0.0.0.1-beta2",
+  "currentWebSeq": 1,
+  "numberingRule": {
+    "format": "{installerTag}-web.{webSeq}",
+    "noteZh": "客户端基线 v0.0.0.1-beta2 对应 GitHub 安装包 Release tag；同一客户端基线内网页每次迭代递增 -web.X，切换客户端基线时 -web.X 重置为 web.1 并将旧基线现役构建完整封存（旧编号版永久可按全名或哈希反查，裸写 web.X 优先命中当前基线）。哈希 buildId 由页面内容计算，精确定位每一次构建。",
+    "noteEn": "Installer baseline v0.0.0.1-beta2 matches the GitHub installer Release tag. Within one baseline web iterations increment -web.X; switching baseline resets -web.X to web.1 and seals the previous live build intact. Bare web.X prefers the current baseline; hashes pinpoint exact builds."
+  },
+  "releases": [
+    {
+      "id": "beta2-web-1",
+      "kind": "release",
+      "baseline": "v0.0.0.1-beta2",
+      "lineageOrder": 2,
+      "webSeq": 1,
+      "version": "v0.0.0.1-beta2-web.1",
+      "shortVersion": "web.1",
+      "label": "v0.0.0.1-beta2-web.1",
+      "date": "2026-12-26",
+      "timeText": "2026-12-26 12:04",
+      "isMultiPage": true,
+      "isLiveBuild": true,
+      "title": {
+        "zh": "基线切换 v0.0.0.1-beta2、网页序号重置 web.1，安装包哈希与预发布状态彻底解耦",
+        "en": "Baseline switch to v0.0.0.1-beta2, web sequence reset to web.1, installer hash & pre-release state decoupled"
+      },
+      "summary": {
+        "zh": "客户端基线切换至 v0.0.0.1-beta2，-web.X 重置为 web.1。",
+        "en": "Installer baseline switched to v0.0.0.1-beta2; -web.X resets to web.1."
+      },
+      "buildId": null,
+      "pages": null,
+      "zipFile": null,
+      "zipSha256": null,
+      "indexSha256": null,
+      "changes": [
+        {
+          "type": "arch",
+          "zh": "客户端基线切换为 v0.0.0.1-beta2，网页版本重置为 v0.0.0.1-beta2-web.1（webSeq=1）；上一构建 v0.0.0.1-beta1-web.1 的真实 7 页指纹、全局 buildId、离线 Zip 与 index.html SHA-256 已原样封存",
+          "en": "Installer baseline switched to v0.0.0.1-beta2 and web version reset to v0.0.0.1-beta2-web.1 (webSeq=1); previous v0.0.0.1-beta1-web.1 sealed with exact 7 page hashes, global buildId, zip and index.html SHA-256"
+        },
+        {
+          "type": "feat",
+          "zh": "跨基线多代 -web.X 并存账本：裸搜 web.1 优先当前基线 beta2-web.1，搜 beta1-web.1 / web-1 / 旧 buildId 精确命中封存的 beta1-web.1，跨基线 id 自动防碰撞",
+          "en": "Multi-baseline ledger: bare web.1 prefers current beta2-web.1; beta1-web.1, web-1 or old buildId finds sealed beta1-web.1; collision-free ids across baselines"
+        },
+        {
+          "type": "feat",
+          "zh": "后续更新链跨代追踪：在 beta1-web.1 或更早无编号构建上查看后续更新时，按真实谱系列出 beta1-web.1 与 beta2-web.1 及各自修复项，不漏中间代升级路径",
+          "en": "Cross-baseline upgrade chain: newer fixes on beta1-web.1 or older pre-numbering builds trace chronological lineage without skipping intermediate baselines"
+        },
+        {
+          "type": "fix",
+          "zh": "消除切基线时拿旧版硬编码 SHA-256/大小误报新安装包被篡改的隐患：安装包哈希与体积改由 installer_meta.json 驱动并强制未发布态为空；新增预发布诚实横幅、可用 beta1 备用直链与按需「检测 Release 是否已发布」按钮（不在页面加载时发外部请求）",
+          "en": "Eliminated stale hardcoded SHA-256/size false-tamper risk on baseline switch: driven by installer_meta.json with null-when-unpublished invariant, honest pre-release banner, working beta1 fallback link and on-demand release check button (zero requests on page load)"
+        },
+        {
+          "type": "feat",
+          "zh": "bump_web.py 新增 --installer-tag 自动切基线、重置 webSeq、封存上一构建并原子同步 installer_meta.json；release_meta.py 支持 beta2 发布核对 SHA256SUMS.txt 后安全录入官方哈希",
+          "en": "bump_web.py --installer-tag handles baseline reset, sealing and atomic installer_meta.json sync; release_meta.py safely records verified SHA-256 after release"
+        },
+        {
+          "type": "improve",
+          "zh": "同步 GitHub ollamax/ollamax main 最新真实提交快照至 #28（ca02abe9，含 #27 /api/tags 无 TTL 快照缓存、#28 Local API 与 CLI 推理调参），蓝图页实时状态与安装包对齐说明同步更新",
+          "en": "Sync real main commit snapshot through #28 (ca02abe9, including #27 /api/tags no-TTL snapshot cache and #28 Local API + CLI tuning), update blueprint live installer status note"
+        }
+      ]
+    },
+    {
+      "id": "web-1",
+      "kind": "release",
+      "webSeq": 1,
+      "version": "v0.0.0.1-beta1-web.1",
+      "shortVersion": "web.1",
+      "label": "v0.0.0.1-beta1-web.1",
+      "date": "2026-12-26",
+      "timeText": "2026-12-26",
+      "isMultiPage": true,
+      "isLiveBuild": false,
+      "title": {
+        "zh": "启用 -web.X 双轨版本号，上线构建哈希检索与更新日志独立页",
+        "en": "Dual-track -web.X versioning, build-hash lookup & changelog page"
+      },
+      "summary": {
+        "zh": "解决「网页迭代飞快、版本号却一直是 beta1」的定位难题：从此客户端基线与网页迭代序号解耦，并提供独立页面按哈希反查版本与更新内容。",
+        "en": "Solves \"fast web iterations but version stuck on beta1\": decouples client baseline from web sequence and adds a standalone hash lookup & changelog page."
+      },
+      "buildId": "61148917ff879293",
+      "pages": {
+        "index.html": "56bddb2459ce3d1d",
+        "playground.html": "915143229478210a",
+        "download.html": "33b06049679edeb7",
+        "blueprint.html": "1876aae759629ba9",
+        "brand.html": "9bda89fd4687dba2",
+        "settings.html": "5fc8b1c428b82e99",
+        "releases.html": "a47303b020b2cceb"
+      },
+      "zipFile": "ollamax-web1-dualtrack-changelog.zip",
+      "zipSha256": "3279cd968d4265b1160560ae979145af6f6b0634f0851cacaac5fed81db9383b",
+      "indexSha256": "2ae840997860f6f5ac551c70be5830cd273c89e2fd543dfdd83c0c2017a5e622",
+      "changes": [
+        {
+          "type": "feat",
+          "zh": "双轨版本体系：网页版本号升级为 v0.0.0.1-beta1-web.X（安装包基线保持不变，网页迭代递增 -web.X），同步到 version.json、HTML data 属性、顶栏胶囊、页脚与设置页。",
+          "en": "Dual-track versioning: web version is now v0.0.0.1-beta1-web.X (installer baseline unchanged, -web.X increments per web iteration), reflected in version.json, HTML data attributes, header pill, footer and Settings."
+        },
+        {
+          "type": "feat",
+          "zh": "新增独立页面 releases.html（顶栏「更新日志」/ 版本胶囊直达）：支持用全局 buildId、任意页面 buildId、离线 Zip SHA-256 或版本号检索定位具体构建，并展示命中原因。",
+          "en": "New standalone page releases.html (header Changelog / version pill): look up any build by global buildId, per-page buildId, offline Zip SHA-256 or version string, with explicit match reasons."
+        },
+        {
+          "type": "fix",
+          "zh": "修复「网页迭代飞快但所有构建版本号都显示 v0.0.0.1-beta1，用户反馈 Bug 时无法区分对应哪一次构建」的问题：引入 -web.X 迭代序号并归档历史真实构建指纹。",
+          "en": "Fixed the issue where rapid web iterations all displayed v0.0.0.1-beta1, making user bug reports impossible to tie to an exact build: introduced -web.X sequence and archived real build hashes."
+        },
+        {
+          "type": "feat",
+          "zh": "「后续更新/修复」自动归纳与 Bug 反馈一键复制：若你正在旧构建或缓存页面上，页面会指出哪些后续版本修复了问题，并生成可直接粘贴到 GitHub Issue 的版本指纹模板。",
+          "en": "Automatic \"fixes since your build\" summary and one-click bug-report template for GitHub Issues when you are on an older or cached build."
+        },
+        {
+          "type": "feat",
+          "zh": "页脚新增可点击短哈希直达检索，并实时对比服务端 version.json 判断当前标签页是否为旧缓存构建。",
+          "en": "Clickable short build hash in footer linking directly to lookup, plus live server version.json comparison to detect stale cached tabs."
+        },
+        {
+          "type": "improve",
+          "zh": "提供 python3 tool/bump_web.py 一键递增 -web.X 并写入双语更新日志；测试守卫、单测、混沌模糊测试与 E2E 全面覆盖新规则。",
+          "en": "Added python3 tool/bump_web.py to bump -web.X with bilingual notes; upgraded guards, unit tests, chaos fuzzing and E2E for the new rules."
+        },
+        {
+          "type": "perf",
+          "zh": "延续按页指纹静默预取架构：网页版本号递增不影响指纹机制准确性，刷新后即切换到新界面，不强制打断用户。",
+          "en": "Preserved per-page fingerprint silent prefetch: -web.X bumps coexist with fingerprint checks and apply cleanly on refresh."
+        }
+      ],
+      "lineageOrder": 1,
+      "baseline": "v0.0.0.1-beta1",
+      "sealedAt": "2026-12-26 12:04"
+    }
+  ],
+  "archive": [
+    {
+      "id": "archive-9c32d3c64d1d622f",
+      "kind": "archive",
+      "webSeq": null,
+      "version": "v0.0.0.1-beta1",
+      "shortVersion": "beta1",
+      "label": "v0.0.0.1-beta1",
+      "date": "2026-12-26",
+      "timeText": "2026-12-26 10:20",
+      "isMultiPage": true,
+      "isLiveBuild": false,
+      "title": {
+        "zh": "富文本公式、KV 缓存复用与顶尖下载页",
+        "en": "Rich Markdown & math, KV cache reuse & top-tier download page"
+      },
+      "summary": {
+        "zh": "启用 -web.X 双轨编号前最后一个纯 beta1 对齐构建：下载页改版与聊天页 Markdown / 推理缓存大修。",
+        "en": "Last pure beta1-aligned build before -web.X numbering: download page revamp plus Markdown and KV cache overhaul."
+      },
+      "buildId": "9c32d3c64d1d622f",
+      "pages": {
+        "index.html": "8189105a1a4a5bbb",
+        "playground.html": "9d7e5a804ec9f8be",
+        "download.html": "ca8cbe516427b8b2",
+        "blueprint.html": "f47debd2d4ffd162",
+        "brand.html": "0f776930449a7b3f",
+        "settings.html": "27a24f998a2954ff"
+      },
+      "zipFile": "ollamax-multipage-sota-md-kv.zip",
+      "zipSha256": "5db483e615aa8eb27b7c4afef55e250699889ee6e0608cac2174a677e6ae830b",
+      "indexSha256": "2fe8538b153aea96dda0b6919f7c022dcd3ddc144c08956692b03a9f47984d26",
+      "changes": [
+        {
+          "type": "feat",
+          "zh": "聊天 Markdown 大幅升级：GFM 对齐表格与复制表格、任务列表、嵌套列表/引用、多语言无损代码高亮、原生 MathML 公式（$5 和 $10 不误判）与流式增量块渲染。",
+          "en": "Major chat Markdown upgrade: aligned GFM tables, task/nested lists, lossless code highlight, native MathML (currency-safe), incremental streaming DOM."
+        },
+        {
+          "type": "perf",
+          "zh": "修复思考模型 KV 缓存 100% 失效问题（回传 kvRaw 原文），新增 KV 状态徽章；SSE 解析优化至 O(N)；默认 maxTokens 提至 1024。",
+          "en": "Fixed 100% KV cache invalidation on thinking models via kvRaw passthrough, KV status badge, O(N) SSE parser, default maxTokens 1024."
+        },
+        {
+          "type": "feat",
+          "zh": "下载页对标 LM Studio / Ollama / VS Code 重构：OS 自动识别、单一主 CTA、Show checksums 抽屉与 100% 本机 SHA-256 拖拽验真。",
+          "en": "Download page rebuilt after LM Studio / Ollama / VS Code: OS detection, single primary CTA, checksum drawer, local SHA-256 verifier."
+        },
+        {
+          "type": "arch",
+          "zh": "建立了双轨版本号与哈希检索更新日志页的需求基线（本构建尚显示纯 beta1）。",
+          "en": "Established the need for dual-track versioning and hash-lookup changelog (this build still displayed plain beta1)."
+        }
+      ]
+    },
+    {
+      "id": "archive-b8e2e665fdbd0b2c",
+      "kind": "archive",
+      "webSeq": null,
+      "version": "v0.0.0.1-beta1",
+      "shortVersion": "beta1",
+      "label": "v0.0.0.1-beta1",
+      "date": "2026-12-26",
+      "timeText": "2026-12-26 09:03",
+      "isMultiPage": true,
+      "isLiveBuild": false,
+      "title": {
+        "zh": "全屏对话、DeepSeek Harness 插件理念与细节打磨",
+        "en": "Fullscreen chat, DeepSeek Harness plugin zone & polish"
+      },
+      "summary": {
+        "zh": "加入全屏沉浸对话与蓝图页「一切皆插件」专区，优化窄屏输入框细节。",
+        "en": "Added fullscreen immersive chat and Blueprint plugin-zone section, refined narrow composer details."
+      },
+      "buildId": "b8e2e665fdbd0b2c",
+      "pages": {
+        "index.html": "b981f84750348457",
+        "playground.html": "1eae0a834fe05411",
+        "download.html": "049c9795481aaf67",
+        "blueprint.html": "308c5bb6da26c634",
+        "brand.html": "383de3e45116a94b",
+        "settings.html": "f066feb465111026"
+      },
+      "zipFile": "ollamax-multipage-fullscreen-plugins.zip",
+      "zipSha256": "db901dfffcd71810d595d78790d00eb7b808b3ef9fb493e464ba6c5bb35ac1e5",
+      "indexSha256": "224f4af86d2aa043a45c0d0fc8d2dd91fc8c8acf551d223546768013322b7baa",
+      "changes": [
+        {
+          "type": "feat",
+          "zh": "新增全屏对话模式（?fs=1）与克制型 Kimi / DeepSeek 式输入框细节（模型/思考/Token 快捷控件）。",
+          "en": "Fullscreen chat mode (?fs=1) and restrained Kimi / DeepSeek-style composer quick controls."
+        },
+        {
+          "type": "feat",
+          "zh": "蓝图页新增「一切皆插件」专区，致敬 DeepSeek Harness 架构理念。",
+          "en": "Blueprint page added Everything-is-a-plugin zone paying tribute to DeepSeek Harness."
+        },
+        {
+          "type": "improve",
+          "zh": "聊天页窄屏工具栏单行契约与顶栏飞行菜单细节打磨。",
+          "en": "Polished single-row narrow toolbar contract and header flyout details."
+        }
+      ]
+    },
+    {
+      "id": "archive-9abcb8bfb4a8ec5d",
+      "kind": "archive",
+      "webSeq": null,
+      "version": "v0.0.0.1-beta1",
+      "shortVersion": "beta1",
+      "label": "v0.0.0.1-beta1",
+      "date": "2026-12-26",
+      "timeText": "2026-12-26 00:08",
+      "isMultiPage": true,
+      "isLiveBuild": false,
+      "title": {
+        "zh": "在线试玩 SOTA 化：多规格模型、采样参数与会话管理",
+        "en": "SOTA Playground: multi-model variants, sampling & sessions"
+      },
+      "summary": {
+        "zh": "在线试玩从能跑升级为完整本地推理实验室，并新增本机文件哈希校验。",
+        "en": "Playground evolved into a full local inference lab, plus local file hash verification."
+      },
+      "buildId": "9abcb8bfb4a8ec5d",
+      "pages": {
+        "index.html": "c28b60cdacf728f3",
+        "playground.html": "a58af0df25db62b6",
+        "download.html": "2705b1673af03764",
+        "blueprint.html": "8b5b987e8812b97a",
+        "brand.html": "b52d1b5637024021",
+        "settings.html": "817636922679845f"
+      },
+      "zipFile": "ollamax-multipage-sota-playground.zip",
+      "zipSha256": "0504b1e809815949848d5dd02ca0764dee71f5fad03eb1dfb0abf1a21f7b63ef",
+      "indexSha256": "672d31bc10c8472c454f7aab83f9a0313c77f817f1d68ba4c3da072f5f32f395",
+      "changes": [
+        {
+          "type": "feat",
+          "zh": "Qwen3 0.6B / 1.7B / 4B 三规格切换、q4f16/q4f32 量化档位、采样参数微调与微调抽屉。",
+          "en": "Qwen3 0.6B / 1.7B / 4B variants, q4f16/q4f32 quantization, sampling parameter tuning panel."
+        },
+        {
+          "type": "feat",
+          "zh": "新增 Chrome 内置 AI（零模型下载）后端选项与本地 OpenAI 兼容端点直连。",
+          "en": "Added Chrome Built-in AI backend (zero model download) and local OpenAI-compatible endpoint mode."
+        },
+        {
+          "type": "feat",
+          "zh": "会话管理（多会话切换/重命名/删除）与隐私默认纯内存存储、本地哈希验真组件。",
+          "en": "Session management, in-memory privacy default storage, and local SHA-256 verification widget."
+        }
+      ]
+    },
+    {
+      "id": "archive-cba47c9cafc09743",
+      "kind": "archive",
+      "webSeq": null,
+      "version": "v0.0.0.1-beta1",
+      "shortVersion": "beta1",
+      "label": "v0.0.0.1-beta1",
+      "date": "2026-12-25",
+      "timeText": "2026-12-25 22:40",
+      "isMultiPage": true,
+      "isLiveBuild": false,
+      "title": {
+        "zh": "废除单 HTML，拆分为 6 个独立多页官网",
+        "en": "Abolished single HTML: split into 6 decoupled HTML pages"
+      },
+      "summary": {
+        "zh": "彻底解决长页面混杂与反复上下滑动问题，像成熟官网一样各页独立直达。",
+        "en": "Eliminated the mixed long-scroll page: real independent pages with direct links."
+      },
+      "buildId": "cba47c9cafc09743",
+      "pages": {
+        "index.html": "410a1ab5d04ae048",
+        "playground.html": "d630dba536c78c5c",
+        "download.html": "7e9a37e7cc344e6d",
+        "blueprint.html": "e9aaf532bbd65626",
+        "brand.html": "c7bc8fcab60f99ce",
+        "settings.html": "cb94e6561841f440"
+      },
+      "zipFile": "ollamax-web-multipage.zip",
+      "zipSha256": "be9b0c0b7f65f5717fc82a1f1c67653c463441acf9086697115b1821eecd8da9",
+      "indexSha256": "e05a054e40929a03bacc6796b24a78ebc701a36080e9e8fea6a5c9d748b47b6b",
+      "changes": [
+        {
+          "type": "arch",
+          "zh": "拆分为首页、在线试玩、下载、技术蓝图、手稿与品牌、设置 6 个独立 HTML 页面与顶栏平级直链。",
+          "en": "Split into 6 standalone HTML pages (Home, Playground, Download, Blueprint, Brand, Settings) with peer top links."
+        },
+        {
+          "type": "perf",
+          "zh": "按页拆分 CSS/JS 分包（非试玩页不加载推理引擎代码），version.json 支持按页独立指纹比对与选择性静默预取。",
+          "en": "Per-page CSS/JS bundles (no inference bundle on non-playground pages), per-page build fingerprints in version.json."
+        },
+        {
+          "type": "fix",
+          "zh": "保留全部手绘羊驼、6 张手稿卡片与跨页 ?try= 联动（支持深链自动执行动作）。",
+          "en": "Preserved hand-drawn llama, 6 manuscript cards and cross-page ?try= deep links."
+        }
+      ]
+    },
+    {
+      "id": "archive-80d1396b60e40439",
+      "kind": "archive",
+      "webSeq": null,
+      "version": "v0.0.0.1-beta1",
+      "shortVersion": "beta1",
+      "label": "v0.0.0.1-beta1",
+      "date": "2026-12-25",
+      "timeText": "2026-12-25 00:37",
+      "isMultiPage": false,
+      "isLiveBuild": false,
+      "title": {
+        "zh": "WebLLM 浏览器推理、魔搭国内源与 tool/ 测试体系",
+        "en": "WebLLM browser inference, ModelScope mirrors & tool/ suite"
+      },
+      "summary": {
+        "zh": "不下载客户端也能在浏览器直接跑 Qwen3；推理库与模型权重面向国内网络优化。",
+        "en": "Run Qwen3 in browser without installing; model weights and runtime mirrors optimized for China networks."
+      },
+      "buildId": "80d1396b60e40439",
+      "pages": null,
+      "zipFile": "ollamax-web-v5-webllm.zip",
+      "zipSha256": "7b32444004d48f3b838df5873ed85f5c0333ffc800876d879a6ccf33dc40c15e",
+      "indexSha256": "1e65931a3f0699306c2c56a7630d5ff0270f53b68476a9ed23a11778823adfbb",
+      "changes": [
+        {
+          "type": "feat",
+          "zh": "接入 WebGPU + WebLLM 本地推理 Qwen3-0.6B，数据不出本机，支持一键删除模型缓存与聊天记录。",
+          "en": "WebGPU + WebLLM local Qwen3-0.6B inference: zero cloud upload, one-click cache & chat deletion."
+        },
+        {
+          "type": "feat",
+          "zh": "模型权重默认走魔搭 ModelScope，推理 WASM 库采用国内友好镜像多源与 SRI 完整性校验。",
+          "en": "ModelScope weights by default, China-friendly WASM mirrors with multi-source fallback and SRI."
+        },
+        {
+          "type": "arch",
+          "zh": "逆向调研 Kimi 骨架与 CSS；建立 tool/ 测试守卫目录（单测、静态守卫、混沌模糊测试、并行 E2E）。",
+          "en": "Reverse-engineered Kimi layout/CSS; built tool/ guards & tests (unit, static guards, chaos fuzz, parallel E2E)."
+        }
+      ]
+    },
+    {
+      "id": "archive-91d7094146a24176",
+      "kind": "archive",
+      "webSeq": null,
+      "version": "v0.0.0.1-beta1",
+      "shortVersion": "beta1",
+      "label": "v0.0.0.1-beta1",
+      "date": "2026-12-24",
+      "timeText": "2026-12-24 22:44",
+      "isMultiPage": false,
+      "isLiveBuild": false,
+      "title": {
+        "zh": "首次与安装包对齐版本号并上线设置页",
+        "en": "First installer-aligned version & Settings page"
+      },
+      "summary": {
+        "zh": "废除网页独立版本号（v4.x），统一用客户端 tag，并上线独立设置页与 i18n。",
+        "en": "Abolished separate web version in favor of installer tag; shipped Settings page and i18n."
+      },
+      "buildId": "91d7094146a24176",
+      "pages": null,
+      "zipFile": "ollamax-web-aligned-preview.zip",
+      "zipSha256": "11aa9ad2b460b7f6ac2a43a1feb059f101fc828540bf593cc3b1ba72df2e1ffb",
+      "indexSha256": "916c6e9445bd027ff32f5f6e5845306da7edd0b0636554b4df57490e89ec0b16",
+      "changes": [
+        {
+          "type": "fix",
+          "zh": "废除独立网页版本号，版本号与安装包 tag v0.0.0.1-beta1 对齐（后于下一轮演进为 -web.X 双轨制）。",
+          "en": "Removed independent web version and aligned to installer tag (later evolved into -web.X dual track)."
+        },
+        {
+          "type": "feat",
+          "zh": "首次新增设置页（深浅色、中文/英文 i18n、指纹更新状态、缓存清理）与 Ctrl+, 快捷键。",
+          "en": "First Settings page (theme, zh/en i18n, fingerprint status, cache cleanup) and Ctrl+, shortcut."
+        },
+        {
+          "type": "improve",
+          "zh": "硬编码 Beta2 区块改为动态读取 main 提交概览。",
+          "en": "Replaced hardcoded Beta2 block with live main commit overview."
+        }
+      ]
+    },
+    {
+      "id": "archive-4.1.0+73a502773c18",
+      "kind": "archive",
+      "webSeq": null,
+      "version": "v4.1.0",
+      "shortVersion": "4.1.0",
+      "label": "v4.1.0",
+      "date": "2026-12-24",
+      "timeText": "2026-12-24 19:20",
+      "isMultiPage": false,
+      "isLiveBuild": false,
+      "title": {
+        "zh": "防缓存三层架构（版本号曾叫 v4.1.0）",
+        "en": "Three-layer anti-cache architecture (labeled v4.1.0)"
+      },
+      "summary": {
+        "zh": "当时网页使用独立编号 v4.1.0（buildId 形如 4.1.0+73a502…），首次引入指纹信标静默预取。",
+        "en": "Used independent web label v4.1.0 (buildId 4.1.0+73a502…); introduced fingerprint beacon and silent prefetch."
+      },
+      "buildId": "4.1.0+73a502773c18",
+      "pages": null,
+      "zipFile": "ollamax-web-v4.1-anti-cache.zip",
+      "zipSha256": "23e4fac4dfb16abc3b0645e97eae8cf9d949f3815961d47236dbaf14c43d4ba1",
+      "indexSha256": "c54171f1a010eb4cc6984117c71603e531be3eded94af5de6a1d3ebf76d9c1dd",
+      "changes": [
+        {
+          "type": "feat",
+          "zh": "建立 version.json 指纹信标 + HTML 哈希回退 + 静默预取三层防缓存架构：不一致时后台拉取新 HTML，下次刷新换新版。",
+          "en": "Built version.json beacon + HTML hash fallback + silent prefetch anti-cache pipeline."
+        },
+        {
+          "type": "fix",
+          "zh": "解决浏览器强缓存导致网页发布后用户看到的仍是旧版界面的问题。",
+          "en": "Fixed stale browser-cached pages after web deployments."
+        }
+      ]
+    },
+    {
+      "id": "archive-186786ea4bc6dfee",
+      "kind": "archive",
+      "webSeq": null,
+      "version": "v4（早期预览）",
+      "shortVersion": "v4",
+      "label": "v4（早期预览）",
+      "date": "2026-12-23",
+      "timeText": "2026-12-23 22:01",
+      "isMultiPage": false,
+      "isLiveBuild": false,
+      "title": {
+        "zh": "早期高质感单页视觉预览（无 version.json）",
+        "en": "Early high-craft single-page preview (pre-beacon)"
+      },
+      "summary": {
+        "zh": "此包生成于 version.json 指纹信标之前，没有 buildId，可用 index.html 的 SHA-256 前缀检索。",
+        "en": "Built before version.json existed — no buildId; searchable via index.html SHA-256 prefix."
+      },
+      "buildId": null,
+      "pages": null,
+      "zipFile": "ollamax-web-v4-preview.zip",
+      "zipSha256": "e9ff3d9d9f9762eaccb63594c71cc4a31d40589cbef48a74bc7b3eb9c28519a3",
+      "indexSha256": "186786ea4bc6dfee67a2ec8a6f97f1aa9739e9c06d8d492eac60af466394d049",
+      "changes": [
+        {
+          "type": "improve",
+          "zh": "视觉与材质高质感重构（液态玻璃细节、拼贴层次、手绘羊驼吉祥物与 6 张手稿卡片画廊）。",
+          "en": "Visual & material revamp: glass details, collage hierarchy, hand-drawn llama mascot and 6 manuscript cards."
+        }
+      ]
+    }
+  ]
+}

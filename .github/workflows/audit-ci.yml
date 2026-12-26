@@ -1,0 +1,39 @@
+name: audit-ci
+
+on:
+  push:
+    paths:
+      - 'audit/**'
+      - '.github/workflows/audit-ci.yml'
+  pull_request:
+    paths:
+      - 'audit/**'
+      - '.github/workflows/audit-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  guards-and-release-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: audit
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Python dependencies
+        run: python3 -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Run self-contained guard, mutation & release integrity suite
+        run: python3 run_audit.py
