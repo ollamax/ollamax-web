@@ -689,7 +689,7 @@ function randSlice(prng, text, minC = 1, maxC = 60) {
     // Mutate digits/boundaries and verify against independent regex oracle
     const mutations = ['-web.0', '-web.01', '-web.-1', '-web.' + seq + '.0', 'web.' + seq, tag + '-web', tag + '-WEB.' + seq, v + ' ', ' ' + v, tag + '-web.' + seq + '-rc1'];
     const m = mutations[rng.int(0, mutations.length - 1)];
-    const expectedValid = /^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*$/.test(m);
+    const expectedValid = /^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?-web\.[1-9]\d*$/.test(m);
     assert.equal(isValidWebVersion(m), expectedValid, 'mutated version oracle mismatch: ' + m);
     verTrials++;
   }

@@ -84,5 +84,5 @@ python3 tool/build.py                                                     # 原�
 - `python3 tool/package_zip.py --zip <名字>.zip --release-dir <临时目录>`：确定性打包（Zip 根直接含 8 个 HTML、`assets/`、`version.json`、`README.md` 等），自动做 CRC + SHA256 清单核对 + 全新临时目录解压后在完全断网 `file://` 下遍历 8 页 × 4 尺寸、实测跨页点击与离线 `releases.html` 历史哈希反查。
 - `docs/`：测试方法论白皮书与 Kimi 前端逆向拆解报告（含原始证据）。
 - `audit/`：独立的审计核心（6 项静态守卫、31 项单元测试、双轨版本/发行元数据引擎、离线 SHA-256 校验），与 `tool/` 的完整测试体系互为补充；CI 见 `.github/workflows/audit-ci.yml`。
-- 跨平台说明：所有脚本默认按自身位置推导项目根目录，无需修改路径；在 Windows 上安装 `requirements.txt` 后，可用系统 Chrome 直接运行浏览器 E2E（`OLLAMAX_CHROMIUM` 可显式指定浏览器路径），真实 WebLLM 验证见 `tool/e2e/e2e_real_webllm.py`（Linux/SwiftShader 可行性车道）与 `tool/e2e/e2e_real_webllm_win.py`（Windows 真 GPU 有头 Chrome 车道，实测记录见 `docs/verification/real-webllm-windows.md`）。
+- 跨平台说明：所有脚本默认按自身位置推导项目根目录，无需修改路径；在 Windows 上安装 `requirements.txt` 后，可用系统 Chrome 直接运行浏览器 E2E（`OLLAMAX_CHROMIUM` 可显式指定浏览器路径），真实 WebLLM 验证见 `tool/e2e/e2e_real_webllm.py`（Linux/SwiftShader 可行性车道）`tool/e2e/e2e_real_webllm_win.py`（Windows 真 GPU 有头 Chrome 车道）与 `tool/e2e/e2e_real_webllm_recovery_win.py`（Windows 真 GPU 卸载释放后免重下缓存自动恢复车道，固定端口 `OLLAMAX_WEBLLM_PORT` 复用缓存），实测记录见 `docs/verification/real-webllm-windows.md`。
 

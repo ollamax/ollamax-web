@@ -232,8 +232,13 @@ describe('cross-baseline disambiguation & Python engine invariants', () => {
   it('bare web.1 ranks current baseline web.1 #1, web.2 ranks live; beta1-web.1, web-1 and old hashes pinpoint sealed beta1-web.1', () => {
     const live = norm.entries.find((e) => e.isLiveBuild);
     const bare = searchReleases(catalogJson, 'web.1');
-    assert.equal(bare.matches[0].entry.id, 'beta2-web-1');
     assert.equal(bare.matches[0].entry.baseline, catalogJson.installerBaseline);
+    if (catalogJson.currentWebSeq === 1) assert.equal(bare.matches[0].entry.id, live.id);
+    assert.equal(INSTALLER_BASELINE_PATTERN.test('v0.0.0.1-beta3.1'), true);
+    assert.equal(formatWebVersion('v0.0.0.1-beta3.1', 1), 'v0.0.0.1-beta3.1-web.1');
+    assert.equal(isValidWebVersion('v0.0.0.1-beta3.1-web.1', 'v0.0.0.1-beta3.1'), true);
+    assert.equal(isValidWebVersion('v0.0.0.1-beta3.1-web.1', 'v0.0.0.1-beta3'), false);
+    assert.equal(searchReleases(catalogJson, 'v0.0.0.1-beta3.1-web.1').matches[0].entry.version, 'v0.0.0.1-beta3.1-web.1');
     assert.ok(bare.matches.some((m) => m.entry.id === 'web-1'), 'older baseline web.1 stays searchable');
     assert.equal(searchReleases(catalogJson, 'web.' + catalogJson.currentWebSeq).matches[0].entry.id, live.id);
 

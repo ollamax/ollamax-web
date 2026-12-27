@@ -1,5 +1,5 @@
 import { RUNTIME_CDN_URLS, WEBLLM_VERSION, HF_MIRRORS, findRecordInAppConfig, buildAppConfig, buildWasmCandidateUrls, WASM_METADATA } from './catalog.mjs';
-import { createSSEParser, createThinkSplitter, parseChatCompletionDelta, normalizeLocalEndpoint } from './protocol.mjs';
+import { createSSEParser, createThinkSplitter, parseChatCompletionDelta, normalizeLocalEndpoint, isEngineStaleError } from './protocol.mjs';
 import { createPromptStreamNormalizer } from './sampling.mjs';
 
 /**
@@ -153,6 +153,26 @@ function buildWorkerSource(runtimeUrls, bootTimeoutMs) {
     'const BOOT_TIMEOUT_MS = ' + timeout + ';',
     'let handler = null;',
     'const queue = [];',
+    'function __wrapOllamaxGpuDevice(dev) {',
+    '  try {',
+    '    if (dev && dev.lost && typeof dev.lost.then === "function") {',
+    '      dev.lost.then(function (info) {',
+    '        var r = info && info.reason ? String(info.reason) : "";',
+    '        if (r !== "destroyed") {',
+    '          try { self.postMessage({ kind: "initProgressCallback", uuid: "", content: { __ollamaxDeviceLost: true, reason: r, message: info && info.message ? String(info.message) : "" } }); } catch (_) {}',
+    '        }',
+    '      });',
+    '    }',
+    '  } catch (_) {}',
+    '  return dev;',
+    '}',
+    'try {',
+    '  if (typeof GPUAdapter !== "undefined" && GPUAdapter.prototype && typeof GPUAdapter.prototype.requestDevice === "function" && !GPUAdapter.prototype.__ollamaxLostHook) {',
+    '    var __origReqDev = GPUAdapter.prototype.requestDevice;',
+    '    GPUAdapter.prototype.requestDevice = function () { return __origReqDev.apply(this, arguments).then(__wrapOllamaxGpuDevice); };',
+    '    GPUAdapter.prototype.__ollamaxLostHook = true;',
+    '  }',
+    '} catch (_) {}',
     'self.onmessage = function (e) { if (handler) handler.onmessage(e); else queue.push(e); };',
     'function withTimeout(p, ms, label) {',
     '  return new Promise(function (resolve, reject) {',
@@ -443,13 +463,67 @@ export function createWebLLMAdapter(options = {}) {
   let loading = false;
   let disposed = false;
   let activeLoadCleanup = null;
+  let activeLoadPromise = null;
+  let activeLoadAborted = false;
+  let loadSeq = 0;
+  let activeLoadSeq = 0;
+  let generation = 0;
+  let loadedSignature = '';
+  let workerPoisoned = false;
+  let chatTail = Promise.resolve();
+  let unloadTail = Promise.resolve();
+  let activeChatEngine = null;
 
-  function createWorker() {
-    if (typeof deps.createWorker === 'function') return deps.createWorker();
-    const code = buildWorkerSource(options.runtimeUrls || RUNTIME_CDN_URLS, options.bootTimeoutMs || 60000);
-    const blob = new g.Blob([code], { type: 'text/javascript' });
-    workerBlobUrl = g.URL.createObjectURL(blob);
-    return new g.Worker(workerBlobUrl, { type: 'module' });
+  function withDeadline(promise, ms, makeErr) {
+    let timer = null;
+    const timeoutP = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        try { reject(typeof makeErr === 'function' ? makeErr() : new Error(String(makeErr || 'operation timed out'))); }
+        catch (e) { reject(e); }
+      }, ms);
+    });
+    return Promise.race([promise, timeoutP]).finally(() => { if (timer) clearTimeout(timer); });
+  }
+
+  function makeLoadSignature(targetModelId, opts) {
+    const c = (opts && opts.configOpts) || {};
+    const mirror = c.hfMirrorKey || 'modelscope';
+    const ctx = (c.contextWindow !== undefined && c.contextWindow !== null) ? String(c.contextWindow) : '';
+    return String(targetModelId || '') + '|' + String(mirror) + '|' + ctx;
+  }
+
+  // Tears down a specific (engine, worker, blobUrl) tuple AFTER unloading VRAM, never touching
+  // closure state that may already belong to a newer generation.
+  async function teardownEnginePair(targetEng, targetW, targetUrl) {
+    if (engine === targetEng) engine = null;
+    if (worker === targetW) { worker = null; workerBlobUrl = null; }
+    if (targetEng) {
+      try { targetEng.interruptGenerate(); } catch (_) {}
+      try {
+        await withDeadline(Promise.resolve().then(() => targetEng.unload()), 5000, () => new Error('engine unload timed out'));
+      } catch (_) { /* best-effort unload before worker termination */ }
+    }
+    if (targetW) { try { targetW.terminate(); } catch (_) {} }
+    if (targetUrl && targetUrl !== workerBlobUrl && g.URL && typeof g.URL.revokeObjectURL === 'function') {
+      try { g.URL.revokeObjectURL(targetUrl); } catch (_) {}
+    }
+  }
+
+  function enqueueUnload(fn) {
+    const next = unloadTail.then(fn, fn);
+    unloadTail = next.then(() => {}, () => {});
+    return next;
+  }
+
+  function handleUnexpectedDeviceLost(report, srcWorker, srcEngine) {
+    if (worker !== srcWorker || engine !== srcEngine) return; // stale worker notification
+    workerPoisoned = true;
+    ready = false;
+    modelId = null;
+    loadedSignature = '';
+    if (typeof options.onDeviceLost === 'function') {
+      try { options.onDeviceLost({ reason: (report && report.reason) || '', message: (report && report.message) || '' }); } catch (_) {}
+    }
   }
 
   async function ensureRuntime(timeoutMs = 60000, signal) {
@@ -529,20 +603,57 @@ export function createWebLLMAdapter(options = {}) {
     }
   }
 
-  async function load(targetModelId, opts = {}) {
-    if (disposed) throw new Error('adapter disposed');
-    throwIfAborted(opts.signal);
-    if (ready && engine && modelId === targetModelId && worker) {
-      return { ok: true, alreadyLoaded: true, modelId, cachedAtStart: true };
+  function load(targetModelId, opts = {}) {
+    // Self-healing latch: if the in-flight load is already aborted/cleaning up, chain onto its settlement
+    // instead of throwing a misleading "already in progress" on a fast cancel-then-retry click.
+    if (loading && activeLoadAborted && activeLoadPromise) {
+      const settledOld = activeLoadPromise.catch(() => {});
+      return settledOld.then(() => {
+        if (loading) throw new Error('model load already in progress');
+        return startLoad(targetModelId, opts);
+      });
     }
+    if (loading) return Promise.reject(new Error('model load already in progress'));
+    return startLoad(targetModelId, opts);
+  }
+
+  function startLoad(targetModelId, opts = {}) {
+    const myLoadSeq = ++loadSeq;
+    activeLoadSeq = myLoadSeq;
+    const p = runLoad(targetModelId, opts, myLoadSeq);
+    activeLoadPromise = p;
+    activeLoadAborted = false;
+    p.then(() => {}, () => {}).then(() => {
+      if (activeLoadPromise === p) activeLoadPromise = null;
+    });
+    return p;
+  }
+
+  async function runLoad(targetModelId, opts = {}, myLoadSeq = 0) {
+    disposed = false; // Allow clean revival on an explicit fresh load
+    throwIfAborted(opts.signal);
     if (loading) throw new Error('model load already in progress');
-    if (ready && modelId !== targetModelId) await unload();
+
+    const nextSignature = makeLoadSignature(targetModelId, opts);
+    if (isReady() && modelId === targetModelId && worker) {
+      if (!opts.configOpts || loadedSignature === nextSignature) {
+        return { ok: true, alreadyLoaded: true, modelId, cachedAtStart: true };
+      }
+    }
+
+    // Strictly unload any previous engine/worker before creating a new one (never overlap two Workers)
+    if (engine || worker || workerPoisoned) {
+      await unload();
+      throwIfAborted(opts.signal);
+    }
 
     loading = true;
+    const myGen = ++generation;
     const startedAt = nowFn();
     const onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : () => {};
     let maxReportedProgress = 0;
     const emitLoadProgress = (payload, mapped) => {
+      if (myGen !== generation) return; // Never emit stale progress from a superseded load
       const m = clamp01(mapped);
       if (m < maxReportedProgress) return;
       maxReportedProgress = m;
@@ -551,70 +662,76 @@ export function createWebLLMAdapter(options = {}) {
     let ac = opts.appConfig || null;
 
     let abortedByCaller = false;
+    let raceSettled = false;
+    let localWorker = null;
+    let localBlobUrl = null;
+    let localEngine = null;
     let rejectRace = null;
-    const abortPromise = new Promise((_, reject) => {
-      rejectRace = reject;
-    });
 
-    const onAbort = () => {
+    const abortPromise = new Promise((_, reject) => { rejectRace = reject; });
+    abortPromise.catch(() => { /* handled by Promise.race */ });
+
+    const triggerAbort = (errObj) => {
+      if (raceSettled) return;
+      raceSettled = true;
       abortedByCaller = true;
-      try { if (engine) engine.interruptGenerate(); } catch (_) { /* ignore */ }
-      ensureWorkerClean();
-      engine = null;
-      ready = false;
-      rejectRace(makeAbortError());
+      activeLoadAborted = true;
+      if (myGen === generation) {
+        ready = false;
+        modelId = null;
+        loadedSignature = '';
+      }
+      try { rejectRace(errObj); } catch (_) { /* ignore */ }
     };
 
+    const onAbort = () => triggerAbort(makeAbortError());
     const timeoutMs = opts.timeoutMs || 900000;
     let timeoutHandle = null;
-    const timeoutPromise = new Promise((_, reject) => {
-      timeoutHandle = setTimeout(() => {
-        ensureWorkerClean();
-        engine = null;
-        ready = false;
-        reject(new Error('model load timed out after ' + timeoutMs + 'ms'));
-      }, timeoutMs);
-    });
+    timeoutHandle = setTimeout(() => {
+      triggerAbort(new Error('model load timed out after ' + timeoutMs + 'ms'));
+    }, timeoutMs);
 
     const hedgeCtrl = windowOrGlobalAbortController(g);
-    activeLoadCleanup = () => {
-      if (opts.signal && typeof opts.signal.removeEventListener === 'function') {
-        opts.signal.removeEventListener('abort', onAbort);
-      }
-      if (timeoutHandle) clearTimeout(timeoutHandle);
-      if (hedgeCtrl) { try { hedgeCtrl.abort(); } catch (_) { /* ignore */ } }
-      activeLoadCleanup = null;
-    };
+    const myLoadCleanup = () => triggerAbort(makeAbortError());
+    activeLoadCleanup = myLoadCleanup;
 
     try {
       if (opts.signal) {
         if (opts.signal.aborted) onAbort();
-        else opts.signal.addEventListener('abort', onAbort, { once: true });
+        else opts.signal.addEventListener('abort', onAbort);
       }
       throwIfAborted(opts.signal);
 
-      // 1. Ensure main-thread WebLLM runtime (hedged CDN) and start Worker (boots its own runtime in parallel).
-      const workerReady = createWorker();
-      worker = workerReady;
-      // Never post custom message kinds on WebLLM's worker protocol channel (WebWorkerMLCEngine throws on unknown kind).
-      // Worker queues incoming events until handler is ready; failures surface via standard Worker 'error' event.
-      worker.addEventListener('error', (ev) => {
+      if (typeof deps.createWorker === 'function') {
+        localWorker = deps.createWorker();
+      } else {
+        const code = buildWorkerSource(options.runtimeUrls || RUNTIME_CDN_URLS, options.bootTimeoutMs || 60000);
+        const blob = new g.Blob([code], { type: 'text/javascript' });
+        localBlobUrl = g.URL.createObjectURL(blob);
+        localWorker = new g.Worker(localBlobUrl, { type: 'module' });
+      }
+      worker = localWorker;
+      workerBlobUrl = localBlobUrl;
+      localWorker.addEventListener('error', (ev) => {
         if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
         const msg = String((ev && ev.message) || 'unknown worker error');
-        if (rejectRace && loading) rejectRace(new Error('Worker runtime boot failed: ' + msg));
-      }, { once: true });
+        if (myGen === generation && !raceSettled) {
+          triggerAbort(new Error('Worker runtime boot failed: ' + msg));
+        }
+      });
 
       const modPromise = ensureRuntime(opts.runtimeTimeoutMs || 60000, hedgeCtrl ? hedgeCtrl.signal : undefined);
       modPromise.catch(() => { /* handled via createEngineAndReload race */ });
 
       const createEngineAndReload = async () => {
         const mod = await modPromise;
-        if (abortedByCaller) throw makeAbortError();
-        if (!ac && appConfig) {
-          ac = appConfig;
-        }
-        if (!ac && typeof mod.prebuiltAppConfig !== 'undefined') {
-          ac = buildAppConfig(mod.prebuiltAppConfig, opts.configOpts || {});
+        if (abortedByCaller || myGen !== generation) throw makeAbortError();
+        if (!ac) {
+          if (typeof mod.prebuiltAppConfig !== 'undefined') {
+            ac = buildAppConfig(mod.prebuiltAppConfig, opts.configOpts || {});
+          } else if (appConfig) {
+            ac = appConfig;
+          }
         }
         if (!ac || !ac.model_list || !ac.model_list.length) {
           throw new Error('appConfig could not be built for WebLLMAdapter.load');
@@ -652,15 +769,20 @@ export function createWebLLMAdapter(options = {}) {
             emitLoadProgress({ stage: 'wasm', cached: false, loadedBytes: wres.bytes, totalBytes: wres.bytes, text: 'WASM kernel verified & cached', stageLabelZh: '内核校验通过', stageLabelEn: 'WASM kernel verified' }, 0.06);
           }
         } catch (wErr) {
-          if (abortedByCaller || (opts.signal && opts.signal.aborted) || (wErr && wErr.name === 'AbortError')) throw makeAbortError();
+          if (abortedByCaller || myGen !== generation || (opts.signal && opts.signal.aborted) || (wErr && wErr.name === 'AbortError')) throw makeAbortError();
           emitLoadProgress({ stage: 'wasm', fallback: true, text: 'Kernel prefetch fallback to engine loader: ' + String((wErr && wErr.message) || wErr).slice(0, 90) }, 0.06);
         }
 
-        engine = new mod.WebWorkerMLCEngine(worker, {
+        if (abortedByCaller || myGen !== generation) throw makeAbortError();
+        const eng = new mod.WebWorkerMLCEngine(localWorker, {
           appConfig: ac,
           logLevel: options.logLevel || 'WARN',
           initProgressCallback: (report) => {
             const p = report || {};
+            if (p.__ollamaxDeviceLost) {
+              handleUnexpectedDeviceLost(p, localWorker, eng);
+              return;
+            }
             const txt = String(p.text || '');
             const mShard = txt.match(/cache\[(\d+)\/(\d+)\]/i) || txt.match(/\[(\d+)\/(\d+)\]/);
             const isCompile = /compil|shader|compile/i.test(txt) && !/Fetch/i.test(txt);
@@ -674,46 +796,119 @@ export function createWebLLMAdapter(options = {}) {
             }, 0.06 + 0.94 * clamp01(p.progress));
           }
         });
+        localEngine = eng;
+        engine = eng;
+        if (abortedByCaller || myGen !== generation) throw makeAbortError();
         emitLoadProgress({ stage: 'weights', text: 'Reloading model…' }, 0.06);
-        await engine.reload(targetModelId);
+        await eng.reload(targetModelId);
+        if (abortedByCaller || myGen !== generation) {
+          // Late completion from an aborted/superseded generation: clean ONLY this local engine
+          try { await eng.unload(); } catch (_) { /* ignore */ }
+          throw makeAbortError();
+        }
       };
 
-      await Promise.race([createEngineAndReload(), abortPromise, timeoutPromise]);
-      if (abortedByCaller || (opts.signal && opts.signal.aborted)) throw makeAbortError();
+      await Promise.race([createEngineAndReload(), abortPromise]);
+      raceSettled = true;
+      if (abortedByCaller || (opts.signal && opts.signal.aborted) || myGen !== generation) throw makeAbortError();
       modelId = targetModelId;
       ready = true;
+      workerPoisoned = false;
+      loadedSignature = nextSignature;
       let cachedAtStart = null;
       try { cachedAtStart = await hasCache(targetModelId); } catch (_) { cachedAtStart = null; }
+      if (abortedByCaller || myGen !== generation) throw makeAbortError();
       return { ok: true, modelId, appConfig: ac, elapsedMs: nowFn() - startedAt, cachedAtStart };
     } catch (err) {
-      ready = false;
-      try { if (engine) await engine.unload(); } catch (_) { /* ignore */ }
-      ensureWorkerClean();
-      engine = null;
+      raceSettled = true;
+      if (myGen === generation) {
+        ready = false;
+        modelId = null;
+        loadedSignature = '';
+      }
+      // Clean ONLY this generation's captured references (never touch a newer generation's engine)
+      await teardownEnginePair(localEngine, localWorker, localBlobUrl);
       throw err;
     } finally {
-      loading = false;
-      if (activeLoadCleanup) activeLoadCleanup();
+      if (timeoutHandle) clearTimeout(timeoutHandle);
+      if (opts.signal && typeof opts.signal.removeEventListener === 'function') {
+        try { opts.signal.removeEventListener('abort', onAbort); } catch (_) { /* ignore */ }
+      }
+      if (hedgeCtrl) { try { hedgeCtrl.abort(); } catch (_) { /* ignore */ } }
+      // loading belongs to activeLoadSeq (NOT generation, which unload() bumps to invalidate stale callbacks):
+      // always release our own latch on settle so cancel/unload can never wedge adapter into "load already in progress".
+      if (activeLoadSeq === myLoadSeq) {
+        loading = false;
+        activeLoadSeq = 0;
+      }
+      if (activeLoadCleanup === myLoadCleanup) activeLoadCleanup = null;
     }
   }
 
   function isReady() {
-    return ready && !!engine;
+    return !disposed && ready && !workerPoisoned && !!engine && !!worker;
   }
 
-  async function chat(opts = {}) {
+  function matchesTarget(targetModelId, opts) {
+    if (!isReady() || modelId !== targetModelId) return false;
+    if (opts && opts.configOpts && loadedSignature) {
+      return loadedSignature === makeLoadSignature(targetModelId, opts);
+    }
+    return true;
+  }
+
+  async function verifyHealth(targetModelId, timeoutMs = 3500) {
+    if (!isReady()) return false;
+    if (!engine || typeof engine.tokenize !== 'function') return isReady();
+    const activeEng = engine;
+    try {
+      await withDeadline(
+        Promise.resolve().then(() => activeEng.tokenize('ok', targetModelId || modelId)),
+        timeoutMs,
+        () => new Error('engine health check timed out')
+      );
+      return isReady();
+    } catch (_) {
+      if (engine === activeEng) {
+        ready = false;
+        modelId = null;
+        loadedSignature = '';
+        workerPoisoned = true;
+      }
+      return false;
+    }
+  }
+
+  function stop() {
+    try {
+      const target = activeChatEngine || engine;
+      if (target && typeof target.interruptGenerate === 'function') target.interruptGenerate();
+    } catch (_) { /* ignore */ }
+  }
+
+  function chat(opts = {}) {
+    const run = () => chatOnce(opts);
+    const next = chatTail.then(run, run);
+    chatTail = next.then(() => {}, () => {});
+    return next;
+  }
+
+  async function chatOnce(opts = {}) {
     if (!isReady()) throw new Error('WebLLM model not loaded');
     throwIfAborted(opts.signal);
+    const activeEng = engine;
     const collector = createStreamCollector(opts.onDelta, nowFn);
     let aborted = false;
     const onAbort = () => {
       aborted = true;
-      try { engine.interruptGenerate(); } catch (_) { /* ignore */ }
+      try { activeEng.interruptGenerate(); } catch (_) { /* ignore */ }
     };
     if (opts.signal) {
       if (opts.signal.aborted) { onAbort(); }
       else opts.signal.addEventListener('abort', onAbort, { once: true });
     }
+    activeChatEngine = activeEng;
+    let emittedChars = 0;
     try {
       const messages = opts.messages || [];
       const params = {
@@ -737,19 +932,47 @@ export function createWebLLMAdapter(options = {}) {
       if (opts.enableThinking === false) params.extra_body = Object.assign({}, params.extra_body || {}, { enable_thinking: false });
       if (opts.latencyBreakdown) params.extra_body = Object.assign({}, params.extra_body || {}, { enable_latency_breakdown: true });
       if (opts.responseFormat && typeof opts.responseFormat === 'object') params.response_format = opts.responseFormat;
-      const stream = await engine.chat.completions.create(params);
+
+      const initTimeoutMs = opts.chatInitTimeoutMs || 45000;
+      const stream = await withDeadline(
+        Promise.resolve().then(() => activeEng.chat.completions.create(params)),
+        initTimeoutMs,
+        () => new Error('engine stream timed out (init)')
+      );
+      const it = stream[Symbol.asyncIterator]();
       let lastUsage = null;
       let lastFinishReason = null;
       const rawParts = [];
-      for await (const chunk of stream) {
+      let firstStep = true;
+      while (true) {
         if (aborted) break;
+        const timeoutMs = firstStep ? (opts.ttftTimeoutMs || 180000) : (opts.streamIdleTimeoutMs || 60000);
+        let step;
+        try {
+          step = await withDeadline(
+            Promise.resolve().then(() => it.next()),
+            timeoutMs,
+            () => new Error('engine stream timed out / engine stopped responding')
+          );
+        } catch (stepErr) {
+          if (aborted || (opts.signal && opts.signal.aborted)) break;
+          try { if (it && typeof it.return === 'function') it.return().catch(() => {}); } catch (_) {}
+          throw stepErr;
+        }
+        firstStep = false;
+        if (aborted) break;
+        if (!step || step.done) break;
+        const chunk = step.value;
         if (chunk && chunk.usage) lastUsage = chunk.usage;
         const ch0 = chunk && chunk.choices && chunk.choices[0];
         if (ch0) {
           if (ch0.finish_reason) lastFinishReason = ch0.finish_reason;
           const delta = ch0.delta;
           if (delta && typeof delta.content === 'string' && delta.content) rawParts.push(delta.content);
+          const beforeLen = collector.chars ? collector.chars() : 0;
           collector.feedWebLLMDelta(delta || {});
+          if (typeof collector.chars === 'function') emittedChars += Math.max(0, collector.chars() - beforeLen);
+          else emittedChars += (delta && ((delta.content && delta.content.length) || (delta.reasoning_content && delta.reasoning_content.length))) || 0;
         }
       }
       const res = attachUsageMetrics(collector.finish(), lastUsage);
@@ -758,6 +981,7 @@ export function createWebLLMAdapter(options = {}) {
       // WebLLM `finishReply` stores `this.outputMessage` (including inline <think> or empty-thinking prefix).
       // On normal finish (no trailing partial UTF-8), concatenated delta.content equals that stored string.
       res.kvRaw = res.aborted ? '' : rawParts.join('');
+      res.emittedChars = emittedChars;
       return res;
     } catch (err) {
       if (aborted || (opts.signal && opts.signal.aborted)) {
@@ -767,8 +991,18 @@ export function createWebLLMAdapter(options = {}) {
         res.kvRaw = '';
         return res;
       }
+      // Mark engine stale immediately so UI never keeps claiming a broken engine is ready
+      if (isEngineStaleError(err) || /timed out|stalled/i.test(String((err && err.message) || err || ''))) {
+        if (engine === activeEng) {
+          ready = false;
+          modelId = null;
+          loadedSignature = '';
+          workerPoisoned = true;
+        }
+      }
       throw err;
     } finally {
+      if (activeChatEngine === activeEng) activeChatEngine = null;
       if (opts.signal && typeof opts.signal.removeEventListener === 'function') {
         opts.signal.removeEventListener('abort', onAbort);
       }
@@ -855,24 +1089,53 @@ export function createWebLLMAdapter(options = {}) {
     return { ok: true, deletedEntries: swept };
   }
 
-  async function unload() {
+  function unload() {
     ready = false;
     modelId = null;
-    if (engine) {
-      try { await engine.unload(); } catch (_) { /* ignore unload failure */ }
-    }
+    loadedSignature = '';
+    workerPoisoned = false;
+    generation += 1;
+    if (activeLoadPromise) activeLoadAborted = true;
+    if (activeLoadCleanup) { try { activeLoadCleanup(); } catch (_) {} }
+    const inflightLoad = activeLoadPromise;
+    const targetEng = engine;
+    const targetW = worker;
+    const targetUrl = workerBlobUrl;
+    engine = null;
+    worker = null;
+    workerBlobUrl = null;
+    return enqueueUnload(() => {
+      const waitPrev = inflightLoad ? inflightLoad.catch(() => {}) : Promise.resolve();
+      return waitPrev.then(() => teardownEnginePair(targetEng, targetW, targetUrl)).then(
+        () => ({ ok: true }),
+        () => ({ ok: true })
+      );
+    });
   }
 
-  async function dispose() {
+  function dispose() {
     disposed = true;
-    if (activeLoadCleanup) activeLoadCleanup();
-    if (engine) {
-      try { engine.interruptGenerate(); } catch (_) { /* ignore */ }
-      try { await engine.unload(); } catch (_) { /* ignore */ }
-      engine = null;
-    }
     ready = false;
-    ensureWorkerClean();
+    modelId = null;
+    loadedSignature = '';
+    workerPoisoned = false;
+    generation += 1;
+    if (activeLoadPromise) activeLoadAborted = true;
+    if (activeLoadCleanup) { try { activeLoadCleanup(); } catch (_) {} }
+    const inflightLoad = activeLoadPromise;
+    const targetEng = engine;
+    const targetW = worker;
+    const targetUrl = workerBlobUrl;
+    engine = null;
+    worker = null;
+    workerBlobUrl = null;
+    return enqueueUnload(() => {
+      const waitPrev = inflightLoad ? inflightLoad.catch(() => {}) : Promise.resolve();
+      return waitPrev.then(() => teardownEnginePair(targetEng, targetW, targetUrl)).then(
+        () => undefined,
+        () => undefined
+      );
+    });
   }
 
   function getAppConfig() {
@@ -881,7 +1144,7 @@ export function createWebLLMAdapter(options = {}) {
 
   async function tokenize(text) {
     try {
-      if (engine && typeof engine.tokenize === 'function') return await engine.tokenize(String(text || ''));
+      if (engine && typeof engine.tokenize === 'function') return await engine.tokenize(String(text || ''), modelId || undefined);
     } catch (_) { /* tokenizer bridge optional */ }
     return null;
   }
@@ -899,8 +1162,12 @@ export function createWebLLMAdapter(options = {}) {
     checkSupport,
     load,
     isReady,
+    matchesTarget,
+    verifyHealth,
     getAppConfig,
     chat,
+    stop,
+    interrupt: stop,
     hasCache,
     deleteCache,
     unload,

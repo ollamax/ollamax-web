@@ -1,8 +1,48 @@
 {
-  "fetchedAt": "2026-12-26T13:35:00Z",
+  "fetchedAt": "2026-12-27T03:48:54Z",
   "branch": "main",
   "repo": "ollamax/ollamax",
   "commits": [
+    {
+      "sha": "63ada618ed6f4cefaeaee6dd3b8f734b48d6ebb1",
+      "shortSha": "63ada61",
+      "message": "UX: settings-authoritative model dir with migration, custom save locations, friendly conversion output (beta3.1) (#42)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-27T11:29:34+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/63ada618ed6f4cefaeaee6dd3b8f734b48d6ebb1"
+    },
+    {
+      "sha": "509253cebda22768befdd4c773c4b8963cf0b3f0",
+      "shortSha": "509253c",
+      "message": "Perf: bundle aria2c accelerator for HF downloads; fix stalled range reads (#41)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-27T10:42:07+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/509253cebda22768befdd4c773c4b8963cf0b3f0"
+    },
+    {
+      "sha": "607b73461fcd27e02f9b2ba67daa8d1b75ec4e70",
+      "shortSha": "607b734",
+      "message": "Build: use fast LZMA2 for beta3 multi-GB installer payload (#40)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-27T08:33:05+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/607b73461fcd27e02f9b2ba67daa8d1b75ec4e70"
+    },
+    {
+      "sha": "6b991baaa28d0e93108f02d0c8415688ac0bd9fd",
+      "shortSha": "6b991ba",
+      "message": "Feat: browse folders and GGUF files in the conversion input (#39)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-27T08:28:09+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/6b991baaa28d0e93108f02d0c8415688ac0bd9fd"
+    },
+    {
+      "sha": "a07b9c0a47530c948fdb3706d63446d09f9f4c84",
+      "shortSha": "a07b9c0",
+      "message": "Perf: multi-mirror parallel HF downloads; preinstall 4 default acceleration packs (#38)",
+      "author": "WebExperiments-glitch",
+      "date": "2026-12-27T08:18:14+08:00",
+      "url": "https://github.com/ollamax/ollamax/commit/a07b9c0a47530c948fdb3706d63446d09f9f4c84"
+    },
     {
       "sha": "4e529841d1c2f59c50ee94a6e9f6fce4421aac37",
       "shortSha": "4e52984",

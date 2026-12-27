@@ -899,7 +899,7 @@ def test_global(browser):
         check(S, f'{file_name} 无外链脚本/图片/样式/iframe', g['extAssets'] == 0, g['extAssets'])
         check(S, f'{file_name} 无未替换占位符与 WorkBuddy 残留', len(g['placeholders']) == 0 and (not g['workbuddy']), g['placeholders'])
         check(S, f'{file_name} 标题/描述/语言/favicon 完整', bool(g['title']) and len(g['desc']) > 20 and g['lang'] == 'zh-CN' and g['fav'], {'title': g['title'], 'desc': len(g['desc'])})
-        check(S, f'{file_name} data-page-file 与双轨版本契约一致（基线 + -web.X）', g['file'] == file_name and g['appVer'] == ST_TAG and g['webVer'] == ST_WV and bool(re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*', g['webVer'] or '')) and g['webVer'].startswith(ST_TAG + '-web.'), (g['file'], g['appVer'], g['webVer']))
+        check(S, f'{file_name} data-page-file 与双轨版本契约一致（基线 + -web.X）', g['file'] == file_name and g['appVer'] == ST_TAG and g['webVer'] == ST_WV and bool(re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?-web\.[1-9]\d*', g['webVer'] or '')) and g['webVer'].startswith(ST_TAG + '-web.'), (g['file'], g['appVer'], g['webVer']))
         check(S, f'{file_name} 顶栏 7 直链均为本包内 HTML 页面', sorted(g['navHrefs']) == sorted([x[0] for x in NAV7]), g['navHrefs'])
         cur_ok = (g['curLinks'] == [file_name]) if file_name != 'settings.html' else (len(g['curLinks']) == 0)
         check(S, f'{file_name} aria-current 当前页标识准确', cur_ok, g['curLinks'])

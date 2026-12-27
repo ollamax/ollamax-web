@@ -88,7 +88,7 @@ assert WEB_RELEASES_CATALOG.get('installerBaseline') == APP_VERSION, 'web_releas
 assert isinstance(WEB_SEQ, int) and WEB_SEQ >= 1, 'webSeq must be positive integer'
 WEB_VERSION = f'{APP_VERSION}-web.{WEB_SEQ}'
 WEB_SHORT_LABEL = f'web.{WEB_SEQ}'
-assert re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*', WEB_VERSION), f'bad WEB_VERSION {WEB_VERSION}'
+assert re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?-web\.[1-9]\d*', WEB_VERSION), f'bad WEB_VERSION {WEB_VERSION}'
 
 # Synchronous <base> injection before any stylesheet or link: makes relative assets work on
 # extensionless platform root URLs (/app/<id>) and clean subpage routes (/app/<id>/download),
@@ -529,7 +529,7 @@ def build():
         html_tag = soup.find('html')
         assert html_tag.get('data-app-version') == APP_VERSION
         assert html_tag.get('data-web-version') == WEB_VERSION and html_tag.get('data-web-seq') == str(WEB_SEQ)
-        assert re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*', html_tag.get('data-web-version') or '')
+        assert re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?-web\.[1-9]\d*', html_tag.get('data-web-version') or '')
         assert html_tag.get('data-page-file') == page_file
         assert re.match(r'^[0-9a-f]{16}$', html_tag.get('data-build-id') or ''), f'bad page build id in {page_file}'
         assert soup.find('meta', attrs={'name': 'viewport'}), f'no viewport in {page_file}'

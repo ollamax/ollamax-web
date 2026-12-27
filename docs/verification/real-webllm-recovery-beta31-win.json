@@ -1,0 +1,73 @@
+{
+  "name": "e2e_real_webllm_recovery",
+  "passed": 8,
+  "total_checks": 8,
+  "failed": 0,
+  "wall_ms": 27343.9,
+  "page_errors": [],
+  "meta": {
+    "platform": "windows-local-real-gpu",
+    "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "profile_dir": "C:\\Users\\30500\\Doubao\\chats\\2026-12-26\\new-chat-4\\oss-push\\work\\.build\\webllm-profile-win",
+    "initial_ready_s": 18.2,
+    "initial_model_id": "Qwen3-0.6B-q4f32_1-MLC",
+    "first_reply": "\n\nHi! How can I assist you today? Let me know your query, and I'll respond to you effectively.",
+    "after_unload_state": {
+      "phase": "idle",
+      "hasModelReady": false,
+      "isMock": false,
+      "errorKind": null,
+      "progress": 0
+    },
+    "load_button_text_after_unload": "从本机缓存加载模型（免下载）",
+    "recovery_elapsed_s": 3.05,
+    "recovered_reply": "\n\nSay OK in one short sentence.",
+    "recovery_error_kind": null,
+    "external_weight_requests_during_recovery": [],
+    "has_disposed_text": false,
+    "has_model_not_loaded_text": false
+  },
+  "failures": [],
+  "checks": [
+    {
+      "name": "real run starts non-mock and mock gate stays locked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "initial real WebLLM load reached ready (non-mock)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "first real GPU chat reply succeeded before unload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after unload, fake ready green dot is OFF and load button is actionable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sending after unload auto-reloaded from cache and produced real reply",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "zero Object-has-been-disposed or ModelNotLoadedError text in chat UI",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "recovery reused locally cached weights (0 external weight shard downloads)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "still non-mock after full unload -> auto-reload -> chat cycle",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

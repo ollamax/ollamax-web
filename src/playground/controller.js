@@ -287,18 +287,109 @@
     if (s.mode === 'builtin') return ensureBuiltinAdapter();
     return ensureWebllmAdapter();
   }
+  var teardownChain = Promise.resolve();
+  var loadTicketSeq = 0;
+  var healthCheckInFlight = false;
+
+  function onWebllmDeviceLost() {
+    if (webllmPrevConv) { try { webllmPrevConv = new window.WeakMap(); } catch (_) {} }
+    lastKvPlan = null;
+    exactPromptTokens = null;
+    var s = store.getState();
+    if (s.mode !== 'webllm' || s.isMock) return;
+    if (s.phase === 'generating') {
+      store.setState({
+        infoBanner: {
+          zh: '检测到显卡会话中断，正在尝试恢复本地推理（权重保留在本机缓存）…',
+          en: 'GPU session interrupted — recovering local inference (weights remain cached locally)…'
+        }
+      });
+      renderAll();
+      return;
+    }
+    if (s.phase === 'loading' || s.phase === 'deleting') return;
+    loadTicketSeq += 1;
+    store.setState({
+      phase: 'idle',
+      progress: 0,
+      infoBanner: {
+        zh: '显卡会话已被系统回收（模型权重仍保留在本机缓存）。下次发送消息会自动重新加载并继续，无需重新下载。',
+        en: 'GPU session was reclaimed by the system (weights remain cached locally). Sending a message will auto-reload and continue — no re-download needed.'
+      }
+    });
+    renderAll();
+  }
+
   function ensureWebllmAdapter() {
     if (!adapters.webllm) {
-      adapters.webllm = PG.createWebLLMAdapter();
+      if (typeof testHooksAllowed === 'function' && testHooksAllowed() && typeof window.__ollamaxTestWebllmAdapterFactory === 'function') {
+        try {
+          var testAdapter = window.__ollamaxTestWebllmAdapterFactory({ onDeviceLost: onWebllmDeviceLost });
+          if (testAdapter) { adapters.webllm = testAdapter; return adapters.webllm; }
+        } catch (_) {}
+      }
+      adapters.webllm = PG.createWebLLMAdapter({ onDeviceLost: onWebllmDeviceLost });
     }
     return adapters.webllm;
+  }
+
+  // Always await & terminate old WebLLM Worker (releasing VRAM) before dropping references, so orphan
+  // Workers never accumulate and compete for GPU memory in the background.
+  function teardownWebllmAdapter() {
+    var old = adapters.webllm;
+    adapters.webllm = null;
+    if (webllmPrevConv) { try { webllmPrevConv = new window.WeakMap(); } catch (_) {} }
+    lastKvPlan = null;
+    exactPromptTokens = null;
+    if (!old) return teardownChain;
+    var runDispose = function () {
+      try { return Promise.resolve(old.dispose()); } catch (_) { return Promise.resolve(); }
+    };
+    teardownChain = teardownChain.then(runDispose, runDispose);
+    return teardownChain;
   }
   function ensureBuiltinAdapter() {
     if (!adapters.builtin) adapters.builtin = PG.createBuiltinPromptAdapter();
     return adapters.builtin;
   }
+  // Pure read-only accessor: NEVER instantiate a WebLLM adapter (which spawns a Worker / fetches the 6.8MB runtime)
+  // merely to ask isReady() or invalidateHistory() or render a badge.
+  function peekActiveAdapter() {
+    var s = store.getState();
+    if (s.isMock) return adapters.mock || null;
+    if (s.mode === 'localhttp') return adapters.localhttp || null;
+    if (s.mode === 'builtin') return adapters.builtin || null;
+    return adapters.webllm || null;
+  }
+
   function activeAdapterReadySafe() {
-    try { return !!(activeAdapter() && activeAdapter().isReady()); } catch (_) { return false; }
+    try { var a = peekActiveAdapter(); return !!(a && a.isReady && a.isReady()); } catch (_) { return false; }
+  }
+
+  function selectedModelMatchesReady() {
+    try {
+      var s = store.getState();
+      if (s.isMock || s.mode === 'localhttp') return activeAdapterReadySafe();
+      if (s.mode !== 'webllm') return false;
+      var adapter = peekActiveAdapter();
+      if (!adapter || !adapter.isReady || !adapter.isReady()) return false;
+      if (typeof adapter.matchesTarget === 'function') {
+        var ctxNorm = PG.normalizeContextWindow ? PG.normalizeContextWindow(s.contextWindow) : s.contextWindow;
+        return adapter.matchesTarget(currentModelId(), { configOpts: { hfMirrorKey: s.hfMirrorKey, contextWindow: ctxNorm } });
+      }
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function computeHasModelReady(s) {
+    if (!s) s = store.getState();
+    if (s.phase === 'ready' || s.phase === 'generating') return activeAdapterReadySafe();
+    if (s.mode === 'webllm' && s.phase === 'error') {
+      var kind = s.errorInfo ? s.errorInfo.kind : '';
+      if (kind === 'engine-stale' || kind === 'gpu-lost') return false;
+      return selectedModelMatchesReady();
+    }
+    return false;
   }
 
   /* ---------- Zero-network support checks ---------- */
@@ -337,9 +428,9 @@
   }
 
   function renderBuiltinStatus(info, readyNow) {
-    var adapter = activeAdapter();
+    var adapter = (store.getState().mode === 'builtin' || s_modeIsBuiltin()) ? ensureBuiltinAdapter() : null;
     var loaded = false;
-    try { loaded = s_modeIsBuiltin() && adapter.isReady(); } catch (_) { loaded = false; }
+    try { loaded = !!(adapter && s_modeIsBuiltin() && adapter.isReady()); } catch (_) { loaded = false; }
     if (readyNow || loaded) {
       setBilingual(els.pgBuiltinStatus,
         '内置模型已就绪！完全在你的设备上运行，不经过任何网络。',
@@ -400,10 +491,18 @@
   }
 
   function doLoadModel() {
-    var adapter = activeAdapter();
     var sel = currentVariant();
     var s = store.getState();
+    var isWebLlmReal = s.mode === 'webllm' && !s.isMock;
+
+    // Idempotent when already loaded with matching model/context/mirror and healthy engine
+    if (isWebLlmReal && s.phase === 'ready' && selectedModelMatchesReady()) {
+      return Promise.resolve({ ok: true, alreadyLoaded: true, modelId: sel.modelId });
+    }
+
     loadAbortCtrl = new window.AbortController();
+    var loadSignal = loadAbortCtrl.signal; // capture local signal so later loads cannot redirect aborts
+    var myTicket = ++loadTicketSeq;
     lastLoadAbortByUser = false;
     stats.loadCount += 1;
     store.setState({
@@ -411,10 +510,11 @@
       progressText: t('准备运行时与模型…', 'Preparing runtime & model…'),
       errorInfo: null, infoBanner: null
     });
+    removeStreamErrorBoxes();
     renderAll();
 
     function safeProgress(p) {
-      if (!p) return;
+      if (!p || loadSignal.aborted || myTicket !== loadTicketSeq) return;
       var prog = typeof p === 'number' ? p : p.progress;
       var pr = Math.max(0, Math.min(1, safeNumber(prog, 0)));
       var cur = store.getState().progress || 0;
@@ -425,7 +525,7 @@
     }
 
     var opts = {
-      signal: loadAbortCtrl.signal,
+      signal: loadSignal,
       configOpts: {
         hfMirrorKey: s.hfMirrorKey,
         wasmMirrorKey: s.wasmMirrorKey,
@@ -434,8 +534,22 @@
       onProgress: safeProgress
     };
 
-    return adapter.load(sel.modelId, opts).then(function () {
-      if (store.getState().phase === 'deleting') return { ok: false };
+    // Strictly dispose previous WebLLM adapter (awaiting Worker termination) before loading a fresh one
+    var prep = isWebLlmReal
+      ? teardownWebllmAdapter().then(function () {
+          if (loadSignal.aborted || myTicket !== loadTicketSeq) {
+            var e = new Error('Model load superseded or cancelled');
+            e.name = 'AbortError';
+            throw e;
+          }
+          return ensureWebllmAdapter();
+        })
+      : Promise.resolve(activeAdapter());
+
+    return prep.then(function (adapter) {
+      return adapter.load(sel.modelId, opts);
+    }).then(function () {
+      if (loadSignal.aborted || myTicket !== loadTicketSeq || store.getState().phase === 'deleting') return { ok: false };
       var cmap = Object.assign({}, store.getState().cachedMap);
       cmap[sel.modelId] = true;
       if (webllmPrevConv && adapters.webllm) webllmPrevConv.delete(adapters.webllm);
@@ -444,8 +558,10 @@
       renderAll();
       return { ok: true, modelId: sel.modelId };
     }).catch(function (err) {
+      if (!loadSignal.aborted && myTicket !== loadTicketSeq) return { ok: false, reason: 'superseded' };
+      if (myTicket !== loadTicketSeq) return { ok: false, reason: 'superseded' };
       var info = PG.normalizeGenerationError(err, { abortedByUser: lastLoadAbortByUser, phase: 'loading' });
-      var readyNow = activeAdapterReadySafe();
+      var readyNow = selectedModelMatchesReady();
       if (info.kind === 'abort') {
         stats.aborts += 1;
         store.setState({
@@ -510,7 +626,7 @@
     var mn = els.pgLocalModelInput ? els.pgLocalModelInput.value : '';
     store.setState({ phase: 'loading', errorInfo: null, infoBanner: null });
     renderAll();
-    return adapters.localhttp && ensureLocalAdapter().load(ep, { modelName: mn, signal: null }).then(function (res) {
+    return ensureLocalAdapter().load(ep, { modelName: mn, signal: null }).then(function (res) {
       if (res && res.isLocalhost === false) {
         store.setState({
           infoBanner: {
@@ -615,11 +731,20 @@
 
   function unloadModel() {
     var s = store.getState();
-    var adapter = activeAdapter();
+    if (s.phase === 'generating') stopChat();
+    loadTicketSeq += 1;
     store.setState({ phase: 'idle', progress: 0, errorInfo: null });
     renderAll();
-    return Promise.resolve(adapter.unload()).then(function () {
-      if (adapter.invalidateHistory) adapter.invalidateHistory();
+    var isWebLlmReal = s.mode === 'webllm' && !s.isMock;
+    var p = isWebLlmReal
+      ? teardownWebllmAdapter()
+      : Promise.resolve().then(function () {
+          var adapter = activeAdapter();
+          return adapter.unload().then(function () {
+            if (adapter.invalidateHistory) adapter.invalidateHistory();
+          });
+        });
+    return p.then(function () {
       exactPromptTokens = null;
       var note = s.mode === 'builtin'
         ? { zh: '已释放内置模型会话句柄，随时可以重新加载。', en: 'Built-in model session released; reload anytime.' }
@@ -634,16 +759,25 @@
     });
   }
 
-  function recoverGpuSession() {
-    if (adapters.webllm) {
-      try { void adapters.webllm.dispose(); } catch (_) {}
-      adapters.webllm = null;
-    }
+  function recoverGpuSession(opts) {
+    var s = store.getState();
+    var silent = !!(opts && opts.silent === true);
+    if (s.phase === 'generating') stopChat();
+    loadTicketSeq += 1;
     supportPromise = null;
-    store.setState({ errorInfo: null, phase: 'idle', infoBanner: null });
+    var keepBanner = s.infoBanner && !silent ? s.infoBanner : null;
+    if (s.isMock) {
+      store.setState({ errorInfo: null, phase: 'idle', infoBanner: keepBanner });
+    } else {
+      store.setState({ errorInfo: null, phase: 'idle', progress: 0, infoBanner: keepBanner });
+    }
     clearErrorSlot();
+    removeStreamErrorBoxes();
     renderAll();
-    return loadModel();
+    if (s.isMock) return loadModel();
+    return teardownWebllmAdapter().then(function () {
+      return loadModel();
+    });
   }
 
   function isBrowserManagedModelCacheError(err) {
@@ -680,8 +814,11 @@
     return Promise.resolve(deleter).then(function (res) {
       var cmap = Object.assign({}, store.getState().cachedMap);
       cmap[modelId] = false;
-      var adapterToUnload = activeAdapter();
-      return Promise.resolve(adapterToUnload && adapterToUnload.unload ? adapterToUnload.unload() : null).then(function () {
+      var adapterToUnload = peekActiveAdapter();
+      var unloadJob = (!store.getState().isMock && store.getState().mode === 'webllm')
+        ? teardownWebllmAdapter()
+        : Promise.resolve(adapterToUnload && adapterToUnload.unload ? adapterToUnload.unload() : null);
+      return unloadJob.then(function () {
         stats.cacheDeletes += 1;
         exactPromptTokens = null;
         store.setState({
@@ -748,7 +885,7 @@
   }
 
   function performClearChat() {
-    var adapter = activeAdapter();
+    var adapter = peekActiveAdapter();
     if (adapter && adapter.invalidateHistory) adapter.invalidateHistory();
     var sess = activeSession();
     sess.messages = [];
@@ -1384,9 +1521,30 @@
     liveErrorBoxes = [];
   }
 
+  function isStaleLikeKind(kind) {
+    return kind === 'gpu-lost' || kind === 'engine-stale';
+  }
+
+  var streamErrorBoxes = [];
+
+  function removeStreamErrorBoxes() {
+    for (var i = 0; i < streamErrorBoxes.length; i++) {
+      var b = streamErrorBoxes[i];
+      if (b && b.parentNode) b.parentNode.removeChild(b);
+    }
+    streamErrorBoxes = [];
+    liveErrorBoxes = [];
+  }
+
   function errorMessageFor(info) {
     var kind = info && info.kind ? info.kind : 'unknown';
     var detail = (info && info.detail) ? String(info.detail) : '';
+    if (kind === 'engine-stale') {
+      return {
+        zh: '模型会话在后台被系统释放（模型已切换为未就绪状态，不会误报「已就绪」）。权重仍保留在本机缓存，点击重试可免下载自动重新加载。',
+        en: 'Model session was released in the background (status marked not ready — no false green pill). Weights remain cached locally; retry reloads without re-downloading.'
+      };
+    }
     if (kind === 'gpu-lost') {
       return {
         zh: '显卡设备丢失（GPU device lost）。模型权重仍在本地缓存，点击下方按钮即可重新建立显卡会话。',
@@ -1414,15 +1572,17 @@
   function buildErrorBox(info, onClose) {
     var em = errorMessageFor(info);
     var box = makeEl('div', 'pg-error-box');
+    box.setAttribute('data-pg-stream-error', '1');
     var span = makeEl('span', '');
     setBilingual(span, em.zh, em.en);
     box.appendChild(span);
-    if (info && info.kind === 'gpu-lost') {
-      var btn = makeBilingualBtn('重新初始化显卡并恢复会话', 'Rebuild GPU & recover session', '', recoverGpuSession);
+    if (info && isStaleLikeKind(info.kind)) {
+      var btn = makeBilingualBtn('自动重载模型并继续（免重下权重）', 'Auto-reload model & resume (no re-download)', '', recoverGpuSession);
       btn.id = 'pgRecoverGpuBtn';
       btn.setAttribute('data-testid', 'pg-recover-gpu-btn');
       box.appendChild(btn);
     }
+    streamErrorBoxes.push(box);
     liveErrorBoxes.push({ el: span, zh: em.zh, en: em.en });
     return box;
   }
@@ -1522,7 +1682,7 @@
     var newEntry = appendUserBubble(userMsg.content, userMsg);
     rowMap[sess.messages.length - 1] = { root: newEntry.root, kind: 'user', entry: newEntry };
     syncSessionMeta(sess);
-    var adapter = activeAdapter();
+    var adapter = peekActiveAdapter();
     if (adapter && adapter.invalidateHistory) adapter.invalidateHistory();
     persistIfEnabled();
     renderAll();
@@ -1543,7 +1703,7 @@
     removeDomRowsFrom(g.removedFromIndex, h.length - g.removedFromIndex);
     sess.messages = g.nextHistory;
     syncSessionMeta(sess);
-    var adapter = activeAdapter();
+    var adapter = peekActiveAdapter();
     if (adapter && adapter.invalidateHistory) adapter.invalidateHistory();
     persistIfEnabled();
     renderAll();
@@ -1567,7 +1727,7 @@
     removeDomRowsFrom(idx, targetIndices.length);
     sess.messages = next;
     syncSessionMeta(sess);
-    var adapter = activeAdapter();
+    var adapter = peekActiveAdapter();
     if (adapter && adapter.invalidateHistory) adapter.invalidateHistory();
     persistIfEnabled();
     renderAll();
@@ -1831,7 +1991,7 @@
       var s = store.getState();
       var draft = els.pgInput ? els.pgInput.value.trim() : '';
       if (!draft || s.mode !== 'webllm') { updateContextMeter(); return; }
-      var adapter = activeAdapter();
+      var adapter = peekActiveAdapter();
       if (!adapter || !adapter.isReady || !adapter.isReady() || typeof adapter.tokenize !== 'function') { updateContextMeter(); return; }
       Promise.resolve(adapter.tokenize(draft)).then(function (res) {
         var n = Array.isArray(res) ? res.length : (res && (res.length || (res.tokens && res.tokens.length))) || 0;
@@ -1999,8 +2159,8 @@
     persistIfEnabled();
     stats.sendCount += 1;
 
-    // Auto-load model if not ready
-    if (!activeAdapterReadySafe()) {
+    // Auto-load model if not ready OR loaded model/context/mirror does not match current selection
+    if (!selectedModelMatchesReady()) {
       store.setState({ infoBanner: { zh: '正在为你自动加载所选模型，完成后立即开始回答…', en: 'Loading the selected model automatically — your reply will start as soon as it is ready…' } });
       renderAll();
       return loadModel().then(function (r) {
@@ -2026,6 +2186,7 @@
     store.setState({ phase: 'generating', errorInfo: null });
     liveStreamingText = '';
     els.pgErrorLive.textContent = '';
+    removeStreamErrorBoxes();
     renderAll();
 
     var turn = createAssistantShell(true);
@@ -2165,12 +2326,88 @@
       updateContextMeter();
       return { ok: true, text: fullContent, aborted: wasAborted };
     }).catch(function (err) {
+      // Retry at most once per user send: never loop endlessly reloading a broken session.
+      return handleStreamFailure(err, !opts.__autoRetried);
+    });
+
+    function presentFinalStreamError(info, partialText, partialReasoning) {
+      stats.errors += 1;
+      removeStreamErrorBoxes();
+      if (partialText.trim() || partialReasoning.trim()) {
+        sess.messages.push({ role: 'assistant', content: partialText, reasoning: partialReasoning, finishReason: 'length' });
+        if (turn.root && turn.root.parentNode) finalizeAssistantVisuals(turn, partialText, partialReasoning);
+      } else if (turn.root && turn.root.parentNode) {
+        turn.root.parentNode.removeChild(turn.root);
+      }
+      if (activeTurn === turn) activeTurn = null;
+      liveStreamingText = '';
+      store.setState({ phase: 'error', errorInfo: info });
+      var em = errorMessageFor(info);
+      setBilingual(els.pgErrorLive, em.zh, em.en);
+      if (isViewingThisSession()) {
+        var box = buildErrorBox(info);
+        if (turn.root && turn.root.parentNode) {
+          turn.root.appendChild(box);
+        } else {
+          els.pgMessageList.appendChild(box);
+        }
+      }
+      syncSessionMeta(sess);
+      persistIfEnabled();
+      renderAll();
+    }
+
+    function handleStreamFailure(err, allowAutoRetry) {
       batcher.flushNow();
       batcher.cancel();
       var partialText = turn.rawText;
       var partialReasoning = turn.rawReasoning;
       var info = PG.normalizeGenerationError(err, { abortedByUser: abortedByUser, phase: 'generating' });
-      if (isWebLlmMode && webllmPrevConv) {
+      var curSt = store.getState();
+      var userCancelled = abortedByUser || (chatAbortCtrl && chatAbortCtrl.signal && chatAbortCtrl.signal.aborted);
+
+      // Seamless self-heal: stale/disposed/ModelNotLoaded session -> auto rebuild from local cache & replay once.
+      // Never push a duplicate user message (user message already exists in sess.messages).
+      if (allowAutoRetry && isWebLlmMode && !curSt.isMock && info.kind !== 'abort' && !userCancelled &&
+          isStaleLikeKind(info.kind) && !partialText.trim() && !partialReasoning.trim()) {
+        if (turn.root && turn.root.parentNode) turn.root.parentNode.removeChild(turn.root);
+        delete rowMap[sess.messages.length];
+        if (activeTurn === turn) activeTurn = null;
+        liveStreamingText = '';
+        els.pgErrorLive.textContent = '';
+        removeStreamErrorBoxes();
+        if (webllmPrevConv) { try { webllmPrevConv.delete(adapter); } catch (_) {} }
+        lastKvPlan = null;
+        exactPromptTokens = null;
+        stats.autoRecoveries = (stats.autoRecoveries || 0) + 1;
+        var prevBanner = curSt.infoBanner;
+        store.setState({
+          phase: 'idle',
+          errorInfo: null,
+          infoBanner: {
+            zh: '模型会话在后台被系统释放（权重仍缓存在本机）。正在自动重新加载并继续回答，无需重新下载…',
+            en: 'Model session was released in the background (weights still cached locally). Auto-reloading and continuing your reply — no re-download needed…'
+          }
+        });
+        renderAll();
+        return recoverGpuSession({ silent: true }).then(function (r) {
+          if (r && r.ok) {
+            store.setState({ infoBanner: prevBanner || null, errorInfo: null });
+            renderAll();
+            return runAssistantStreamForSession(sess.id, Object.assign({}, opts, { __autoRetried: true }));
+          }
+          var finalInfo = (r && r.info) || info;
+          presentFinalStreamError(finalInfo, partialText, partialReasoning);
+          return { ok: false, error: finalInfo };
+        });
+      }
+
+      if (isWebLlmMode && !curSt.isMock && info.kind !== 'abort' && isStaleLikeKind(info.kind)) {
+        // Tear down broken engine & drop KV history cache so future turns never reuse a dead session
+        if (webllmPrevConv) { try { webllmPrevConv.delete(adapter); } catch (_) {} }
+        lastKvPlan = null;
+        void teardownWebllmAdapter();
+      } else if (isWebLlmMode && webllmPrevConv) {
         webllmPrevConv.set(adapter, {
           modelKey: kvModelKey,
           systemPrompt: ctxInfo.systemPrompt || '',
@@ -2179,6 +2416,7 @@
           aborted: true
         });
       }
+
       if (info.kind === 'abort') {
         stats.aborts += 1;
         if (partialText.trim() || partialReasoning.trim()) {
@@ -2186,42 +2424,17 @@
         }
         if (turn.root && turn.root.parentNode) finalizeAssistantVisuals(turn, partialText, partialReasoning);
         liveStreamingText = '';
-        activeTurn = null;
-        store.setState({ phase: 'ready' });
-      } else {
-        stats.errors += 1;
-        if (partialText.trim() || partialReasoning.trim()) {
-          sess.messages.push({ role: 'assistant', content: partialText, reasoning: partialReasoning, finishReason: 'length' });
-          if (turn.root && turn.root.parentNode) finalizeAssistantVisuals(turn, partialText, partialReasoning);
-        } else if (turn.root && turn.root.parentNode) {
-          turn.root.parentNode.removeChild(turn.root);
-        }
-        liveStreamingText = '';
-        activeTurn = null;
-        store.setState({ phase: 'error', errorInfo: info });
-        var em = errorMessageFor(info);
-        setBilingual(els.pgErrorLive, em.zh, em.en);
-        if (isViewingThisSession()) {
-          var box = buildErrorBox(info);
-          if (turn.root && turn.root.parentNode) {
-            turn.root.appendChild(box);
-          } else {
-            els.pgMessageList.appendChild(box);
-          }
-        }
-        if (info.kind === 'gpu-lost' && store.getState().mode === 'webllm') {
-          // Device is lost — dispose broken WebLLM handle so recovery builds a fresh one
-          if (adapters.webllm && !store.getState().isMock) {
-            try { void adapters.webllm.dispose(); } catch (_) {}
-            adapters.webllm = null;
-          }
-        }
+        if (activeTurn === turn) activeTurn = null;
+        store.setState({ phase: computeHasModelReady(store.getState()) ? 'ready' : 'idle' });
+        syncSessionMeta(sess);
+        persistIfEnabled();
+        renderAll();
+        return { ok: false, error: info };
       }
-      syncSessionMeta(sess);
-      persistIfEnabled();
-      renderAll();
+
+      presentFinalStreamError(info, partialText, partialReasoning);
       return { ok: false, error: info };
-    });
+    }
   }
 
   function stopChat() {
@@ -2232,7 +2445,7 @@
       try { chatAbortCtrl.abort(); } catch (_) {}
     }
     try {
-      var adapter = activeAdapter();
+      var adapter = peekActiveAdapter();
       if (adapter && typeof adapter.stop === 'function') adapter.stop();
       else if (adapter && typeof adapter.interrupt === 'function') adapter.interrupt();
     } catch (_) {}
@@ -2269,28 +2482,62 @@
     var nk = PG.normalizeModelFamilyKey ? PG.normalizeModelFamilyKey(key) : key;
     var fam = PG.getModelFamily(nk);
     if (!fam || fam.key === s.modelFamilyKey) { renderAll(); return; }
-    if (adapters.webllm) {
-      try { void adapters.webllm.unload(); } catch (_) {}
-      adapters.webllm = null;
-    }
+    if (s.phase === 'generating') stopChat();
+    loadTicketSeq += 1;
     exactPromptTokens = null;
-    store.setState({ modelFamilyKey: fam.key, phase: s.isMock ? 'idle' : 'idle', progress: 0, errorInfo: null });
+    store.setState({ modelFamilyKey: fam.key, phase: 'idle', progress: 0, errorInfo: null });
     renderAll();
+    if (!s.isMock) void teardownWebllmAdapter().then(function () { renderAll(); });
   }
 
   function setContextWindow(ctx) {
     var n = PG.normalizeContextWindow(ctx);
+    var s0 = store.getState();
+    if (n === s0.contextWindow) {
+      store.setState({ contextWindow: n });
+      renderAll();
+      updateContextMeter();
+      return;
+    }
+    if (s0.phase === 'generating') stopChat();
     store.setState({ contextWindow: n });
-    if (adapters.webllm && !store.getState().isMock) {
-      // Context size is baked into KV cache at engine load time -> require reload for honest VRAM math.
-      var s = store.getState();
-      if (s.phase === 'ready' && !s.isMock) {
-        try { void adapters.webllm.unload(); } catch (_) {}
-        store.setState({ phase: 'idle', progress: 0 });
-      }
+    if (adapters.webllm && !s0.isMock && s0.phase !== 'deleting') {
+      // Context size is baked into KV cache at engine load time -> dispose old Worker & reload on next send.
+      loadTicketSeq += 1;
+      store.setState({ phase: 'idle', progress: 0, errorInfo: null });
+      void teardownWebllmAdapter();
     }
     renderAll();
     updateContextMeter();
+  }
+
+  function applyPreferredVariant(k) {
+    var key = ['auto', 'q4f16', 'q4f32'].indexOf(k) >= 0 ? k : 'auto';
+    var s = store.getState();
+    if (s.preferredVariant === key) { renderAll(); return; }
+    if (s.phase === 'generating') stopChat();
+    if (!s.isMock) loadTicketSeq += 1;
+    store.setState({ preferredVariant: key, phase: s.isMock ? s.phase : 'idle', progress: s.isMock ? s.progress : 0, errorInfo: null });
+    renderAll();
+    if (!s.isMock) void teardownWebllmAdapter();
+  }
+
+  function applyHfMirror(k) {
+    var key = PG.normalizeHfMirror(k);
+    var s = store.getState();
+    if (s.hfMirrorKey === key) { renderAll(); return; }
+    if (s.phase === 'generating') stopChat();
+    store.setState({ hfMirrorKey: key });
+    if (!s.isMock && s.mode === 'webllm' && (s.phase === 'ready' || s.phase === 'generating')) {
+      loadTicketSeq += 1;
+      store.setState({
+        phase: 'idle',
+        progress: 0,
+        infoBanner: { zh: '模型权重下载源已切换，下次加载将使用新源。', en: 'Weight download mirror updated; next load will use the new mirror.' }
+      });
+      void teardownWebllmAdapter();
+    }
+    renderAll();
   }
 
   function setSamplingField(field, value) {
@@ -2576,9 +2823,8 @@
         'Uses Chrome\'s built-in Prompt API (Gemini Nano). Weights are managed by the browser itself — this page downloads zero weights and runs 100% on-device.');
     }
 
-    // Status pill
-    var hasModelReady = s.phase === 'ready' || s.phase === 'generating' ||
-      (s.mode === 'webllm' && s.phase === 'error' && activeAdapterReadySafe());
+    // Status pill (honest: reflects real engine liveness, never claims ready on a stale/disposed session)
+    var hasModelReady = computeHasModelReady(s);
     var statusClass = 'st-idle';
     var zhText = '模型未加载', enText = 'Model not loaded';
     if (s.phase === 'loading') {
@@ -2591,7 +2837,11 @@
       var famShortEn = s.isMock ? 'Mock engine' : (mode === 'builtin' ? 'Built-in Gemini Nano' : (mode === 'localhttp' ? currentModelId() : currentFamily().paramsLabel + ' ready'));
       zhText = famShort; enText = famShortEn;
     } else if (s.phase === 'error') {
-      statusClass = 'st-error'; zhText = '加载/运行出错'; enText = 'Engine error';
+      if (isStaleLikeKind(s.errorInfo && s.errorInfo.kind)) {
+        statusClass = 'st-idle'; zhText = '模型已释放 · 待重载'; enText = 'Session released · Reload';
+      } else {
+        statusClass = 'st-error'; zhText = '加载/运行出错'; enText = 'Engine error';
+      }
     } else if (s.phase === 'deleting') {
       statusClass = 'st-deleting'; zhText = '正在清理缓存…'; enText = 'Clearing cache…';
     }
@@ -2603,8 +2853,9 @@
     els.pgLoadBtn.hidden = !showLoadBtn;
     els.pgUnloadBtn.hidden = !hasModelReady;
     els.pgLoadBtn.disabled = s.phase === 'loading' || s.phase === 'deleting';
-    var loadZh = mode === 'builtin' ? '加载内置模型（免权重下载）' : (s.preferredVariant !== 'auto' ? '下载并加载模型' : '下载并加载模型');
-    var loadEn = mode === 'builtin' ? 'Load built-in model (no download)' : 'Download & load model';
+    var weightsCached = mode !== 'builtin' && !!s.cachedMap[currentModelId()];
+    var loadZh = mode === 'builtin' ? '加载内置模型（免权重下载）' : (weightsCached ? '从本机缓存加载模型（免下载）' : '下载并加载模型');
+    var loadEn = mode === 'builtin' ? 'Load built-in model (no download)' : (weightsCached ? 'Load from local cache (no download)' : 'Download & load model');
     setBilingual(els.pgLoadBtnText, loadZh, loadEn);
 
     // Mobile load button mirrors state
@@ -2819,18 +3070,12 @@
   });
   Array.prototype.forEach.call(rootEl.querySelectorAll('[data-pg-variant]'), function (b) {
     b.addEventListener('click', function () {
-      store.setState({ preferredVariant: b.getAttribute('data-pg-variant') || 'auto' });
-      if (adapters.webllm && !store.getState().isMock) {
-        try { void adapters.webllm.unload(); } catch (_) {}
-        store.setState({ phase: 'idle', progress: 0 });
-      }
-      renderAll();
+      applyPreferredVariant(b.getAttribute('data-pg-variant') || 'auto');
     });
   });
   Array.prototype.forEach.call(rootEl.querySelectorAll('[data-pg-hfmirror]'), function (b) {
     b.addEventListener('click', function () {
-      store.setState({ hfMirrorKey: PG.normalizeHfMirror(b.getAttribute('data-pg-hfmirror')) });
-      renderAll();
+      applyHfMirror(b.getAttribute('data-pg-hfmirror'));
     });
   });
   Array.prototype.forEach.call(rootEl.querySelectorAll('[data-pg-wasmirror]'), function (b) {
@@ -3076,6 +3321,33 @@
     if (document.body) document.body.classList.remove('pg-fs-lock');
   });
 
+  // Returning from background (tab switch / screen lock / mobile app switch): verify engine is still alive.
+  // Browsers often reclaim GPU devices or unload contexts under memory pressure while hidden.
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || healthCheckInFlight) return;
+    var s = store.getState();
+    if (s.mode !== 'webllm' || s.isMock || s.phase !== 'ready' || !adapters.webllm) return;
+    var adapter = adapters.webllm;
+    if (typeof adapter.verifyHealth !== 'function') return;
+    healthCheckInFlight = true;
+    Promise.resolve(adapter.verifyHealth(currentModelId(), 3500)).then(function (ok) {
+      healthCheckInFlight = false;
+      var cur = store.getState();
+      if (!ok && cur.mode === 'webllm' && !cur.isMock && cur.phase === 'ready' && adapters.webllm === adapter) {
+        lastKvPlan = null;
+        store.setState({
+          phase: 'idle',
+          progress: 0,
+          infoBanner: {
+            zh: '页面在后台时显卡会话已被系统释放（权重仍保留在本机缓存）。发送消息会自动重新加载并继续。',
+            en: 'GPU session was reclaimed while this tab was in background (weights remain cached locally). Sending a message will auto-reload and continue.'
+          }
+        });
+        renderAll();
+      }
+    }, function () { healthCheckInFlight = false; });
+  });
+
   window.addEventListener('resize', function () { applyMobileTabVisibility(); syncScrollFade(); syncQuickControls(); });
   document.addEventListener('ollamax:langchange', function () {
     renderAll();
@@ -3129,8 +3401,7 @@
       if (msgs[i].role === 'user' && lastU === null) lastU = msgs[i].content || '';
     }
     if (s.phase === 'generating' && liveStreamingText) lastA = liveStreamingText;
-    var hasModelReady = s.phase === 'ready' || s.phase === 'generating' ||
-      (s.mode === 'webllm' && s.phase === 'error' && activeAdapterReadySafe());
+    var hasModelReady = computeHasModelReady(s);
 
     return {
       mode: s.mode,
@@ -3177,14 +3448,10 @@
     stop: stopChat,
     setMode: setMode,
     setFullscreenChat: setFullscreenChat,
-    setVariant: function (k) {
-      var key = ['auto', 'q4f16', 'q4f32'].indexOf(k) >= 0 ? k : 'auto';
-      store.setState({ preferredVariant: key });
-      renderAll();
-    },
+    setVariant: function (k) { applyPreferredVariant(k); },
     setModelFamily: setModelFamily,
     setContextWindow: setContextWindow,
-    setHfMirror: function (k) { store.setState({ hfMirrorKey: PG.normalizeHfMirror(k) }); renderAll(); },
+    setHfMirror: function (k) { applyHfMirror(k); },
     setWasmMirror: function (k) { store.setState({ wasmMirrorKey: PG.normalizeWasmMirror(k) }); renderAll(); },
     setSamplingField: setSamplingField,
     applySamplingPreset: applySamplingPreset,

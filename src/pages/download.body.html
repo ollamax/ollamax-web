@@ -4,11 +4,11 @@
     <nav class="crumb" aria-label="Breadcrumb"><a href="index.html" data-zh="首页" data-en="Home">首页</a><span aria-hidden="true">/</span><span data-zh="下载" data-en="Download">下载</span></nav>
     <div class="page-kicker" data-nolang>DOWNLOAD · GITHUB RELEASE</div>
     <h1 data-zh="下载 Ollamax。" data-en="Download Ollamax.">下载 Ollamax。</h1>
-    <p class="page-sub" data-zh="原生中文界面、可插拔推理引擎、内置魔搭模型商店。Windows 端 6 套官方 llama.cpp 加速引擎已合入安装流程，每个字节都可核对。" data-en="Native Chinese UI, pluggable inference engines, and a built-in ModelScope store. Six official llama.cpp acceleration engines are built into the Windows installer pipeline — every byte verifiable.">原生中文界面、可插拔推理引擎、内置魔搭模型商店。Windows 端 6 套官方 llama.cpp 加速引擎已合入安装流程，每个字节都可核对。</p>
+    <p class="page-sub" data-zh="原生中文界面、可插拔推理引擎、内置魔搭模型商店。Windows 安装包已预装 Vulkan、CUDA 12.4 / 13.5 与 CPU 四套官方加速引擎、aria2 多镜像加速器与 GGUF 转换工具，开箱即用、每个字节都可核对。" data-en="Native Chinese UI, pluggable inference engines, and a built-in ModelScope store. The Windows installer preinstalls four official engines (Vulkan, CUDA 12.4 / 13.5, CPU), the aria2 multi-mirror accelerator, and GGUF conversion tools — every byte verifiable.">原生中文界面、可插拔推理引擎、内置魔搭模型商店。Windows 安装包已预装 Vulkan、CUDA 12.4 / 13.5 与 CPU 四套官方加速引擎、aria2 多镜像加速器与 GGUF 转换工具，开箱即用、每个字节都可核对。</p>
     <div class="page-meta-pills">
       <span class="meta-pill"><span class="dot-ok"></span><span data-nolang>{{APP_VERSION}}</span></span>
       <span class="meta-pill" id="dlxPlatformSize" data-nolang>{{INSTALLER_PLATFORM_SIZE}}</span>
-      <span class="meta-pill" data-zh="6 引擎预装 · 0 首次下载" data-en="6 engines preinstalled · zero first-run downloads">6 引擎预装 · 0 首次下载</span>
+      <span class="meta-pill" data-zh="4 引擎预装 · 0 首次下载" data-en="4 engines preinstalled · zero first-run downloads">4 引擎预装 · 0 首次下载</span>
       <button type="button" class="meta-pill dlx-meta-link" data-open-hash><span data-zh="SHA-256 / SBOM 校验 ↓" data-en="SHA-256 / SBOM ↓">SHA-256 / SBOM 校验 ↓</span></button>
     </div>
   </div>
@@ -60,7 +60,7 @@
           <div class="dlx-primary-pane">
             <div class="dlx-file-tag" data-nolang>OllamaxSetup.exe</div>
             <h3 class="dlx-pane-title" data-zh="Windows x64 桌面安装版" data-en="Windows x64 desktop installer">Windows x64 桌面安装版</h3>
-            <p class="dlx-pane-desc" data-zh="Inno Setup 安装包，内含命令行 CLI、桌面 GUI 与原生 llama.cpp 推理引擎。支持按模型绑定推理引擎、断点续传模型下载与中英双语界面。预装 6 引擎与插件市场已合入 main，随下一版安装包发布。" data-en="Inno Setup package with CLI, desktop GUI, and native llama.cpp. Per-model engine binding, resumable model downloads, and bilingual UI. Six preinstalled engines and the plugin market are on main and ship with the next installer.">Inno Setup 安装包，内含命令行 CLI、桌面 GUI 与原生 llama.cpp 推理引擎。支持按模型绑定推理引擎、断点续传模型下载与中英双语界面。预装 6 引擎与插件市场已合入 main，随下一版安装包发布。</p>
+            <p class="dlx-pane-desc" data-zh="Inno Setup 安装包，内含命令行 CLI、桌面 GUI、原生 llama.cpp 推理引擎、4 套预装加速引擎、aria2 1.37.0 多镜像下载加速器、内置 Unsloth GGUF 转换运行时与插件市场。支持按模型绑定引擎、中英双语界面与模型目录一键迁移。" data-en="Inno Setup package with CLI, desktop GUI, native llama.cpp, 4 preinstalled engines, the aria2 1.37.0 multi-mirror download accelerator, embedded Unsloth GGUF conversion runtime, and plugin marketplace. Supports per-model engine binding, bilingual UI, and one-click model directory migration.">Inno Setup 安装包，内含命令行 CLI、桌面 GUI、原生 llama.cpp 推理引擎、4 套预装加速引擎、aria2 1.37.0 多镜像下载加速器、内置 Unsloth GGUF 转换运行时与插件市场。支持按模型绑定引擎、中英双语界面与模型目录一键迁移。</p>
             <div class="dlx-cta-row">
               <a class="dlx-primary-btn" href="{{DL_URL}}" download="OllamaxSetup.exe">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>
@@ -124,11 +124,11 @@
         <div class="dlx-oob-copy">
           <div class="dlx-oob-kicker" data-nolang>WINDOWS · OUT OF THE BOX</div>
           <h2 id="dlxOobHeading" class="dlx-h2" data-zh="下载即满血。首次启动，零引擎下载。" data-en="Full power on install. Zero engine downloads at first run.">下载即满血。首次启动，零引擎下载。</h2>
-          <p class="dlx-more-sub" data-zh="llama.cpp b13494 的六套官方推理后端随 Windows 安装包预装进 lib\ollamax\plugins\engines，启动即被识别为内置引擎——无需再找驱动、下压缩包或手动解压。" data-en="Six official llama.cpp b13494 inference backends ship inside the Windows installer under lib\ollamax\plugins\engines and are recognised as built-in engines on first start — no hunting for drivers, ZIPs or manual extraction.">llama.cpp b13494 的六套官方推理后端随 Windows 安装包预装进 lib\ollamax\plugins\engines，启动即被识别为内置引擎——无需再找驱动、下压缩包或手动解压。</p>
+          <p class="dlx-more-sub" data-zh="llama.cpp b13494 的四套官方推理后端随 Windows 安装包预装进 lib\ollamax\plugins\engines，启动即被识别为内置引擎——无需再找驱动、下压缩包或手动解压。为控制体积，ROCm 与 Intel SYCL 未默认预装，仍可经引擎插件机制按需安装。" data-en="Four official llama.cpp b13494 inference backends ship inside the Windows installer under lib\ollamax\plugins\engines and are recognised as built-in engines on first start — no hunting for drivers, ZIPs or manual extraction. ROCm and Intel SYCL are omitted by default to keep size in check and remain installable via the engine plugin mechanism.">llama.cpp b13494 的四套官方推理后端随 Windows 安装包预装进 lib\ollamax\plugins\engines，启动即被识别为内置引擎——无需再找驱动、下压缩包或手动解压。为控制体积，ROCm 与 Intel SYCL 未默认预装，仍可经引擎插件机制按需安装。</p>
         </div>
-        <div class="dlx-oob-status" id="dlxOobStatus" data-state="next">
+        <div class="dlx-oob-status" id="dlxOobStatus" data-state="bundled">
           <span class="dlx-oob-dot" aria-hidden="true"></span>
-          <span data-zh="已合入 main · 随下一版安装包发布" data-en="Merged to main · ships with the next installer">已合入 main · 随下一版安装包发布</span>
+          <span data-zh="已随 v0.0.0.1-beta3.1 正式预装" data-en="Bundled in the v0.0.0.1-beta3.1 release">已随 v0.0.0.1-beta3.1 正式预装</span>
         </div>
       </div>
       <div class="dlx-oob-grid">
@@ -139,23 +139,13 @@
         </article>
         <article class="dlx-oob-card" data-engine="cuda12">
           <div class="dlx-oob-card-top"><h3 class="dlx-oob-name" data-nolang>CUDA 12.4</h3></div>
-          <p class="dlx-oob-desc" data-zh="NVIDIA 显卡 · 含 cudart 运行时" data-en="NVIDIA GPUs · cudart runtime included">NVIDIA 显卡 · 含 cudart 运行时</p>
+          <p class="dlx-oob-desc" data-zh="NVIDIA 显卡 · 含 cudart 与 cuBLAS" data-en="NVIDIA GPUs · cudart &amp; cuBLAS included">NVIDIA 显卡 · 含 cudart 与 cuBLAS</p>
           <div class="dlx-oob-meta"><span class="dlx-oob-size" data-nolang>1.4 GB</span><span class="dlx-oob-verify" data-zh="实机通过" data-en="Verified">实机通过</span></div>
         </article>
         <article class="dlx-oob-card" data-engine="cuda13">
           <div class="dlx-oob-card-top"><h3 class="dlx-oob-name" data-nolang>CUDA 13.5</h3></div>
-          <p class="dlx-oob-desc" data-zh="NVIDIA 新驱动 · 含 cudart 运行时" data-en="Newer NVIDIA drivers · cudart runtime included">NVIDIA 新驱动 · 含 cudart 运行时</p>
+          <p class="dlx-oob-desc" data-zh="NVIDIA 新驱动 · 含 cudart 与 cuBLAS" data-en="Newer NVIDIA drivers · cudart &amp; cuBLAS included">NVIDIA 新驱动 · 含 cudart 与 cuBLAS</p>
           <div class="dlx-oob-meta"><span class="dlx-oob-size" data-nolang>817 MB</span><span class="dlx-oob-verify" data-zh="实机通过" data-en="Verified">实机通过</span></div>
-        </article>
-        <article class="dlx-oob-card" data-engine="rocm">
-          <div class="dlx-oob-card-top"><h3 class="dlx-oob-name" data-nolang>ROCm 10.0</h3></div>
-          <p class="dlx-oob-desc" data-zh="AMD 显卡加速" data-en="AMD GPU acceleration">AMD 显卡加速</p>
-          <div class="dlx-oob-meta"><span class="dlx-oob-size" data-nolang>2.1 GB</span><span class="dlx-oob-verify" data-zh="实机通过" data-en="Verified">实机通过</span></div>
-        </article>
-        <article class="dlx-oob-card" data-engine="sycl">
-          <div class="dlx-oob-card-top"><h3 class="dlx-oob-name" data-nolang>Intel SYCL</h3></div>
-          <p class="dlx-oob-desc" data-zh="Intel 显卡与核显加速" data-en="Intel GPUs and integrated graphics">Intel 显卡与核显加速</p>
-          <div class="dlx-oob-meta"><span class="dlx-oob-size" data-nolang>544 MB</span><span class="dlx-oob-verify" data-zh="实机通过" data-en="Verified">实机通过</span></div>
         </article>
         <article class="dlx-oob-card" data-engine="cpu">
           <div class="dlx-oob-card-top"><h3 class="dlx-oob-name" data-nolang>CPU</h3></div>
@@ -164,8 +154,10 @@
         </article>
       </div>
       <div class="dlx-oob-foot">
-        <p data-zh="Windows 实机验证 6/6 通过：Vulkan 可经 --list-devices 列出 Intel Arc。解压后负载约 5.0 GB，安装包体积与磁盘占用以新 Release 实测为准。" data-en="Verified 6/6 on real Windows hardware: Vulkan enumerates Intel Arc via --list-devices. The uncompressed payload is about 5.0 GB; installer and disk footprints will be measured on the next Release.">Windows 实机验证 6/6 通过：Vulkan 可经 --list-devices 列出 Intel Arc。解压后负载约 5.0 GB，安装包体积与磁盘占用以新 Release 实测为准。</p>
-        <p data-zh="当前 GitHub Release 安装包仍为 beta2（26.8 MB）；预装引擎与插件市场已合入 main（#31–#37），将在下一版安装包发布后生效。" data-en="The current GitHub Release installer is still beta2 (26.8 MB); preinstalled engines and the plugin market live on main (#31–#37) and take effect with the next installer.">当前 GitHub Release 安装包仍为 beta2（26.8 MB）；预装引擎与插件市场已合入 main（#31–#37），将在下一版安装包发布后生效。</p>
+        <p data-zh="引擎与体积实测：4/4 预装引擎在 Windows 实机验证通过，Vulkan 可经 --list-devices 列出 Intel Arc（推理卸载 29/29 层）；安装包约 1.80 GB（精确 1,797,064,285 B），安装后约 3.7 GB（转换运行时约 1.2 GB + 4 引擎约 2.4 GB），安装时可选盘符与模型目录。" data-en="Engine &amp; footprint facts: 4/4 bundled engines verified on real Windows hardware, with Vulkan enumerating Intel Arc via --list-devices (29/29 layers offloaded); the installer is ~1.80 GB (exact 1,797,064,285 B) and installs to ~3.7 GB (~1.2 GB converter runtime + ~2.4 GB engines), with install drive and model directory selectable during setup.">引擎与体积实测：4/4 预装引擎在 Windows 实机验证通过，Vulkan 可经 --list-devices 列出 Intel Arc（推理卸载 29/29 层）；安装包约 1.80 GB（精确 1,797,064,285 B），安装后约 3.7 GB（转换运行时约 1.2 GB + 4 引擎约 2.4 GB），安装时可选盘符与模型目录。</p>
+        <p data-zh="内置 aria2 1.37.0 多镜像加速器：自动探测并推荐 hf-mirror.net、hf-mirror.com、huggingface.co 等健康镜像，16 MiB 分片跨镜像并发下载（默认 16 线程，最高 32），支持 SHA-256 校验、暂停续传与本地 GGUF 一键导入；Go range 下载器作为断流兜底。" data-en="Bundled aria2 1.37.0 multi-mirror accelerator: probes and ranks healthy mirrors (hf-mirror.net, hf-mirror.com, huggingface.co), fetches 16 MiB chunks across mirrors concurrently (16 threads by default, up to 32) with SHA-256 verification, pause/resume and one-click local GGUF import, backed by a Go range downloader with an idle watchdog.">内置 aria2 1.37.0 多镜像加速器：自动探测并推荐 hf-mirror.net、hf-mirror.com、huggingface.co 等健康镜像，16 MiB 分片跨镜像并发下载（默认 16 线程，最高 32），支持 SHA-256 校验、暂停续传与本地 GGUF 一键导入；Go range 下载器作为断流兜底。</p>
+        <p data-zh="内置 /hf 与 /convert 工具：粘贴 Hugging Face 链接即可测速下载 GGUF；内置基于 Unsloth 2026.12.16 与 llama.cpp b13494 的 GGUF 转换运行时（Python 3.12.10 + Torch CPU），支持本地文件浏览、架构与 dtype 检查、10 种量化预设、实时日志与转换后一键导入为模型。" data-en="Built-in /hf and /convert tools: paste a Hugging Face link to probe mirrors and download GGUF weights; convert and re-quantise GGUF locally with the embedded Unsloth 2026.12.16 and llama.cpp b13494 runtime (Python 3.12.10 + Torch CPU), featuring native file browsing, architecture/dtype checks, 10 quantisation presets, live logs and one-click import.">内置 /hf 与 /convert 工具：粘贴 Hugging Face 链接即可测速下载 GGUF；内置基于 Unsloth 2026.12.16 与 llama.cpp b13494 的 GGUF 转换运行时（Python 3.12.10 + Torch CPU），支持本地文件浏览、架构与 dtype 检查、10 种量化预设、实时日志与转换后一键导入为模型。</p>
+        <p data-zh="beta3.1 新改进：模型目录统一以设置页为准（自动纠正继承的旧 OLLAMA_MODELS），支持一键迁移完整模型库并逐文件校验大小；/hf 与 /convert 可自定义保存文件夹并记忆选择（HF 默认改为系统下载目录下的 Ollamax 文件夹）；转换输出自动命名为「模型名-量化类型」；新安装默认关闭自动更新。" data-en="New in beta3.1: Settings is the single source of truth for the model directory (overriding legacy OLLAMA_MODELS), with one-click migration that verifies every file size; custom save folders for /hf and /convert are remembered in ~/.ollamax/paths.json (default HF folder is now Downloads/Ollamax); conversion outputs are named model-quant; auto-update defaults to off on new installs.">beta3.1 新改进：模型目录统一以设置页为准（自动纠正继承的旧 OLLAMA_MODELS），支持一键迁移完整模型库并逐文件校验大小；/hf 与 /convert 可自定义保存文件夹并记忆选择（HF 默认改为系统下载目录下的 Ollamax 文件夹）；转换输出自动命名为「模型名-量化类型」；新安装默认关闭自动更新。</p>
       </div>
     </section>
 

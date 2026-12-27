@@ -6,8 +6,8 @@ import re
 import zipfile
 from datetime import datetime
 
-INSTALLER_BASELINE_RE = re.compile(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+$')
-WEB_VERSION_RE = re.compile(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*$')
+INSTALLER_BASELINE_RE = re.compile(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?$')
+WEB_VERSION_RE = re.compile(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?-web\.[1-9]\d*$')
 CHANGE_TYPES = ('feat', 'improve', 'fix', 'perf', 'arch')
 
 
@@ -58,7 +58,7 @@ def release_base_of(entry, default_base):
     if isinstance(b, str) and INSTALLER_BASELINE_RE.match(b):
         return b
     v = entry.get('version') or ''
-    m = re.match(r'^(v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+)-web\.', v)
+    m = re.match(r'^(v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?)-web\.', v)
     if m:
         return m.group(1)
     return default_base
@@ -246,7 +246,7 @@ def prepare_catalog_for_bump(catalog, items, last_built_vj=None, title_zh=None, 
     existing_ids = {r.get('id') for r in nxt['releases']}
     cand_id = f'web-{next_seq}'
     if cand_id in existing_ids:
-        beta_m = re.search(r'beta\d+', new_base)
+        beta_m = re.search(r'beta\d+(?:\.\d+)?', new_base)
         beta_label = beta_m.group(0) if beta_m else 'base'
         cand_id = f'{beta_label}-web-{next_seq}'
     if cand_id in existing_ids:

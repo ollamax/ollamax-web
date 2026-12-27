@@ -12,7 +12,7 @@ ROOT = os.environ.get('OLLAMAX_ROOT') or os.path.dirname(os.path.dirname(os.path
 DIST = os.path.join(ROOT, 'dist')
 _VJ0 = json.load(open(os.path.join(DIST, 'version.json'), encoding='utf-8'))
 TAG_A = _VJ0['tag']
-TAG_B = re.sub(r'-beta(\d+)$', lambda m: '-beta' + str(int(m.group(1)) + 1), TAG_A)
+TAG_B = re.sub(r'(\d+)$', lambda m: str(int(m.group(1)) + 1), TAG_A)
 assert TAG_B != TAG_A
 
 FP_A = 'aaaaaaaaaaaaaaa1'

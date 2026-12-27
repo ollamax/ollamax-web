@@ -67,7 +67,7 @@ try:
               f'installer baseline data-app-version & GitHub Release links stay pure {CUR_TAG} (never polluted by -web.X)', gh_hrefs)
         wv = g1['webVer'] or ''
         ws = g1['webSeq'] or ''
-        wv_ok = bool(re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*', wv)) and ws.isdigit() and wv == f'{CUR_TAG}-web.{ws}'
+        wv_ok = bool(re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?-web\.[1-9]\d*', wv)) and ws.isdigit() and wv == f'{CUR_TAG}-web.{ws}'
         check(wv_ok and g1['pillTxt'] == wv and 'ollamax-web-version/v1' not in g1['text'] and not re.search(r'\bv4\.1\.0\b', g1['text']),
               'index.html dual-track webVersion (data-web-version + footer pill) matches tag-web.<int>', (wv, ws, g1['pillTxt']))
         check(g1['ftrHashHref'] == 'releases.html?q=' + g1['buildId'],

@@ -1,36 +1,36 @@
 {
   "schema": "ollamax-build-fingerprint/v1",
   "app": "ollamax",
-  "version": "0.0.0.1-beta2",
-  "tag": "v0.0.0.1-beta2",
-  "webVersion": "v0.0.0.1-beta2-web.4",
-  "webSeq": 4,
-  "installerVersion": "0.0.0.1-beta2",
-  "buildId": "8941e135541ec19a",
+  "version": "0.0.0.1-beta3.1",
+  "tag": "v0.0.0.1-beta3.1",
+  "webVersion": "v0.0.0.1-beta3.1-web.1",
+  "webSeq": 1,
+  "installerVersion": "0.0.0.1-beta3.1",
+  "buildId": "6f14bd5013d46583",
   "pages": {
-    "index.html": "f5a1d053a75909f4",
-    "playground.html": "816614308e6a59db",
-    "market.html": "7705434d49b2cfd0",
-    "download.html": "c1639e4c333ea5ff",
-    "blueprint.html": "9590f8e8a90d12e3",
-    "brand.html": "11c8567de359ce4f",
-    "settings.html": "4b0523cab2d88bd4",
-    "releases.html": "0c256a630cb7cba6"
+    "index.html": "858a05a791017495",
+    "playground.html": "fe6788846a92f88e",
+    "market.html": "1e5c11acc36231da",
+    "download.html": "85748897ecab3680",
+    "blueprint.html": "6eba2380fb3408eb",
+    "brand.html": "399ccd146331053f",
+    "settings.html": "a65ca8ca419c1254",
+    "releases.html": "0d6c597c09493f29"
   },
   "assets": {
-    "css": "assets/site.8fdac91e4c.css",
+    "css": "assets/site.2fd7820dbe.css",
     "js": {
       "site": "assets/site.588b10323f.js",
-      "playground": "assets/playground.585920396b.js",
+      "playground": "assets/playground.534d8127b7.js",
       "blueprint": "assets/blueprint.c5315cbfb5.js",
       "settings": "assets/settings.77bcd74f08.js",
-      "releases": "assets/releases.3233838497.js",
+      "releases": "assets/releases.79d08cc793.js",
       "market": "assets/market.de4d2de464.js"
     }
   },
-  "builtAt": "2026-12-26T13:52:25+00:00",
-  "productInstaller": "v0.0.0.1-beta2",
+  "builtAt": "2026-12-27T04:09:46+00:00",
+  "productInstaller": "v0.0.0.1-beta3.1",
   "installerReleasePublished": true,
-  "installerSha256": "72f2f9bfc57f86c1cc17e6b864debea6dc510611f70d83aec581f961b746b5d2",
-  "livePublishedTag": "v0.0.0.1-beta2"
+  "installerSha256": "5ef5487c3b93a1fc44480bd359e0fea908b834cc097235abccef16e32e4a0674",
+  "livePublishedTag": "v0.0.0.1-beta3.1"
 }

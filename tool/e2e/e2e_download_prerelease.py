@@ -162,12 +162,12 @@ def run():
               };
             }''')
             exp_oob = [
-                ('vulkan', 'Vulkan', '77 MB'), ('cuda12', 'CUDA 12.4', '1.4 GB'), ('cuda13', 'CUDA 13.5', '817 MB'),
-                ('rocm', 'ROCm 10.0', '2.1 GB'), ('sycl', 'Intel SYCL', '544 MB'), ('cpu', 'CPU', '70 MB'),
+                ('vulkan', 'Vulkan', '77 MB'), ('cuda12', 'CUDA 12.4', '1.4 GB'),
+                ('cuda13', 'CUDA 13.5', '817 MB'), ('cpu', 'CPU', '70 MB'),
             ]
             got_oob = [(c['id'], c['name'], c['size']) for c in oob_zh['cards']]
-            R.check('LIVE-OOB 1440px shows all 6 preinstalled engines with exact sizes, pending-next-installer honesty pill and zero overflow',
-                    oob_zh['vis'] and got_oob == exp_oob and oob_zh['statusState'] == 'next'
+            R.check('LIVE-OOB 1440px shows all 4 bundled engines with exact sizes, bundled-in-beta3.1 pill and zero overflow',
+                    oob_zh['vis'] and got_oob == exp_oob and oob_zh['statusState'] == 'bundled'
                     and all('实机通过' in c['verify'] for c in oob_zh['cards']) and oob_zh['overflow'] <= 1, oob_zh)
 
             pg_live.evaluate('window.OllamaxI18n && window.OllamaxI18n.set("en");')
@@ -179,8 +179,8 @@ def run():
               for (const ch of txt) { const cp = ch.codePointAt(0); if (cp >= 0x3400 && cp <= 0x9fff) cjk++; }
               return { cjk, heading: (document.getElementById('dlxOobHeading') || {}).textContent || '', status: (document.getElementById('dlxOobStatus') || {}).textContent.trim() };
             }''')
-            R.check('LIVE-OOB English mode renders zero CJK in the engine section and keeps honest main/next-installer status',
-                    oob_en['cjk'] == 0 and 'Full power on install' in oob_en['heading'] and 'Merged to main' in oob_en['status'], oob_en)
+            R.check('LIVE-OOB English mode renders zero CJK in the engine section and keeps bundled-in-release status',
+                    oob_en['cjk'] == 0 and 'Full power on install' in oob_en['heading'] and 'Bundled in' in oob_en['status'], oob_en)
 
             pg_live.evaluate('window.OllamaxI18n && window.OllamaxI18n.set("zh");')
             pg_live.set_viewport_size({'width': 390, 'height': 844})

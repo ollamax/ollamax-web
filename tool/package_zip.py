@@ -173,7 +173,7 @@ def main():
                       mktLoadedOnNonMkt: location.pathname.endsWith('market.html') || !window.OllamaxMarket,
                     })""")
                     row.update({'viewport': f'{vw}x{vh}', 'expected_build': vj['pages'].get(fn), 'page_errors': errs, 'console_errors': cerrs, 'external_requests': ext_reqs})
-                    wv_ok = bool(re.match(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*$', row['webVersion'] or '')) and row['webVersion'] == vj.get('webVersion') and vj.get('webVersion') == f"{vj.get('tag')}-web.{vj.get('webSeq')}"
+                    wv_ok = bool(re.match(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?-web\.[1-9]\d*$', row['webVersion'] or '')) and row['webVersion'] == vj.get('webVersion') and vj.get('webVersion') == f"{vj.get('tag')}-web.{vj.get('webSeq')}"
                     ok = (not errs and not cerrs and not ext_reqs and row['file'] == fn
                           and row['buildId'] == vj['pages'].get(fn) and row['appVersion'] == vj.get('tag') and wv_ok
                           and row['overflowX'] <= 1 and row['h1'] == 1 and row['hasTheme'] and row['hasI18n'] and row['pgLoadedOnNonPG'] and row['relLoadedOnNonRel'] and row['mktLoadedOnNonMkt']

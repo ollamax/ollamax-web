@@ -3,8 +3,8 @@
  * Zero DOM, zero storage, zero dynamic import — runs identically in Node tests and browser bundle.
  */
 
-export const INSTALLER_BASELINE_PATTERN = /^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+$/;
-export const WEB_VERSION_PATTERN = /^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*$/;
+export const INSTALLER_BASELINE_PATTERN = /^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?$/;
+export const WEB_VERSION_PATTERN = /^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?-web\.[1-9]\d*$/;
 export const HEX_16_PATTERN = /^[0-9a-f]{16}$/;
 export const HEX_64_PATTERN = /^[0-9a-f]{64}$/;
 
@@ -153,12 +153,12 @@ function normHex(v) {
 }
 
 function baselineFromVersion(ver) {
-  const m = /^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+/.exec(String(ver || ''));
+  const m = /^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?/.exec(String(ver || ''));
   return m ? m[0] : '';
 }
 
 function betaTagLabel(base) {
-  const m = /beta\d+/.exec(String(base || ''));
+  const m = /beta\d+(?:\.\d+)?/.exec(String(base || ''));
   return m ? m[0] : '';
 }
 
@@ -292,7 +292,7 @@ function matchSingleToken(entry, token) {
   for (let i = 0; i < vList.length; i++) {
     if (vList[i].toLowerCase() === tok) return { field: 'versionExact', text: vList[i] };
   }
-  if (/^beta\d+-web\.\d+$/.test(tok)) {
+  if (/^beta\d+(?:\.\d+)?-web\.\d+$/.test(tok)) {
     const bShort = (entry.baseline ? betaTagLabel(entry.baseline) + '-' : '') + (entry.shortVersion || '').toLowerCase();
     if (entry.kind === 'release' && bShort && bShort === tok) return { field: 'versionExact', text: bShort };
   }

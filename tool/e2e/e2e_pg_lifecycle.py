@@ -37,7 +37,7 @@ with RunningServer() as srv, sync_playwright() as pw:
     R.check('multi-page bundle decoupling: commits & settings-page controllers NOT loaded on playground page', pg.evaluate("() => typeof window.OllamaxCommitLogic === 'undefined' && typeof window.OllamaxSettings === 'undefined'"))
     R.check('html data-build-id is 16-hex fingerprint', bool(bid) and len(bid) == 16, f'data-build-id={bid}')
     _wv = pg.get_attribute('html', 'data-web-version') or ''
-    R.check('dual-track webVersion attribute matches baseline-web.<int> on playground', bool(re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*', _wv)) and _wv.startswith(pg.get_attribute('html', 'data-app-version') + '-web.') and bool(re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+', pg.get_attribute('html', 'data-app-version') or '')), f'data-web-version={_wv}')
+    R.check('dual-track webVersion attribute matches baseline-web.<int> on playground', bool(re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?-web\.[1-9]\d*', _wv)) and _wv.startswith(pg.get_attribute('html', 'data-app-version') + '-web.') and bool(re.fullmatch(r'v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?', pg.get_attribute('html', 'data-app-version') or '')), f'data-web-version={_wv}')
     R.check('releases lookup logic NOT loaded on playground', pg.evaluate('() => typeof window.OllamaxReleaseLogic') == 'undefined')
 
     # Enable mock with generous 2200ms loadMs so progress sampling + cancel click never race completion

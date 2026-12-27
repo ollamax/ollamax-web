@@ -535,7 +535,11 @@ html[data-theme="dark"] .dlx-vr.is-bad .dlx-vr-badge { color: #ff8b7e; }
   font-size: 12px; font-weight: 600; line-height: 1.35;
 }
 .dlx-oob-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
-.dlx-oob-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.dlx-oob-status[data-state="bundled"] { background: rgba(45, 138, 95, 0.11); border-color: rgba(45, 138, 95, 0.28); color: #2d7c56; }
+html[data-theme="dark"] .dlx-oob-status[data-state="bundled"] { background: rgba(120, 200, 160, 0.14); border-color: rgba(120, 200, 160, 0.3); color: #8ad3ad; }
+.dlx-oob-status[data-state="bundled"] .dlx-oob-dot { background: #2fb36d; }
+html[data-theme="dark"] .dlx-oob-status[data-state="bundled"] .dlx-oob-dot { background: #5ed395; }
+.dlx-oob-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .dlx-oob-card {
   display: flex; flex-direction: column; min-width: 0; min-height: 116px;
   background: var(--bg-warm); border: 1px solid var(--line-soft); border-radius: 16px; padding: 14px 15px 12px;

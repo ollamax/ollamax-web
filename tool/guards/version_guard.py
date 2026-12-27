@@ -9,8 +9,8 @@ Invariants:
 import json
 import re
 
-WEB_VERSION_RE = re.compile(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*$')
-TAG_RE = re.compile(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+$')
+WEB_VERSION_RE = re.compile(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?-web\.[1-9]\d*$')
+TAG_RE = re.compile(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?$')
 
 
 def check(html_text, version_path, page_file=None):

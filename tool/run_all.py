@@ -262,7 +262,7 @@ def main():
 
     # ---- Tier 2: parallel browser E2E + regression in ProcessPoolExecutor ----
     browser_jobs = []
-    for name in ['e2e_pg_lifecycle', 'e2e_pg_privacy_storage', 'e2e_pg_localhttp_i18n', 'e2e_pg_sizes_offline', 'e2e_mock_isolation_guard', 'e2e_pg_mirrors_cn', 'e2e_pg_sota_models_sampling', 'e2e_pg_sota_markdown_actions', 'e2e_pg_sota_sessions_builtin', 'e2e_pg_fullscreen_plugins', 'e2e_pg_md_math_kv_sota', 'e2e_releases_changelog', 'e2e_download_prerelease', 'e2e_market']:
+    for name in ['e2e_pg_lifecycle', 'e2e_webllm_stale_recovery', 'e2e_pg_privacy_storage', 'e2e_pg_localhttp_i18n', 'e2e_pg_sizes_offline', 'e2e_mock_isolation_guard', 'e2e_pg_mirrors_cn', 'e2e_pg_sota_models_sampling', 'e2e_pg_sota_markdown_actions', 'e2e_pg_sota_sessions_builtin', 'e2e_pg_fullscreen_plugins', 'e2e_pg_md_math_kv_sota', 'e2e_releases_changelog', 'e2e_download_prerelease', 'e2e_market']:
         browser_jobs.append(('script', f'tool/e2e/{name}.py', name))
     if not args.skip_regression:
         browser_jobs.extend([

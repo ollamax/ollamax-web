@@ -44,7 +44,7 @@ CJK_SCAN = r'''(sel) => {
   return bad.length ? bad : 0;
 }'''
 
-WEB_VER_RE = re.compile(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+-web\.[1-9]\d*$')
+WEB_VER_RE = re.compile(r'^v\d+\.\d+\.\d+(?:\.\d+)?-beta\d+(?:\.\d+)?-web\.[1-9]\d*$')
 
 
 def esc_attr(s):

@@ -267,6 +267,21 @@ export function normalizeLocalEndpoint(rawUrl) {
   };
 }
 
+/**
+ * True when an error means the WebLLM engine's internal model/session is gone or unusable
+ * even though a UI/adapter flag might still claim it is loaded.
+ * Note: WebWorkerMLCEngine rejects RPC promises with `err.toString()` (a plain string),
+ * e.g. "Error: Object has already been disposed" or "ModelNotLoadedError: ...".
+ */
+export function isEngineStaleError(err) {
+  let s = '';
+  let name = '';
+  try { s = String((err && (err.message || err.stack)) || err || ''); } catch (_) { s = ''; }
+  try { name = err && err.name ? String(err.name) : ''; } catch (_) { name = ''; }
+  const text = s + ' ' + name;
+  return /Object has already been disposed|already been disposed|ModelNotLoadedError|WorkerEngineModelNotLoadedError|not loaded before trying to complete|SpecifiedModelNotFoundError|Chunk generator in worker should be instantiated|UnknownMessageKindError|Uknown msg kind|Unknown msg kind|model not loaded|engine stream (?:timed out|stalled)|engine stopped responding|return from a unknown uuid/i.test(text);
+}
+
 export function normalizeGenerationError(err, context = {}) {
   let msg = 'unknown';
   let shortMsg = 'unknown';
@@ -288,6 +303,17 @@ export function normalizeGenerationError(err, context = {}) {
       aborted: false,
       messageZh: '显卡会话中断（可能是显存不足或驱动重置）。模型权重仍缓存在本机，点击「重新加载」无需重新下载即可恢复，或切换本地端点。',
       messageEn: 'GPU session interrupted (low VRAM or driver reset). Model weights remain cached locally — reload instantly without re-downloading, or switch to a local endpoint.',
+      detail: shortMsg
+    };
+  }
+
+  if (isEngineStaleError(err)) {
+    return {
+      kind: 'engine-stale',
+      recoverable: true,
+      aborted: false,
+      messageZh: '模型会话已在后台被系统释放或显卡连接中断（当前显示未就绪）。模型权重仍缓存在本机，可自动重新加载并继续，无需重新下载。',
+      messageEn: 'Model session was released in the background or the GPU link dropped (marked not ready). Weights remain cached locally — auto-reload resumes without re-downloading.',
       detail: shortMsg
     };
   }
