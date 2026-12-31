@@ -432,6 +432,9 @@ def build():
         head_block = f'''<head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <script>{BASE_ROUTE_JS}</script>
 <script>{ANTI_FOUC_JS}</script>
 <title data-zh="{title_zh}" data-en="{title_en}">{cfg['titleZh']}</title>
