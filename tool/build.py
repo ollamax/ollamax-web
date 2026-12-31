@@ -70,6 +70,12 @@ RELEASE_TAG = APP_VERSION
 BASE_URL = f'https://github.com/ollamax/ollamax/releases/download/{RELEASE_TAG}/'
 REL_PAGE = f'https://github.com/ollamax/ollamax/releases/tag/{RELEASE_TAG}'
 
+# ModelScope mirror dataset (fast domestic download; byte-identical copy of the
+# GitHub Release assets, verified via latest.json / SHA256SUMS.txt).
+MIRROR_DATASET = os.environ.get('OLLAMAX_MIRROR_DATASET', 'jfjijiogkijijg/ollamax-releases')
+MIRROR_PAGE = f'https://www.modelscope.cn/datasets/{MIRROR_DATASET}'
+MIRROR_BASE = f'{MIRROR_PAGE}/resolve/master/'
+
 INSTALLER_META = json.load(open(os.path.join(DATA, 'installer_meta.json'), encoding='utf-8'))
 validate_installer_meta(INSTALLER_META, expected_tag=APP_VERSION)
 REL_PUBLISHED = bool(INSTALLER_META['releasePublished'])
@@ -341,6 +347,10 @@ def build():
         '{{SIGNATURE_SVG}}': bundle['signature_svg'],
         '{{CAVE_NOTE_ENGINE}}': bundle['cave_note_engine'],
         '{{DL_URL}}': BASE_URL + 'OllamaxSetup.exe',
+        '{{MS_DL_URL}}': MIRROR_BASE + 'OllamaxSetup.exe',
+        '{{MS_LATEST_URL}}': MIRROR_BASE + 'latest.json',
+        '{{MS_SUMS_URL}}': MIRROR_BASE + 'SHA256SUMS.txt',
+        '{{MS_DATASET_URL}}': MIRROR_PAGE,
         '{{REL_PAGE}}': REL_PAGE,
         '{{SUMS_URL}}': BASE_URL + 'SHA256SUMS.txt',
         '{{SIG_URL}}': BASE_URL + 'OllamaxSetup.exe.sigstore.json',

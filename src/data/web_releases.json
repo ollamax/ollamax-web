@@ -1,13 +1,57 @@
 {
   "schema": "ollamax-web-releases/v1",
   "installerBaseline": "v0.0.0.1-beta3.2",
-  "currentWebSeq": 1,
+  "currentWebSeq": 2,
   "numberingRule": {
     "format": "{installerTag}-web.{webSeq}",
     "noteZh": "客户端基线 v0.0.0.1-beta3.2 对应 GitHub 安装包 Release tag；同一客户端基线内网页每次迭代递增 -web.X，切换客户端基线时 -web.X 重置为 web.1 并将旧基线现役构建完整封存（旧编号版永久可按全名或哈希反查，裸写 web.X 优先命中当前基线）。哈希 buildId 由页面内容计算，精确定位每一次构建。",
     "noteEn": "Installer baseline v0.0.0.1-beta3.2 matches the GitHub installer Release tag. Within one baseline web iterations increment -web.X; switching baseline resets -web.X to web.1 and seals the previous live build intact. Bare web.X prefers the current baseline; hashes pinpoint exact builds."
   },
   "releases": [
+    {
+      "id": "beta3.2-web-2",
+      "kind": "release",
+      "baseline": "v0.0.0.1-beta3.2",
+      "lineageOrder": 8,
+      "webSeq": 2,
+      "version": "v0.0.0.1-beta3.2-web.2",
+      "shortVersion": "web.2",
+      "label": "v0.0.0.1-beta3.2-web.2",
+      "date": "2026-12-31",
+      "timeText": "2026-12-31 20:40",
+      "isMultiPage": true,
+      "isLiveBuild": true,
+      "title": {
+        "zh": "魔搭镜像下载入口与缓存修复",
+        "en": "ModelScope mirror download & cache fix"
+      },
+      "summary": {
+        "zh": "魔搭镜像下载入口与缓存修复（v0.0.0.1-beta3.2 第 2 次网页迭代）",
+        "en": "ModelScope mirror download & cache fix (v0.0.0.1-beta3.2 web iteration #2)"
+      },
+      "buildId": null,
+      "pages": null,
+      "zipFile": null,
+      "zipSha256": null,
+      "indexSha256": null,
+      "changes": [
+        {
+          "type": "feat",
+          "zh": "下载页新增「魔搭镜像下载（国内推荐）」，指向魔搭数据集 ollamax-releases 的安装包镜像（与 GitHub Release 同 SHA-256），支持复制镜像直链并附 latest.json 与数据集入口",
+          "en": "Download page adds a ModelScope mirror download button pointing to the ollamax-releases dataset (same SHA-256 as the GitHub Release), with mirror link copy, latest.json and dataset links"
+        },
+        {
+          "type": "fix",
+          "zh": "修复页面缓存导致的旧版本残留：改用 version.json 指纹信标 + no-store 请求检测更新，旧 sharecode 入口同步迁移到新版官网",
+          "en": "Fix stale page caching: version.json fingerprint beacon with no-store requests detects updates; legacy sharecode entry now serves the new site"
+        },
+        {
+          "type": "improve",
+          "zh": "构建工具在 Windows 强制 LF 换行并新增魔搭镜像占位符，保证跨平台产物一致",
+          "en": "Build tooling forces LF newlines on Windows and adds mirror placeholders for reproducible builds"
+        }
+      ]
+    },
     {
       "id": "beta3.2-web-1",
       "kind": "release",
@@ -20,7 +64,7 @@
       "date": "2026-12-31",
       "timeText": "2026-12-31 18:23",
       "isMultiPage": true,
-      "isLiveBuild": true,
+      "isLiveBuild": false,
       "title": {
         "zh": "beta3.2 安全整改基线与官网事实校准",
         "en": "beta3.2 security baseline and site truthfulness alignment"
@@ -29,11 +73,20 @@
         "zh": "客户端基线切换至 v0.0.0.1-beta3.2，-web.X 重置为 web.1。",
         "en": "Installer baseline switched to v0.0.0.1-beta3.2; -web.X resets to web.1."
       },
-      "buildId": null,
-      "pages": null,
-      "zipFile": null,
-      "zipSha256": null,
-      "indexSha256": null,
+      "buildId": "20f9df10eb2d7ca8",
+      "pages": {
+        "index.html": "859324d01a06d0dd",
+        "playground.html": "64b0f86994a97a86",
+        "market.html": "56f74b039aeb0bff",
+        "download.html": "46b3ab25617e32f4",
+        "blueprint.html": "62a81b2556d4f3e1",
+        "brand.html": "52d90fd84ffb895b",
+        "settings.html": "2cf4c1420b96c0cd",
+        "releases.html": "1b9f37b093f1d994"
+      },
+      "zipFile": "C:\\Users\\30500\\AppData\\Local\\Temp\\ollamax-web-beta32-work\\ollamax-web-beta3.2-web1.zip",
+      "zipSha256": "c7018e29c139416cf7eb413a3db5a158f86b94207de2e9aa130abb5f8dbee2a5",
+      "indexSha256": "9ecade29d99890eeb749a87919d32aae58aa70f18f4ac6e56ac060f6f1bc9174",
       "changes": [
         {
           "type": "feat",
@@ -55,7 +108,8 @@
           "zh": "从分发 Zip 中剔除第三方 Kimi 前端逆向素材目录 docs/kimi-research，消除版权与仓库体积包袱",
           "en": "Exclude third-party Kimi frontend teardown materials (docs/kimi-research) from the distributed zip"
         }
-      ]
+      ],
+      "sealedAt": "2026-12-31 20:40"
     },
     {
       "id": "beta3.1-web-1",

@@ -67,13 +67,22 @@
                 <span data-zh="下载 Windows 版" data-en="Download for Windows">下载 Windows 版</span>
                 <span class="dlx-btn-size" data-nolang>{{INSTALLER_SIZE_LABEL}}</span>
               </a>
+              <a class="dlx-primary-btn dlx-ms-btn" href="{{MS_DL_URL}}" download="OllamaxSetup.exe">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>
+                <span data-zh="魔搭镜像下载（国内推荐）" data-en="ModelScope mirror (fast in China)">魔搭镜像下载（国内推荐）</span>
+                <span class="dlx-btn-size" data-nolang>{{INSTALLER_SIZE_LABEL}}</span>
+              </a>
               <a class="dlx-sec-btn" href="{{REL_PAGE}}" target="_blank" rel="noopener noreferrer" data-zh="发布说明 ↗" data-en="Release notes ↗">发布说明 ↗</a>
             </div>
             <div class="dlx-mirror-note">
-              <p class="dlx-note-p" data-zh="国内直连 GitHub 较慢时，可复制下方直链交给支持断点续传的下载工具；下载后建议用右侧工具本机核对 SHA-256。" data-en="Slow GitHub connection? Copy the direct link below into a download manager with resume support, then verify SHA-256 locally on the right.">国内直连 GitHub 较慢时，可复制下方直链交给支持断点续传的下载工具；下载后建议用右侧工具本机核对 SHA-256。</p>
+              <p class="dlx-note-p" data-zh="国内直连 GitHub 较慢时，优先使用上方「魔搭镜像下载」（ModelScope 国内 CDN，与 GitHub Release 逐字节一致，SHA-256 相同）；也可复制下方任一官方直链交给支持断点续传的下载工具，下载后用右侧工具本机核对 SHA-256。" data-en="Slow GitHub connection? Use the ModelScope mirror above (domestic CDN, byte-identical to the GitHub Release with the same SHA-256), or copy either direct link below into a download manager with resume support and verify SHA-256 locally on the right.">国内直连 GitHub 较慢时，优先使用上方「魔搭镜像下载」（ModelScope 国内 CDN，与 GitHub Release 逐字节一致，SHA-256 相同）；也可复制下方任一官方直链交给支持断点续传的下载工具，下载后用右侧工具本机核对 SHA-256。</p>
               <div class="dlx-link-line">
                 <code id="winDirectUrlText" class="dlx-url-code" data-nolang>{{DL_URL}}</code>
-                <button type="button" class="dlx-copy-btn" data-copy-target="winDirectUrlText" data-zh="复制直链" data-en="Copy link">复制直链</button>
+                <button type="button" class="dlx-copy-btn" data-copy-target="winDirectUrlText" data-zh="复制 GitHub 直链" data-en="Copy GitHub link">复制 GitHub 直链</button>
+              </div>
+              <div class="dlx-link-line">
+                <code id="winMirrorUrlText" class="dlx-url-code" data-nolang>{{MS_DL_URL}}</code>
+                <button type="button" class="dlx-copy-btn" data-copy-target="winMirrorUrlText" data-zh="复制魔搭镜像直链" data-en="Copy ModelScope link">复制魔搭镜像直链</button>
               </div>
             </div>
           </div>
@@ -189,6 +198,8 @@
               <a href="{{SBOM_URL}}" target="_blank" rel="noopener noreferrer" data-nolang>sbom.cyclonedx.json ↗</a>
               <a href="{{SIG_URL}}" target="_blank" rel="noopener noreferrer" data-nolang>Sigstore bundle ↗</a>
               <a href="{{REL_PAGE}}" target="_blank" rel="noopener noreferrer" data-nolang>GitHub Release ↗</a>
+              <a href="{{MS_DATASET_URL}}" target="_blank" rel="noopener noreferrer" data-nolang>魔搭镜像数据集 ↗</a>
+              <a href="{{MS_LATEST_URL}}" target="_blank" rel="noopener noreferrer" data-nolang>镜像 latest.json ↗</a>
             </div>
           </div>
         </div>
