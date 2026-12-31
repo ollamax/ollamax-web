@@ -1,15 +1,15 @@
 {
   "schema": "ollamax-installer-meta/v1",
-  "installerTag": "v0.0.0.1-beta3.1",
+  "installerTag": "v0.0.0.1-beta3.2",
   "releasePublished": true,
-  "installerSha256": "5ef5487c3b93a1fc44480bd359e0fea908b834cc097235abccef16e32e4a0674",
-  "installerSizeBytes": 1797064285,
-  "sbomSha256": "3983de08325add79356429242a293aa45852226506ccfa3074b56cbf57230901",
+  "installerSha256": "ff368305a8ce8f9e7c640dd48dae64be7512f308cd53d0ebe9aa2463d6b602f7",
+  "installerSizeBytes": 1797100776,
+  "sbomSha256": "7fdcc1ed9e110f21928024dd0045da0d3b968a754677fb9f420b90d36c07ba67",
   "sbomSizeBytes": 612696,
-  "previousPublishedTag": "v0.0.0.1-beta3",
-  "previousPublishedInstallerSha256": "ac7a748788f83deedc731363042c9e7f1d33e299cafce41e6edd5ff0464bc1a5",
-  "previousPublishedInstallerSizeBytes": 1797184238,
-  "previousPublishedSbomSha256": "4c6b1304f928a2ce0a2d746758ddba1b73da6d23efa5d46544b68590a1054404",
+  "previousPublishedTag": "v0.0.0.1-beta3.1",
+  "previousPublishedInstallerSha256": "5ef5487c3b93a1fc44480bd359e0fea908b834cc097235abccef16e32e4a0674",
+  "previousPublishedInstallerSizeBytes": 1797064285,
+  "previousPublishedSbomSha256": "3983de08325add79356429242a293aa45852226506ccfa3074b56cbf57230901",
   "previousPublishedSbomSizeBytes": 612696,
-  "verifiedSource": "Verified 2026-12-27: GitHub Release v0.0.0.1-beta3.1 asset digest == SHA256SUMS.txt (OllamaxSetup.exe 1797064285 B, sha256 5ef5487c...a0674); tag v0.0.0.1-beta3.1 commit 63ada61"
+  "verifiedSource": "Verified 2026-12-31: GitHub Release v0.0.0.1-beta3.2 SHA256SUMS.txt matches asset digest (OllamaxSetup.exe 1797100776 B, sha256 ff368305...602f7; sbom.cyclonedx.json 612696 B); tag commit 1e631895"
 }

@@ -1,13 +1,62 @@
 {
   "schema": "ollamax-web-releases/v1",
-  "installerBaseline": "v0.0.0.1-beta3.1",
+  "installerBaseline": "v0.0.0.1-beta3.2",
   "currentWebSeq": 1,
   "numberingRule": {
     "format": "{installerTag}-web.{webSeq}",
-    "noteZh": "客户端基线 v0.0.0.1-beta3.1 对应 GitHub 安装包 Release tag；同一客户端基线内网页每次迭代递增 -web.X，切换客户端基线时 -web.X 重置为 web.1 并将旧基线现役构建完整封存（旧编号版永久可按全名或哈希反查，裸写 web.X 优先命中当前基线）。哈希 buildId 由页面内容计算，精确定位每一次构建。",
-    "noteEn": "Installer baseline v0.0.0.1-beta3.1 matches the GitHub installer Release tag. Within one baseline web iterations increment -web.X; switching baseline resets -web.X to web.1 and seals the previous live build intact. Bare web.X prefers the current baseline; hashes pinpoint exact builds."
+    "noteZh": "客户端基线 v0.0.0.1-beta3.2 对应 GitHub 安装包 Release tag；同一客户端基线内网页每次迭代递增 -web.X，切换客户端基线时 -web.X 重置为 web.1 并将旧基线现役构建完整封存（旧编号版永久可按全名或哈希反查，裸写 web.X 优先命中当前基线）。哈希 buildId 由页面内容计算，精确定位每一次构建。",
+    "noteEn": "Installer baseline v0.0.0.1-beta3.2 matches the GitHub installer Release tag. Within one baseline web iterations increment -web.X; switching baseline resets -web.X to web.1 and seals the previous live build intact. Bare web.X prefers the current baseline; hashes pinpoint exact builds."
   },
   "releases": [
+    {
+      "id": "beta3.2-web-1",
+      "kind": "release",
+      "baseline": "v0.0.0.1-beta3.2",
+      "lineageOrder": 7,
+      "webSeq": 1,
+      "version": "v0.0.0.1-beta3.2-web.1",
+      "shortVersion": "web.1",
+      "label": "v0.0.0.1-beta3.2-web.1",
+      "date": "2026-12-31",
+      "timeText": "2026-12-31 18:23",
+      "isMultiPage": true,
+      "isLiveBuild": true,
+      "title": {
+        "zh": "beta3.2 安全整改基线与官网事实校准",
+        "en": "beta3.2 security baseline and site truthfulness alignment"
+      },
+      "summary": {
+        "zh": "客户端基线切换至 v0.0.0.1-beta3.2，-web.X 重置为 web.1。",
+        "en": "Installer baseline switched to v0.0.0.1-beta3.2; -web.X resets to web.1."
+      },
+      "buildId": null,
+      "pages": null,
+      "zipFile": null,
+      "zipSha256": null,
+      "indexSha256": null,
+      "changes": [
+        {
+          "type": "feat",
+          "zh": "客户端基线推进至安全整改版 v0.0.0.1-beta3.2，下载链接、SHA-256 与 SBOM 哈希与已发布 Release 资产逐项核验",
+          "en": "Installer baseline advanced to security-remediated v0.0.0.1-beta3.2; download links, SHA-256 and SBOM digests verified against published Release assets"
+        },
+        {
+          "type": "improve",
+          "zh": "下载页引擎体积明确标注为解压后占用并补充官方 ZIP 压缩包精确 MiB 体积；工作台演示指标改为「示意值非实测」，不再展示写死的 42.1 tok/s",
+          "en": "Engine cards now clearly labelled as unpacked sizes with exact ZIP MiB figures; workbench preview metrics labelled illustrative instead of hardcoded 42.1 tok/s"
+        },
+        {
+          "type": "improve",
+          "zh": "官网密钥规则演示对齐 beta3.2（sk- 后 24–128 位，生成默认 24 位），补充云端默认关闭与鉴权/CORS 整改说明",
+          "en": "Site API key demo aligned with beta3.2 rules (sk- + 24-128 chars, 24 generated); cloud opt-in and auth/CORS notes documented"
+        },
+        {
+          "type": "fix",
+          "zh": "从分发 Zip 中剔除第三方 Kimi 前端逆向素材目录 docs/kimi-research，消除版权与仓库体积包袱",
+          "en": "Exclude third-party Kimi frontend teardown materials (docs/kimi-research) from the distributed zip"
+        }
+      ]
+    },
     {
       "id": "beta3.1-web-1",
       "kind": "release",
@@ -20,7 +69,7 @@
       "date": "2026-12-27",
       "timeText": "2026-12-27 11:48",
       "isMultiPage": true,
-      "isLiveBuild": true,
+      "isLiveBuild": false,
       "title": {
         "zh": "WebLLM 会话自愈与 beta3.1 基线升级",
         "en": "WebLLM session self-healing & beta3.1 baseline"
@@ -29,11 +78,20 @@
         "zh": "客户端基线切换至 v0.0.0.1-beta3.1，-web.X 重置为 web.1。",
         "en": "Installer baseline switched to v0.0.0.1-beta3.1; -web.X resets to web.1."
       },
-      "buildId": null,
-      "pages": null,
-      "zipFile": null,
-      "zipSha256": null,
-      "indexSha256": null,
+      "buildId": "cfcf29b4876469f3",
+      "pages": {
+        "index.html": "4e0e4949063609ac",
+        "playground.html": "e3a809fd22d5f66d",
+        "market.html": "5b0e112aa4985dc7",
+        "download.html": "ed75f90103dc37da",
+        "blueprint.html": "d4677bb2497e980c",
+        "brand.html": "1a8c70d704b1fd08",
+        "settings.html": "853b0c3165fcd9a6",
+        "releases.html": "ab52084782b27470"
+      },
+      "zipFile": "C:\\Users\\30500\\Doubao\\chats\\2026-12-26\\new-chat-4\\oss-push\\ollamax-web-beta3.1-web1.zip",
+      "zipSha256": "0599f1102f446be2deefdb2c9f6821580f4232f5b53479bc8f907c1e45f9077b",
+      "indexSha256": "3a801a323497e33c19567eafb53d667b06464ff480f2de618e7ebe05759f3afc",
       "changes": [
         {
           "type": "fix",
@@ -50,7 +108,8 @@
           "zh": "同步 beta3.1 客户端体验更新：模型目录以设置页为准并支持一键迁移与大小校验、HF 下载与 GGUF 转换自定义保存目录、友好的转换输出目录命名",
           "en": "Sync beta3.1 client UX improvements: settings-authoritative model directory with verified one-click migration, custom save locations for HF downloads and GGUF conversion, and friendly conversion output folders."
         }
-      ]
+      ],
+      "sealedAt": "2026-12-31 18:23"
     },
     {
       "id": "web-4",

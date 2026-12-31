@@ -1,8 +1,8 @@
-# Ollamax 多页官网（网页版本 v0.0.0.1-beta3.1-web.1 · 安装包基线 v0.0.0.1-beta3.1）
+# Ollamax 多页官网（网页版本 v0.0.0.1-beta3.2-web.1 · 安装包基线 v0.0.0.1-beta3.2）
 
 本包为真正的多页面静态站点，采用**双轨版本号**：
-- **网页版本 `webVersion`**：`v0.0.0.1-beta3.1-web.1` —— 每次网页迭代递增 `-web.X`。
-- **安装包基线 `tag` / `version`**：`v0.0.0.1-beta3.1` —— 对齐客户端 GitHub 安装包 Release tag（当前线上发布状态：已发布）。
+- **网页版本 `webVersion`**：`v0.0.0.1-beta3.2-web.1` —— 每次网页迭代递增 `-web.X`。
+- **安装包基线 `tag` / `version`**：`v0.0.0.1-beta3.2` —— 对齐客户端 GitHub 安装包 Release tag（当前线上发布状态：已发布）。
 - 切换客户端基线：运行 `python3 tool/bump_web.py --installer-tag v0.0.0.1-betaX --item ...`（自动重置 `webSeq` 为 1 并封存上一构建）；发布核对 SHA256SUMS.txt 后运行 `python3 tool/release_meta.py --mark-published --installer-sha256 <64hex> --installer-size <bytes>` 再重新构建。
 
 ## 版本递增与哈希定位工作流

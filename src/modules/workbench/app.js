@@ -652,7 +652,7 @@
 
       var ai = document.createElement('div');
       ai.className = 'msg msg-ai';
-      ai.innerHTML = '<div class="ai-ava">' + brandAvatarHTML() + '</div><div class="ai-body"><p class="typing-p"></p><div class="ai-meta"><span>' + pick('正在本地推理…', 'Running locally…') + '</span></div></div>';
+      ai.innerHTML = '<div class="ai-ava">' + brandAvatarHTML() + '</div><div class="ai-body"><p class="typing-p"></p><div class="ai-meta"><span>' + pick('正在生成演示回复…', 'Generating preview reply…') + '</span></div></div>';
       var tp = ai.querySelector('.typing-p');
       tp.textContent = '…';
       chatStream.appendChild(ai);
@@ -666,7 +666,7 @@
           'Processed locally with ' + currentModel + ' via ' + engineLabel + '. This preview simulates inference — download Ollamax to run the real weights on your GPU.'
         );
         var meta = ai.querySelector('.ai-meta span');
-        if (meta) meta.textContent = pick('本地生成完成 · 0.8 s · 42.1 tok/s', 'Generated locally · 0.8 s · 42.1 tok/s');
+        if (meta) meta.textContent = pick('模拟预览完成 · 指标为示意值非实测', 'Simulated preview complete · illustrative metrics, not measured');
         scrollChatBottom();
       }, reduceMotion ? 60 : 680);
     });
@@ -879,8 +879,8 @@
     render();
   });
 
-  // --- Local API: key rule sk- + 13 chars, LAN toggle, client configs ---
-  var keyTail = 'a7K9m2Xq4Lz8P';
+  // --- Local API: key rule sk- + 24-128 chars (generates 24), LAN toggle, client configs ---
+  var keyTail = 'a7K9m2Xq4Lz8Pa3B6c1N9v5R';
   var currentCfg = 'openai';
   var lastPlainCfg = '';
 
@@ -888,11 +888,11 @@
     var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     var out = '';
     try {
-      var arr = new Uint32Array(13);
+      var arr = new Uint32Array(24);
       (window.crypto || window.msCrypto).getRandomValues(arr);
-      for (var i = 0; i < 13; i++) out += chars[arr[i] % chars.length];
+      for (var i = 0; i < 24; i++) out += chars[arr[i] % chars.length];
     } catch (e) {
-      for (var j = 0; j < 13; j++) out += chars[Math.floor(Math.random() * chars.length)];
+      for (var j = 0; j < 24; j++) out += chars[Math.floor(Math.random() * chars.length)];
     }
     return out;
   }

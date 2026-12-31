@@ -1,26 +1,26 @@
 {
   "schema": "ollamax-build-fingerprint/v1",
   "app": "ollamax",
-  "version": "0.0.0.1-beta3.1",
-  "tag": "v0.0.0.1-beta3.1",
-  "webVersion": "v0.0.0.1-beta3.1-web.1",
+  "version": "0.0.0.1-beta3.2",
+  "tag": "v0.0.0.1-beta3.2",
+  "webVersion": "v0.0.0.1-beta3.2-web.1",
   "webSeq": 1,
-  "installerVersion": "0.0.0.1-beta3.1",
-  "buildId": "6f14bd5013d46583",
+  "installerVersion": "0.0.0.1-beta3.2",
+  "buildId": "20f9df10eb2d7ca8",
   "pages": {
-    "index.html": "858a05a791017495",
-    "playground.html": "fe6788846a92f88e",
-    "market.html": "1e5c11acc36231da",
-    "download.html": "85748897ecab3680",
-    "blueprint.html": "6eba2380fb3408eb",
-    "brand.html": "399ccd146331053f",
-    "settings.html": "a65ca8ca419c1254",
-    "releases.html": "0d6c597c09493f29"
+    "index.html": "859324d01a06d0dd",
+    "playground.html": "64b0f86994a97a86",
+    "market.html": "56f74b039aeb0bff",
+    "download.html": "46b3ab25617e32f4",
+    "blueprint.html": "62a81b2556d4f3e1",
+    "brand.html": "52d90fd84ffb895b",
+    "settings.html": "2cf4c1420b96c0cd",
+    "releases.html": "1b9f37b093f1d994"
   },
   "assets": {
-    "css": "assets/site.2fd7820dbe.css",
+    "css": "assets/site.2ee1a8bf78.css",
     "js": {
-      "site": "assets/site.588b10323f.js",
+      "site": "assets/site.2da8ca92a4.js",
       "playground": "assets/playground.534d8127b7.js",
       "blueprint": "assets/blueprint.c5315cbfb5.js",
       "settings": "assets/settings.77bcd74f08.js",
@@ -28,9 +28,9 @@
       "market": "assets/market.de4d2de464.js"
     }
   },
-  "builtAt": "2026-12-27T04:09:46+00:00",
-  "productInstaller": "v0.0.0.1-beta3.1",
+  "builtAt": "2026-12-31T10:32:17+00:00",
+  "productInstaller": "v0.0.0.1-beta3.2",
   "installerReleasePublished": true,
-  "installerSha256": "5ef5487c3b93a1fc44480bd359e0fea908b834cc097235abccef16e32e4a0674",
-  "livePublishedTag": "v0.0.0.1-beta3.1"
+  "installerSha256": "ff368305a8ce8f9e7c640dd48dae64be7512f308cd53d0ebe9aa2463d6b602f7",
+  "livePublishedTag": "v0.0.0.1-beta3.2"
 }
