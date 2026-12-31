@@ -137,7 +137,7 @@ def main(argv=None):
     if not args.dry_run:
         save_catalog(nxt, cat_path)
         if next_meta is not None:
-            with open(meta_path, 'w', encoding='utf-8') as mf:
+            with open(meta_path, 'w', encoding='utf-8', newline='\n') as mf:
                 json.dump(next_meta, mf, ensure_ascii=False, indent=2)
                 mf.write('\n')
     sealed_prev = next((r['version'] for r in nxt['releases'] if not r.get('isLiveBuild')), None)

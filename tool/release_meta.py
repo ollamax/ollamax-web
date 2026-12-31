@@ -77,7 +77,7 @@ def main(argv=None):
         return 2
 
     if not args.dry_run:
-        with open(meta_path, 'w', encoding='utf-8') as f:
+        with open(meta_path, 'w', encoding='utf-8', newline='\n') as f:
             json.dump(nxt, f, ensure_ascii=False, indent=2)
             f.write('\n')
     print(json.dumps({'dryRun': args.dry_run, 'installerTag': nxt['installerTag'], 'releasePublished': nxt['releasePublished'], 'installerSha256': nxt['installerSha256']}, ensure_ascii=False))

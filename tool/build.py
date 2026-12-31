@@ -129,7 +129,7 @@ def read_text(rel):
 
 def node_check(label, code):
     p = os.path.join(BUILD_DIR, 'check_' + re.sub(r'[^a-zA-Z0-9_.-]', '_', label) + '.js')
-    with open(p, 'w', encoding='utf-8') as f:
+    with open(p, 'w', encoding='utf-8', newline='\n') as f:
         f.write(code)
     r = subprocess.run([NODE_BIN, '--check', p], capture_output=True, text=True, timeout=30)
     assert r.returncode == 0, f'Node --check failed for {label}:\n{r.stderr}'
@@ -661,13 +661,13 @@ def build():
         shutil.rmtree(DIST_DIR)
     os.makedirs(os.path.join(DIST_DIR, 'assets'), exist_ok=True)
 
-    with open(os.path.join(DIST_DIR, 'assets', css_file), 'w', encoding='utf-8') as f:
+    with open(os.path.join(DIST_DIR, 'assets', css_file), 'w', encoding='utf-8', newline='\n') as f:
         f.write(css_full)
     for k, fname in js_files.items():
-        with open(os.path.join(DIST_DIR, 'assets', fname), 'w', encoding='utf-8') as f:
+        with open(os.path.join(DIST_DIR, 'assets', fname), 'w', encoding='utf-8', newline='\n') as f:
             f.write(bundles[k])
     for page_file, content in composed.items():
-        with open(os.path.join(DIST_DIR, page_file), 'w', encoding='utf-8') as f:
+        with open(os.path.join(DIST_DIR, page_file), 'w', encoding='utf-8', newline='\n') as f:
             f.write(content)
 
     built_at = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
@@ -689,7 +689,7 @@ def build():
         'livePublishedTag': LIVE_PUBLISHED_TAG,
     }
     for vp in [os.path.join(DIST_DIR, 'version.json'), os.path.join(ROOT, 'version.json')]:
-        with open(vp, 'w', encoding='utf-8') as vf:
+        with open(vp, 'w', encoding='utf-8', newline='\n') as vf:
             json.dump(version_manifest, vf, ensure_ascii=False, indent=2)
             vf.write('\n')
 
@@ -725,7 +725,7 @@ def build():
 
 快捷键：`Ctrl + ,`（Mac 为 `⌘ + ,`）随时打开设置页；`Esc` 从设置页返回上一页并恢复原滚动位置。
 '''
-    with open(os.path.join(DIST_DIR, 'README.md'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(DIST_DIR, 'README.md'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(readme)
 
     print(f'MULTI-PAGE BUILD OK · version={APP_VERSION} · globalBuildId={global_build_id}')

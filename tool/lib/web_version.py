@@ -48,7 +48,7 @@ def load_catalog(path):
 
 
 def save_catalog(data, path):
-    with open(path, 'w', encoding='utf-8') as f:
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write('\n')
 
